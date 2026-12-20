@@ -1,0 +1,78 @@
+import Link from "next/link";
+import { Logo } from "./Logo";
+
+export function Footer() {
+  return (
+    <footer className="relative mt-24 border-t border-line bg-ink-2/60">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid gap-10 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <Logo />
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
+              AI market intelligence for forex, crypto and stocks. BlackVant turns raw price action into clear,
+              explainable signals, risk levels and a community of traders who think in probabilities.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {["Forex", "Crypto", "Stocks"].map((m) => (
+                <span key={m} className="rounded-full border border-line bg-white/[0.03] px-3 py-1 text-xs text-muted">
+                  {m}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="md:col-span-2">
+            <p className="label">Platform</p>
+            <ul className="mt-4 space-y-2.5 text-sm text-muted">
+              <li><Link href="/markets" className="transition-colors hover:text-mint">Markets</Link></li>
+              <li><Link href="/screener" className="transition-colors hover:text-mint">Screener</Link></li>
+              <li><Link href="/ai" className="transition-colors hover:text-mint">AI Analyst</Link></li>
+              <li><Link href="/community" className="transition-colors hover:text-mint">Community</Link></li>
+            </ul>
+          </div>
+
+          <div className="md:col-span-2">
+            <p className="label">Markets</p>
+            <ul className="mt-4 space-y-2.5 text-sm text-muted">
+              <li><Link href="/markets?market=forex" className="transition-colors hover:text-mint">Forex</Link></li>
+              <li><Link href="/markets?market=crypto" className="transition-colors hover:text-mint">Crypto</Link></li>
+              <li><Link href="/markets?market=stocks" className="transition-colors hover:text-mint">Stocks</Link></li>
+              <li><Link href="/screener" className="transition-colors hover:text-mint">Signal screener</Link></li>
+            </ul>
+          </div>
+
+          <div className="md:col-span-3">
+            <p className="label">Developers</p>
+            <ul className="mt-4 space-y-2.5 text-sm text-muted">
+              <li><code className="num text-xs text-fg/80">GET /api/market</code></li>
+              <li><code className="num text-xs text-fg/80">GET /api/analyze?symbol=BTCUSD</code></li>
+              <li><code className="num text-xs text-fg/80">POST /api/ai</code></li>
+            </ul>
+            <p className="mt-4 text-xs leading-relaxed text-faint">
+              Swap demo data for live feeds with env keys — see the README.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-12 rounded-2xl border border-line bg-white/[0.02] p-5">
+          <p className="text-xs leading-relaxed text-faint">
+            <span className="font-semibold text-muted">Risk disclaimer.</span> BlackVant provides technical and
+            algorithmic market analysis for information and education only. Nothing on this site is investment,
+            financial, tax or legal advice, or a solicitation to buy or sell any instrument. Markets involve
+            substantial risk of loss; past or simulated performance is not indicative of future results. Signals are
+            generated from price data by a rules-based engine and may be wrong. Always do your own research and
+            consider seeking advice from a licensed professional.
+          </p>
+        </div>
+
+        <div className="mt-8 flex flex-col items-center justify-between gap-3 text-xs text-faint sm:flex-row">
+          <p>© {new Date().getFullYear()} BlackVant · blackvant.space · All rights reserved.</p>
+          <p className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-mint" />
+            Built for traders who read the data
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}

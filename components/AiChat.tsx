@@ -1,0 +1,249 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/format";
+import { IconArrow, IconSparkles } from "./Icons";
+
+interface Message {
+  id: number;
+  role: "user" | "assistant";
+  content: string;
+  engine?: "llm" | "rules";
+  error?: boolean;
+}
+
+const SUGGESTIONS = [
+  "What's the setup on BTCUSD right now?",
+  "Compare EURUSD and GBPUSD",
+  "Strongest signals in crypto right now",
+  "Is NVDA a buy or a sell?",
+  "What's moving in stocks today?",
+  "Analyse gold (XAUUSD)",
+];
+
+const GREETING =
+  "Hi — I'm the BlackVant AI Analyst.\n\nAsk me about any instrument in the universe (forex, crypto or stocks) and I'll answer using the engine's latest output: signal, score, confidence, the factors behind it and key levels.\n\nTry one of the suggestions below, or ask in your own words.";
+
+function renderInline(text: string, keyPrefix: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean);
+  return parts.map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return (
+        <strong key={`${keyPrefix}-${i}`} className="font-semibold text-white">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <span key={`${keyPrefix}-${i}`}>{part}</span>;
+  });
+}
+
+function AnswerText({ text }: { text: string }) {
+  const blocks = text.replace(/\r\n/g, "\n").split(/\n{2,}/);
+  return (
+    <div className="space-y-3">
+      {blocks.map((block, bi) => {
+        const lines = block.split("\n").filter((l, i, arr) => !(l.trim() === "" && i === arr.length - 1));
+        const trimmedBlock = block.trim();
+        if (!trimmedBlock) return null;
+        if (/^[—\-_]{3,}$/.test(trimmedBlock)) {
+          return <hr key={bi} className="border-white/10" />;
+        }
+        return (
+          <div key={bi} className="space-y-1.5">
+            {lines.map((raw, li) => {
+              const line = raw.trim();
+              if (!line) return null;
+              if (/^[—\-_]{3,}$/.test(line)) return <div key={li} className="my-2 h-px bg-white/10" />;
+
+              if (line.startsWith("•") || /^[-*]\s/.test(line)) {
+                const body = line.replace(/^[•\-*]\s*/, "");
+                return (
+                  <p key={li} className="flex gap-2.5 text-sm leading-relaxed text-fg/85">
+                    <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-mint" />
+                    <span>{renderInline(body, `${bi}-${li}`)}</span>
+                  </p>
+                );
+              }
+
+              const withoutHash = line.replace(/^#+\s*/, "");
+              const isHeading =
+                /^#+\s/.test(line) ||
+                (lines.length === 1 && withoutHash.endsWith(":") && withoutHash.length < 70) ||
+                (withoutHash === withoutHash.toUpperCase() && /[A-Z]/.test(withoutHash) && withoutHash.length < 60) ||
+                (li === 0 && lines.length > 1 && withoutHash.length < 120);
+
+              if (isHeading) {
+                return (
+                  <p key={li} className="pt-1 text-sm leading-relaxed font-semibold text-white">
+                    {renderInline(withoutHash, `${bi}-${li}`)}
+                  </p>
+                );
+              }
+
+              return (
+                <p key={li} className="text-sm leading-relaxed text-fg/85">
+                  {renderInline(withoutHash, `${bi}-${li}`)}
+                </p>
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function AiChat() {
+  const [messages, setMessages] = useState<Message[]>([{ id: 0, role: "assistant", content: GREETING }]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const nextId = useRef(1);
+  const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [messages, loading]);
+
+  async function send(text: string) {
+    const trimmed = text.trim();
+    if (!trimmed || loading) return;
+    setInput("");
+    setMessages((prev) => [...prev, { id: nextId.current++, role: "user", content: trimmed }]);
+    setLoading(true);
+    try {
+      const res = await fetch("/api/ai", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ message: trimmed }),
+      });
+      const data = (await res.json()) as { reply?: string; engine?: "llm" | "rules"; error?: string };
+      if (!res.ok || !data.reply) throw new Error(data.error || `Request failed (${res.status})`);
+      setMessages((prev) => [
+        ...prev,
+        { id: nextId.current++, role: "assistant", content: data.reply as string, engine: data.engine ?? "rules" },
+      ]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: nextId.current++,
+          role: "assistant",
+          content: "I couldn't reach the analysis engine just now. Please try again in a moment.",
+          error: true,
+        },
+      ]);
+    } finally {
+      setLoading(false);
+      inputRef.current?.focus();
+    }
+  }
+
+  return (
+    <div className="card overflow-hidden !rounded-2xl">
+      {/* header */}
+      <div className="flex items-center gap-3 border-b border-line bg-white/[0.02] px-4 py-3.5 sm:px-5">
+        <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#7dffc2] to-[#12d98a] text-ink">
+          <IconSparkles className="h-4.5 w-4.5" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-white">BlackVant AI Analyst</p>
+          <p className="truncate text-[11px] text-faint">Grounded in the 7-factor engine · 1D timeframe</p>
+        </div>
+        <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-[11px] text-muted">
+          <span className="h-1.5 w-1.5 rounded-full bg-mint animate-pulse-dot" />
+          Online
+        </span>
+      </div>
+
+      {/* messages */}
+      <div ref={listRef} className="no-scrollbar max-h-[560px] min-h-[340px] space-y-4 overflow-y-auto p-4 sm:p-5" aria-live="polite">
+        {messages.map((m) =>
+          m.role === "user" ? (
+            <div key={m.id} className="animate-fade-in ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-md bg-mint px-4 py-2.5 text-sm font-medium text-ink">
+              {m.content}
+            </div>
+          ) : (
+            <div
+              key={m.id}
+              className={cn(
+                "animate-fade-in max-w-[95%] rounded-2xl rounded-bl-md border px-4 py-3.5 sm:max-w-[90%]",
+                m.error ? "border-bear/30 bg-bear/[0.07]" : "border-line bg-white/[0.025]",
+              )}
+            >
+              <div className="mb-2 flex items-center gap-2">
+                <IconSparkles className="h-3.5 w-3.5 text-mint" />
+                <span className="text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">BlackVant AI</span>
+                {m.engine && (
+                  <span className="rounded-full border border-line px-2 py-0.5 text-[10px] text-faint">
+                    {m.engine === "llm" ? "LLM + engine data" : "Rules engine"}
+                  </span>
+                )}
+              </div>
+              <AnswerText text={m.content} />
+            </div>
+          ),
+        )}
+
+        {loading && (
+          <div className="animate-fade-in max-w-[80%] rounded-2xl rounded-bl-md border border-line bg-white/[0.025] px-4 py-3.5">
+            <div className="flex items-center gap-2 text-xs text-muted">
+              <span className="flex gap-1" aria-hidden="true">
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-mint [animation-delay:0ms]" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-mint [animation-delay:150ms]" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-mint [animation-delay:300ms]" />
+              </span>
+              Crunching the indicators…
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* suggestions */}
+      <div className="flex gap-2 overflow-x-auto border-t border-line px-4 py-3 no-scrollbar sm:px-5">
+        {SUGGESTIONS.map((s) => (
+          <button
+            key={s}
+            type="button"
+            disabled={loading}
+            onClick={() => send(s)}
+            className="shrink-0 rounded-full border border-line bg-white/[0.02] px-3 py-1.5 text-xs text-muted transition-colors hover:border-mint/30 hover:text-mint disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {s}
+          </button>
+        ))}
+      </div>
+
+      {/* composer */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          send(input);
+        }}
+        className="flex items-center gap-2 border-t border-line bg-ink/60 p-3 sm:p-4"
+      >
+        <input
+          ref={inputRef}
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          maxLength={1000}
+          disabled={loading}
+          placeholder="Ask about any market — e.g. “Compare BTCUSD and ETHUSD”"
+          aria-label="Message the AI analyst"
+          className="min-w-0 flex-1 rounded-xl border border-line bg-ink/80 px-4 py-3 text-sm text-fg placeholder:text-faint focus:border-mint/40 focus:outline-none disabled:opacity-60"
+        />
+        <button
+          type="submit"
+          disabled={loading || !input.trim()}
+          aria-label="Send message"
+          className="btn btn-primary !h-11 !w-11 !p-0 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <IconArrow className="h-4 w-4" />
+        </button>
+      </form>
+    </div>
+  );
+}
