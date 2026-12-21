@@ -7,9 +7,15 @@ import type { Market } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Markets",
+  title: "Live Markets — Forex, Crypto & Stocks",
   description:
     "Streaming watchlist for forex, crypto and stocks with trend sparklines, RSI and BlackVant's AI signal on every instrument.",
+  alternates: { canonical: "/markets" },
+  openGraph: {
+    title: "Live Markets — BlackVant",
+    description: "Track forex, crypto and stocks with explainable AI signals and live-style quotes.",
+    url: "/markets",
+  },
 };
 
 export default async function MarketsPage({
@@ -33,8 +39,8 @@ export default async function MarketsPage({
             Global markets, one watchlist.
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
-            Forex, crypto and stocks, scored by the same seven-factor engine. Prices stream through the session —
-            click any instrument to open its full analysis, chart and risk plan.
+            Forex, crypto and stocks, scored by the same seven-factor engine. Prices stream through the session &mdash;
+            tap any instrument to open its full analysis, chart and risk plan.
           </p>
         </div>
 

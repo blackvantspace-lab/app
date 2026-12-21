@@ -5,14 +5,14 @@ export function Footer() {
   return (
     <footer className="relative mt-24 border-t border-line bg-ink-2/60">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-12">
-          <div className="md:col-span-5">
+        <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-12">
+          <div className="sm:col-span-2 md:col-span-5">
             <Logo />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
               AI market intelligence for forex, crypto and stocks. BlackVant turns raw price action into clear,
               explainable signals, risk levels and a community of traders who think in probabilities.
             </p>
-            <div className="mt-5 flex flex-wrap gap-2">
+            <div className="mt-5 flex flex-wrap gap-2" aria-label="Asset classes">
               {["Forex", "Crypto", "Stocks"].map((m) => (
                 <span key={m} className="rounded-full border border-line bg-white/[0.03] px-3 py-1 text-xs text-muted">
                   {m}
@@ -21,7 +21,7 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="md:col-span-2">
+          <nav className="md:col-span-2" aria-label="Platform">
             <p className="label">Platform</p>
             <ul className="mt-4 space-y-2.5 text-sm text-muted">
               <li><Link href="/markets" className="transition-colors hover:text-mint">Markets</Link></li>
@@ -29,9 +29,9 @@ export function Footer() {
               <li><Link href="/ai" className="transition-colors hover:text-mint">AI Analyst</Link></li>
               <li><Link href="/community" className="transition-colors hover:text-mint">Community</Link></li>
             </ul>
-          </div>
+          </nav>
 
-          <div className="md:col-span-2">
+          <nav className="md:col-span-2" aria-label="Market categories">
             <p className="label">Markets</p>
             <ul className="mt-4 space-y-2.5 text-sm text-muted">
               <li><Link href="/markets?market=forex" className="transition-colors hover:text-mint">Forex</Link></li>
@@ -39,17 +39,17 @@ export function Footer() {
               <li><Link href="/markets?market=stocks" className="transition-colors hover:text-mint">Stocks</Link></li>
               <li><Link href="/screener" className="transition-colors hover:text-mint">Signal screener</Link></li>
             </ul>
-          </div>
+          </nav>
 
           <div className="md:col-span-3">
             <p className="label">Developers</p>
             <ul className="mt-4 space-y-2.5 text-sm text-muted">
-              <li><code className="num text-xs text-fg/80">GET /api/market</code></li>
-              <li><code className="num text-xs text-fg/80">GET /api/analyze?symbol=BTCUSD</code></li>
-              <li><code className="num text-xs text-fg/80">POST /api/ai</code></li>
+              <li><code className="num break-all text-xs text-fg/80">GET /api/market</code></li>
+              <li><code className="num break-all text-xs text-fg/80">GET /api/analyze?symbol=BTCUSD</code></li>
+              <li><code className="num break-all text-xs text-fg/80">POST /api/ai</code></li>
             </ul>
             <p className="mt-4 text-xs leading-relaxed text-faint">
-              Swap demo data for live feeds with env keys — see the README.
+              Swap demo data for live feeds with env keys &mdash; see the README.
             </p>
           </div>
         </div>
@@ -65,10 +65,10 @@ export function Footer() {
           </p>
         </div>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-3 text-xs text-faint sm:flex-row">
-          <p>© {new Date().getFullYear()} BlackVant · blackvant.space · All rights reserved.</p>
+        <div className="mt-8 flex flex-col items-start justify-between gap-3 text-xs text-faint sm:flex-row sm:items-center">
+          <p>&copy; {new Date().getFullYear()} BlackVant &middot; blackvant.space &middot; All rights reserved.</p>
           <p className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-mint" />
+            <span className="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden="true" />
             Built for traders who read the data
           </p>
         </div>

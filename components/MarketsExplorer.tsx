@@ -21,8 +21,8 @@ const TABS: Array<{ key: Tab; label: string }> = [
 
 const SORTS: Array<{ key: SortKey; label: string }> = [
   { key: "default", label: "Default order" },
-  { key: "score", label: "Highest conviction first" },
-  { key: "movers", label: "Biggest movers first" },
+  { key: "score", label: "Highest conviction" },
+  { key: "movers", label: "Biggest movers" },
   { key: "symbol", label: "Symbol A–Z" },
 ];
 
@@ -66,7 +66,6 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
 
   return (
     <div>
-      {/* Market pulse cards */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {TABS.map((t) => {
           const s = summary[t.key];
@@ -81,7 +80,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
                 active && "!border-mint/40 bg-mint/[0.04]",
               )}
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <span className="text-sm font-semibold text-white">{t.label}</span>
                 <span className={cn("num text-xs font-semibold", s.avg >= 0 ? "text-mint" : "text-bear")}>
                   {s.count > 0 ? formatPct(s.avg) : "—"}
@@ -90,7 +89,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
               <p className="mt-1 text-[11px] text-faint">
                 {s.count} instruments · average session move
               </p>
-              <div className="mt-4 flex items-center gap-1.5 text-[11px]">
+              <div className="mt-4 flex flex-wrap items-center gap-1.5 text-[11px]">
                 <span className="rounded-full bg-mint/10 px-2 py-0.5 font-semibold text-mint">{s.bullish} bullish</span>
                 <span className="rounded-full bg-white/5 px-2 py-0.5 font-semibold text-muted">{s.neutral} neutral</span>
                 <span className="rounded-full bg-bear/10 px-2 py-0.5 font-semibold text-bear">{s.bearish} bearish</span>
@@ -100,7 +99,6 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
         })}
       </div>
 
-      {/* Controls + table */}
       <div className="card mt-6 overflow-hidden">
         <div className="flex flex-col gap-3 border-b border-line p-4 lg:flex-row lg:items-center lg:justify-between sm:px-5">
           <div className="relative w-full lg:max-w-xs">
@@ -114,8 +112,8 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
               className="w-full rounded-xl border border-line bg-ink/70 py-2.5 pl-9 pr-3 text-sm text-fg placeholder:text-faint focus:border-mint/40 focus:outline-none"
             />
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Market filter">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar" role="tablist" aria-label="Market filter">
               {TABS.map((t) => (
                 <button
                   key={t.key}
@@ -124,7 +122,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
                   aria-selected={tab === t.key}
                   onClick={() => setTab(t.key)}
                   className={cn(
-                    "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
+                    "shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
                     tab === t.key ? "bg-mint text-ink" : "border border-line bg-white/[0.02] text-muted hover:text-fg",
                   )}
                 >
@@ -132,18 +130,20 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
                 </button>
               ))}
             </div>
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as SortKey)}
-              aria-label="Sort instruments"
-              className="rounded-full border border-line bg-ink px-3 py-1.5 text-xs font-medium text-fg focus:border-mint/40 focus:outline-none"
-            >
-              {SORTS.map((s) => (
-                <option key={s.key} value={s.key}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
+            <label className="sm:ml-auto">
+              <span className="sr-only">Sort instruments</span>
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortKey)}
+                className="w-full rounded-full border border-line bg-ink px-3 py-2 text-xs font-medium text-fg focus:border-mint/40 focus:outline-none sm:w-auto"
+              >
+                {SORTS.map((s) => (
+                  <option key={s.key} value={s.key}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
         </div>
 
@@ -151,14 +151,14 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
           <table className="w-full min-w-[760px] border-collapse text-left">
             <thead>
               <tr className="border-b border-line text-[10px] font-semibold tracking-[0.16em] text-faint uppercase">
-                <th className="py-3 pl-5 pr-3 font-semibold">Instrument</th>
+                <th className="py-3 pl-4 pr-3 font-semibold sm:pl-5">Instrument</th>
                 <th className="px-3 py-3 text-right font-semibold">Price</th>
                 <th className="px-3 py-3 text-right font-semibold">24h</th>
                 <th className="hidden px-3 py-3 text-center font-semibold md:table-cell">Trend (40D)</th>
                 <th className="hidden px-3 py-3 text-right font-semibold lg:table-cell">RSI</th>
                 <th className="px-3 py-3 text-right font-semibold">Score</th>
                 <th className="px-3 py-3 text-right font-semibold">AI signal</th>
-                <th className="w-10 py-3 pr-5" aria-label="Open" />
+                <th className="w-10 py-3 pr-4 sm:pr-5" aria-label="Open" />
               </tr>
             </thead>
             <tbody>
@@ -169,7 +169,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
                 const score = row.brief.score;
                 return (
                   <tr key={q.symbol} className="group border-b border-white/[0.05] transition-colors last:border-b-0 hover:bg-white/[0.025]">
-                    <td className="py-3 pl-5 pr-3">
+                    <td className="py-3 pl-4 pr-3 sm:pl-5">
                       <Link href={`/markets/${q.symbol}`} className="flex items-center gap-3">
                         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line bg-white/[0.03] text-[11px] font-bold text-fg transition-colors group-hover:border-mint/30 group-hover:text-mint">
                           {q.symbol.slice(0, 2)}
@@ -181,7 +181,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
                               {MARKET_LABEL[q.market]}
                             </span>
                           </span>
-                          <span className="mt-0.5 block max-w-[190px] truncate text-xs text-muted">{q.name}</span>
+                          <span className="mt-0.5 block max-w-[170px] truncate text-xs text-muted sm:max-w-[220px]">{q.name}</span>
                         </span>
                       </Link>
                     </td>
@@ -209,9 +209,9 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
                     <td className="px-3 py-3 text-right">
                       <SignalBadge signal={row.brief.signal} />
                     </td>
-                    <td className="py-3 pr-5 text-right">
-                      <Link href={`/markets/${q.symbol}`} aria-label={`Analyse ${q.symbol}`} className="text-faint transition-colors group-hover:text-mint">
-                        →
+                    <td className="py-3 pr-4 text-right sm:pr-5">
+                      <Link href={`/markets/${q.symbol}`} aria-label={`Analyse ${q.symbol}`} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-faint transition-colors hover:bg-white/[0.04] group-hover:text-mint">
+                        <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden="true"><path d="M5 3l5 5-5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
                       </Link>
                     </td>
                   </tr>
@@ -220,7 +220,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
               {visible.length === 0 && (
                 <tr>
                   <td colSpan={8} className="px-5 py-14 text-center text-sm text-muted">
-                    No instruments match “{query}”. Try a different symbol, name or market.
+                    No instruments match <span className="text-fg">“{query}”</span>. Try a different symbol, name or market.
                   </td>
                 </tr>
               )}
@@ -228,14 +228,13 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
           </table>
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-line px-5 py-3.5 text-xs text-faint sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 border-t border-line px-4 py-3.5 text-xs text-faint sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <span>
-            Showing {visible.length} of {rows.length} instruments · signals are 1D · RSI(14)
+            Showing {visible.length} of {rows.length} instruments · 1D signals · RSI(14)
           </span>
           <span className="inline-flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-mint animate-pulse-dot" />
-            {dataSource === "live" ? "Live provider data" : "Demo data (simulated)"} ·{" "}
-            {lastUpdate > 0 ? "prices ticking" : "prices streaming"}
+            {dataSource === "live" ? "Live provider data" : "Demo data (simulated)"} · {lastUpdate > 0 ? "prices ticking" : "connecting…"}
           </span>
         </div>
       </div>

@@ -6,9 +6,15 @@ import { getAllAnalyses } from "@/lib/providers";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Community",
+  title: "Trader Community",
   description:
-    "Share setups, tag a ticker with your bias and follow what other traders are watching across forex, crypto and stocks.",
+    "Share trade setups, tag tickers with your bias, and follow what other traders are watching across forex, crypto and stocks on BlackVant.",
+  alternates: { canonical: "/community" },
+  openGraph: {
+    title: "Trader Community — BlackVant",
+    description: "Post setups, tag a ticker, and discuss forex, crypto and stock ideas with data-first context.",
+    url: "/community",
+  },
 };
 
 export default async function CommunityPage() {
@@ -32,7 +38,7 @@ export default async function CommunityPage() {
   return (
     <div className="relative overflow-x-clip">
       <div className="absolute inset-x-0 top-0 -z-10 h-[420px] bg-grid mask-fade-b opacity-60" aria-hidden="true" />
-      <div className="absolute left-1/2 top-[-220px] -z-10 h-[460px] w-[900px] -translate-x-1/2 rounded-full bg-mint/[0.08] blur-[120px]" aria-hidden="true" />
+      <div className="absolute left-1/2 top-[-220px] -z-10 h-[460px] w-[min(900px,100vw)] -translate-x-1/2 rounded-full bg-mint/[0.08] blur-[120px]" aria-hidden="true" />
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <div className="max-w-3xl">

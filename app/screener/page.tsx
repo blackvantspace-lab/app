@@ -5,9 +5,15 @@ import { getAllAnalyses } from "@/lib/providers";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Signal screener",
+  title: "Signal Screener — Forex, Crypto & Stocks",
   description:
-    "Screen all forex, crypto and stock instruments by AI signal, conviction score, confidence and RSI. Export the results to CSV.",
+    "Screen all forex, crypto and stock instruments by AI signal, conviction score, confidence and RSI. Filter and export results to CSV.",
+  alternates: { canonical: "/screener" },
+  openGraph: {
+    title: "Signal Screener — BlackVant",
+    description: "Rank 22 instruments by the BlackVant 7-factor conviction engine and export to CSV.",
+    url: "/screener",
+  },
 };
 
 export default async function ScreenerPage() {
@@ -51,9 +57,9 @@ export default async function ScreenerPage() {
         </div>
 
         <p className="mt-5 text-xs leading-relaxed text-faint">
-          Scores range from −100 (maximum bearish) to +100 (maximum bullish). A score above +15 is classified as Buy, above
+          Scores range from -100 (maximum bearish) to +100 (maximum bullish). A score above +15 is classified as Buy, above
           +45 as Strong Buy, and the same thresholds apply in reverse for Sell and Strong Sell. Confidence measures how
-          strongly the seven factors agree. Signals are algorithmic and educational — not financial advice.
+          strongly the seven factors agree. Signals are algorithmic and educational &mdash; not financial advice.
         </p>
       </div>
     </div>

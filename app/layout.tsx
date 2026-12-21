@@ -10,44 +10,127 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-grotesk", display: "swap" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
+const siteUrl = "https://blackvant.space";
+const siteName = "BlackVant";
+const title = "BlackVant — AI Market Intelligence for Forex, Crypto & Stocks";
+const description =
+  "BlackVant is an AI fintech terminal for forex, crypto and stocks. Get explainable trading signals, a 7-factor conviction score, risk levels, a market screener, and an AI analyst grounded in real indicator data.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://blackvant.space"),
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "BlackVant — AI Market Intelligence for Forex, Crypto & Stocks",
-    template: "%s · BlackVant",
+    default: title,
+    template: "%s | BlackVant",
   },
-  description:
-    "BlackVant is an AI fintech platform that analyses forex, crypto and stocks with a transparent signal engine — live-style quotes, technical indicators, risk levels, an AI analyst and a trader community.",
+  description,
   keywords: [
     "BlackVant",
-    "AI trading",
-    "fintech",
+    "AI trading signals",
     "forex analysis",
     "crypto analysis",
     "stock analysis",
-    "technical analysis",
-    "trading signals",
     "market screener",
+    "technical analysis",
+    "RSI MACD EMA",
+    "fintech terminal",
+    "trading intelligence",
   ],
-  applicationName: "BlackVant",
+  applicationName: siteName,
+  authors: [{ name: siteName, url: siteUrl }],
+  creator: siteName,
+  publisher: siteName,
+  category: "finance",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
-    url: "https://blackvant.space",
-    siteName: "BlackVant",
-    title: "BlackVant — AI Market Intelligence for Forex, Crypto & Stocks",
+    url: siteUrl,
+    siteName,
+    title,
     description:
-      "Explainable AI signals, multi-market coverage, a real-time screener and a community — all in one terminal.",
+      "Explainable AI signals for forex, crypto and stocks — with a transparent 7-factor engine, screener, risk levels and an AI analyst.",
+    locale: "en_US",
+    images: [
+      {
+        url: "/opengraph-image.png",
+        width: 1200,
+        height: 630,
+        alt: "BlackVant — AI market intelligence terminal",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "BlackVant — AI Market Intelligence",
-    description: "Explainable AI signals for forex, crypto and stocks.",
+    description: "Explainable AI signals for forex, crypto and stocks. Transparent engine, not a black box.",
+    images: ["/opengraph-image.png"],
   },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/apple-icon.svg", type: "image/svg+xml" }],
+  },
+  manifest: "/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {
   themeColor: "#05070a",
   colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
+      name: siteName,
+      url: siteUrl,
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteUrl}/brand/blackvant-icon.svg`,
+      },
+      description,
+      sameAs: [],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: siteName,
+      publisher: { "@id": `${siteUrl}/#organization` },
+      inLanguage: "en",
+      description,
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${siteUrl}/markets?symbol={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: siteName,
+      applicationCategory: "FinanceApplication",
+      operatingSystem: "Web",
+      url: siteUrl,
+      description,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    },
+  ],
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -55,10 +138,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${inter.variable} ${grotesk.variable} ${jetbrains.variable}`}>
       <body className="min-h-screen bg-ink font-sans text-fg antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-mint focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink"
+        >
+          Skip to content
+        </a>
         <Navbar />
         <TickerTape quotes={quotes} />
-        <main>{children}</main>
+        <main id="main-content" className="min-w-0">{children}</main>
         <Footer />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
     </html>
   );

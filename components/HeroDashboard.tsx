@@ -182,3 +182,5 @@ export function HeroDashboard({ quotes, featured, spark }: { quotes: Quote[]; fe
     </div>
   );
 }
+
+
