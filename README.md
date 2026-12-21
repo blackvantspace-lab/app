@@ -161,21 +161,24 @@ lib/
 
 ## Brand
 
-The BlackVant mark is a faceted, front-facing **dragon crest** whose two horns form a subtle “V”. The bright mint tile carries a dark ink crest so it stays legible from a 16 px favicon up to large display sizes.
+The BlackVant emblem is a geometric dragon/V-terminal mark (dragon crest + ascending chart nodes + "V" silhouette), adapted to the BlackVant mint/obsidian theme.
 
 | Asset | Where |
 | --- | --- |
 | Live navbar / footer logo | `components/Logo.tsx` + `components/DragonMark.tsx` |
 | Favicon and iOS icon | `app/icon.svg`, `app/apple-icon.svg` |
-| Primary tile (mint tile, dark crest) | `public/brand/blackvant-icon.svg` |
-| Dark tile (obsidian tile, mint crest) | `public/brand/blackvant-icon-dark.svg` |
-| Crest on transparent background | `public/brand/blackvant-mark.svg` |
-| Single-colour crest (for dark / photo backgrounds) | `public/brand/blackvant-mark-mono.svg` |
-| Horizontal lockup (tile + wordmark) | `public/brand/blackvant-lockup.svg` |
+| Full emblem (with wordmark/tagline) | `public/brand/blackvant-emblem-full.svg` |
+| Primary icon tile | `public/brand/blackvant-icon.svg` |
+| Dark icon tile | `public/brand/blackvant-icon-dark.svg` |
+| Emblem on transparent background | `public/brand/blackvant-mark.svg` |
+| Mono emblem (single-color) | `public/brand/blackvant-mark-mono.svg` |
+| Horizontal lockup | `public/brand/blackvant-lockup.svg` |
+| Source upload | `public/brand/logo-baru.jpeg` |
 
-**Palette:** Mint `#3DFFA2` · Mint light `#7DFFC2` · Mint deep `#12D98A` · Ink crest `#04140C` · Obsidian `#0B1119` · Night `#04060A`.
+**Palette:** Mint `#3DFFA2` / light `#A6FFDA` / deep `#0EA86A` · Silver `#C9DDD4` · Ink `#04140C` · Obsidian `#0D1821` / `#04070C`.
 
-**Usage:** keep clear space around the tile of at least one quarter of its width, don’t stretch, rotate, outline or recolour the mark, and don’t place the dark crest on a dark background (use `blackvant-mark.svg` or the dark tile instead). Minimum size: 16 px for the tile, about 120 px wide for the lockup. To reuse the crest in code, import `DragonMark` and pick `tone="ink"` or `tone="mint"`.
+**Usage:** keep clear space, don't stretch/recolor outside the palette, and prefer the SVG assets. For the in-app mark use `<DragonMark />` (`variant="tile"` for the icon tile).
+
 
 ---
 

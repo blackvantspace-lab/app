@@ -1,7 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="BlackVant dragon mark">
-  <path d="M6 4 L24 26 L33 29 L22 33 L30 42 L26 55 L34 63 L35 71 L42 67 L48 79 L54 67 L61 71 L62 63 L70 55 L66 42 L74 33 L63 29 L72 26 L90 4 L64 18 L48 10 L32 18 Z" fill="#ffffff"/>
-  <path d="M32 41 L42.5 43.6 L33 46.5 Z" fill="#04060a"/>
-  <path d="M64 41 L53.5 43.6 L63 46.5 Z" fill="#04060a"/>
-  <path d="M41.5 60 L45 60 L43.4 67 Z" fill="#04060a" opacity=".75"/>
-  <path d="M54.5 60 L51 60 L52.6 67 Z" fill="#04060a" opacity=".75"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="BlackVant emblem mono">
+  <g transform="translate(256 270) scale(0.82) translate(-400 -340)" fill="none" stroke="#3dffa2" stroke-width="8" stroke-linejoin="miter" stroke-linecap="square">
+    <polygon points="400,150 250,415 550,415" opacity="0.6" />
+    <polyline points="295,355 258,415 330,415" />
+    <polyline points="505,355 542,415 470,415" />
+    <polygon points="400,148 372,198 386,198 400,173 414,198 428,198" fill="#3dffa2" stroke="none" />
+    <polygon points="222,168 290,224 400,368 510,224 578,168 400,398" fill="#3dffa2" fill-opacity="0.12" />
+    <polygon points="315,245 400,352 485,245 470,235 400,324 330,235" fill="#3dffa2" stroke="none" />
+    <polyline points="305,295 335,315 352,350 375,388 400,415 425,388 448,350 465,315 495,295" stroke-width="5" />
+  </g>
+  <g fill="#3dffa2">
+    <circle cx="256" cy="340" r="5" />
+    <circle cx="217" cy="287" r="4.5" />
+    <circle cx="295" cy="287" r="4.5" />
+    <circle cx="178" cy="242" r="4" />
+    <circle cx="334" cy="242" r="4" />
+  </g>
 </svg>

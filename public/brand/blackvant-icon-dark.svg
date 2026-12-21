@@ -1,28 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="BlackVant app icon, dark">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="BlackVant emblem dark">
   <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0e1822"/>
-      <stop offset="1" stop-color="#050a10"/>
+    <radialGradient id="bgGrad" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#121f18" />
+      <stop offset="100%" stop-color="#050a08" />
+    </radialGradient>
+    <linearGradient id="mintGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a6ffda" />
+      <stop offset="45%" stop-color="#3dffa2" />
+      <stop offset="100%" stop-color="#0ea86a" />
     </linearGradient>
-    <linearGradient id="mint" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#a6ffda"/>
-      <stop offset=".48" stop-color="#3dffa2"/>
-      <stop offset="1" stop-color="#0aa96b"/>
+    <linearGradient id="deepMint" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#34e89a" />
+      <stop offset="100%" stop-color="#0a6645" />
+    </linearGradient>
+    <linearGradient id="silverGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f5fbf8" />
+      <stop offset="50%" stop-color="#c9ddd4" />
+      <stop offset="100%" stop-color="#6f8a7f" />
+    </linearGradient>
+    <linearGradient id="vGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f4fff9" />
+      <stop offset="50%" stop-color="#d7ebe2" />
+      <stop offset="100%" stop-color="#8aa99a" />
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="118" fill="url(#tile)"/>
-  <rect x="2" y="2" width="508" height="508" rx="116" fill="none" stroke="#ffffff" stroke-opacity=".12" stroke-width="4"/>
-  <svg x="50" y="60" width="412" height="412" viewBox="0 0 96 96">
-    <path d="M6 4 L24 26 L33 29 L22 33 L30 42 L26 55 L34 63 L35 71 L42 67 L48 79 L54 67 L61 71 L62 63 L70 55 L66 42 L74 33 L63 29 L72 26 L90 4 L64 18 L48 10 L32 18 Z" fill="url(#mint)"/>
-    <path d="M32 18 L48 10 L64 18 L57 27 L48 23 L39 27 Z" fill="#04140c" opacity=".2"/>
-    <path d="M30 33 L45 37 L38 40 Z" fill="#04140c" opacity=".3"/>
-    <path d="M66 33 L51 37 L58 40 Z" fill="#04140c" opacity=".3"/>
-    <path d="M39 40 L57 40 L61 51 L48 61 L35 51 Z" fill="#04140c" opacity=".15"/>
-    <path d="M43 51 L46 50.2 L44.9 53.4 Z" fill="#04140c" opacity=".75"/>
-    <path d="M53 51 L50 50.2 L51.1 53.4 Z" fill="#04140c" opacity=".75"/>
-    <path d="M32 41 L42.5 43.6 L33 46.5 Z" fill="#04140c"/>
-    <path d="M64 41 L53.5 43.6 L63 46.5 Z" fill="#04140c"/>
-    <path d="M41.5 60 L45 60 L43.4 67 Z" fill="#04140c" opacity=".92"/>
-    <path d="M54.5 60 L51 60 L52.6 67 Z" fill="#04140c" opacity=".92"/>
-  </svg>
+  <rect width="512" height="512" rx="108" fill="url(#bgGrad)" />
+  <rect x="6" y="6" width="500" height="500" rx="102" fill="none" stroke="#3dffa2" stroke-opacity="0.18" stroke-width="3"/>
+  <g transform="translate(256 270) scale(0.82) translate(-400 -340)">
+    <polygon points="400,150 250,415 550,415" fill="none" stroke="url(#silverGrad)" stroke-width="7" stroke-linejoin="miter" opacity="0.45" />
+    <polyline points="295,355 258,415 330,415" fill="none" stroke="url(#silverGrad)" stroke-width="9" stroke-linecap="square" />
+    <polyline points="505,355 542,415 470,415" fill="none" stroke="url(#silverGrad)" stroke-width="9" stroke-linecap="square" />
+    <polygon points="400,148 372,198 386,198 400,173 414,198 428,198" fill="url(#silverGrad)" />
+    <polygon points="222,168 332,262 315,282 240,220" fill="url(#mintGrad)" stroke="#04140c" stroke-width="1.5" />
+    <polygon points="232,235 322,300 308,318 252,278" fill="url(#mintGrad)" stroke="#04140c" stroke-width="1.5" />
+    <polygon points="258,295 328,338 318,354 275,326" fill="url(#deepMint)" stroke="#5cffb0" stroke-width="1" />
+    <polygon points="578,168 468,262 485,282 560,220" fill="url(#mintGrad)" stroke="#04140c" stroke-width="1.5" />
+    <polygon points="568,235 478,300 492,318 548,278" fill="url(#mintGrad)" stroke="#04140c" stroke-width="1.5" />
+    <polygon points="542,295 472,338 482,354 525,326" fill="url(#deepMint)" stroke="#5cffb0" stroke-width="1" />
+    <polygon points="400,395 378,478 400,502 422,478" fill="url(#deepMint)" stroke="#5cffb0" stroke-width="1.5" />
+    <polygon points="376,385 352,458 370,472 390,400" fill="url(#deepMint)" stroke="#5cffb0" stroke-width="1.2" />
+    <polygon points="424,385 448,458 430,472 410,400" fill="url(#deepMint)" stroke="#5cffb0" stroke-width="1.2" />
+    <g stroke="#3dffa2" stroke-width="2.5" opacity="0.9" fill="none">
+      <polyline points="305,295 335,315 352,350 375,388 400,415 425,388 448,350 465,315 495,295" />
+    </g>
+    <g fill="#7dffc2">
+      <circle cx="305" cy="295" r="5" /><circle cx="352" cy="350" r="5" /><circle cx="400" cy="415" r="5.5" /><circle cx="448" cy="350" r="5" /><circle cx="495" cy="295" r="5" />
+    </g>
+    <path d="M372,248 L412,248 C425,248 434,254 437,264 C428,263 422,268 421,274 C416,271 408,274 405,280 L398,325 L376,288 C374,274 378,260 385,254 L372,248 Z" fill="url(#mintGrad)" stroke="#04140c" stroke-width="1.5" />
+    <polygon points="402,258 416,257 410,263" fill="#04140c" />
+    <polygon points="222,168 290,224 400,368 510,224 578,168 400,398" fill="url(#vGrad)" stroke="#04140c" stroke-width="2" />
+    <polygon points="256,196 290,224 400,368 510,224 544,196 400,382" fill="url(#deepMint)" opacity="0.9" />
+    <polygon points="274,210 296,229 400,360 504,229 526,210 400,372" fill="#3dffa2" opacity="0.85" />
+    <polygon points="315,245 400,352 485,245 470,235 400,324 330,235" fill="#0a1410" />
+  </g>
 </svg>
