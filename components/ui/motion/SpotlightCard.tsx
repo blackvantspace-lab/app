@@ -51,7 +51,7 @@ export function SpotlightCard({ children, className }: Props) {
         style={{
           opacity: "var(--spot-o)",
           background:
-            "radial-gradient(420px circle at var(--mx) var(--my), rgba(61,255,162,0.13), transparent 62%)",
+            "radial-gradient(420px circle at var(--mx) var(--my), rgba(0, 229, 204,0.13), transparent 62%)",
         }}
       />
       <div className="relative">{children}</div>

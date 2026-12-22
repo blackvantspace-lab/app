@@ -49,7 +49,7 @@ export function CopyEmailButton({ email }: { email: string }) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 right-4 z-[100] rounded-xl border border-mint/30 bg-[#0b1119] px-4 py-2 text-xs font-semibold text-mint shadow-2xl"
+          className="fixed bottom-4 right-4 z-[100] rounded-xl border border-mint/30 bg-[#0d1117] px-4 py-2 text-xs font-semibold text-mint shadow-2xl"
         >
           Copied!
         </div>

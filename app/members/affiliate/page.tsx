@@ -92,7 +92,12 @@ export default async function AffiliatePage() {
     <div className="space-y-6">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Affiliate" }]} />
       <div>
-        <p className="eyebrow">Members Area</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="eyebrow">Members Area</p>
+          <span className="rounded-full border border-bronze/35 bg-bronze/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-bronze-2">
+            Premium
+          </span>
+        </div>
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
           Affiliate Program
         </h1>

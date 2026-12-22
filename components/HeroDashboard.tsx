@@ -26,7 +26,7 @@ function AreaChart({ data, up }: { data: number[]; up: boolean }) {
   });
   const line = pts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
   const area = `${line} L${W - pad},${H} L${pad},${H} Z`;
-  const color = up ? "#3dffa2" : "#ff5c7a";
+  const color = up ? "#00e5cc" : "#ff5c7a";
   const end = pts[pts.length - 1];
 
   return (

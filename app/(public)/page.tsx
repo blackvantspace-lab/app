@@ -95,7 +95,7 @@ const STEPS = [
 const SAMPLE_POSTS = [
   {
     initials: "AR",
-    color: "from-[#3dffa2]/30 to-[#12d98a]/10 text-mint",
+    color: "from-[#00e5cc]/30 to-[#10b981]/10 text-mint",
     author: "Aina_R",
     role: "Swing trader",
     symbol: "EURUSD",
@@ -117,7 +117,7 @@ const SAMPLE_POSTS = [
   },
   {
     initials: "TZ",
-    color: "from-[#ffb454]/30 to-[#ffb454]/5 text-amber",
+    color: "from-[#e2c07d]/30 to-[#e2c07d]/5 text-amber",
     author: "TradeWithZara",
     role: "Day trader",
     symbol: "NVDA",
@@ -453,7 +453,7 @@ export default async function HomePage() {
 
           <div className="card overflow-hidden !rounded-2xl">
             <div className="flex items-center gap-2.5 border-b border-line bg-white/[0.02] px-5 py-3.5">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-[#7dffc2] to-[#12d98a] text-ink">
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-[#34d399] to-[#10b981] text-ink">
                 <IconSparkles className="h-4 w-4" />
               </span>
               <div>
@@ -609,12 +609,12 @@ export default async function HomePage() {
 
       {/* ============================== FINAL CTA ============================== */}
       <section className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl border border-mint/20 bg-gradient-to-br from-[#0f1c19] via-[#0a1117] to-[#070a0f] px-6 py-14 text-center sm:px-12 sm:py-20">
+        <div className="relative overflow-hidden rounded-3xl border border-mint/20 bg-gradient-to-br from-[#0d1117] via-[#07090b] to-[#030405] px-6 py-14 text-center sm:px-12 sm:py-20">
           <div className="absolute inset-0 bg-grid opacity-50" aria-hidden="true" />
           <div className="absolute left-1/2 top-0 h-64 w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-mint/[0.18] blur-[100px]" aria-hidden="true" />
           <div className="relative mx-auto max-w-2xl">
             <div className="mb-6 flex justify-center">
-              <BlackVantLogo variant="horizontal" size={200} className="h-auto w-[176px] sm:w-[200px]" />
+              <BlackVantLogo variant="horizontal" size={40} />
             </div>
             <span className="eyebrow">Start exploring</span>
             <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-white sm:text-5xl sm:leading-[1.08]">

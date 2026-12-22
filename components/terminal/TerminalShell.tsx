@@ -74,12 +74,19 @@ function TerminalProfileMenu({
         role="menu"
         hidden={!open}
         className={cn(
-          "absolute right-0 top-[calc(100%+8px)] z-50 min-w-[230px] rounded-2xl border border-white/10 bg-[#0b1119]/96 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl",
+          "absolute right-0 top-[calc(100%+8px)] z-50 min-w-[230px] rounded-2xl border border-white/10 bg-[#0d1117]/96 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl",
           !open && "hidden",
         )}
       >
           <div className="px-3 py-2.5">
-            <p className="truncate text-sm font-medium text-white">{name}</p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="truncate text-sm font-medium text-white">{name}</p>
+              {isAdmin && (
+                <span className="shrink-0 rounded-full border border-bronze/35 bg-bronze/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-bronze-2">
+                  Admin
+                </span>
+              )}
+            </div>
             <p className="truncate text-xs text-muted">{email}</p>
             <p className="mt-1.5 text-[11px] font-medium text-mint">Main Wallet · {credits.toFixed(2)} BVcredit</p>
           </div>
@@ -192,7 +199,7 @@ export function TerminalShell({
   ];
 
   return (
-    <div className="min-h-screen bg-ink text-fg">
+    <div className="min-h-screen bg-ink-2 text-fg">
       <header ref={headerRef} className="sticky top-0 z-50 border-b border-line bg-ink/95 backdrop-blur-xl">
         <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5 lg:flex-nowrap">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -209,7 +216,7 @@ export function TerminalShell({
               </svg>
             </button>
             <Link href="/" aria-label="BlackVant home" className="shrink-0">
-              <BlackVantLogo variant="mark" size={30} />
+              <BlackVantLogo variant="mark" size={36} />
             </Link>
             {isAuthenticated ? (
               <Link
@@ -325,10 +332,10 @@ export function TerminalShell({
             role="dialog"
             aria-modal="true"
             aria-label="Terminal menu"
-            className="absolute inset-y-0 left-0 flex w-[min(290px,88vw)] flex-col overflow-y-auto border-r border-line bg-[#080c12] pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl"
+            className="absolute inset-y-0 left-0 flex w-[min(290px,88vw)] flex-col overflow-y-auto border-r border-line bg-[#07090b] pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl"
           >
             <div className="flex h-16 items-center justify-between border-b border-line px-5">
-              <BlackVantLogo variant="mark" size={34} />
+              <BlackVantLogo variant="mark" size={36} />
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}

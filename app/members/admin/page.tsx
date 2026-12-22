@@ -42,7 +42,10 @@ export default async function AdminPage() {
     return (
       <div className="space-y-6">
         <div>
-          <p className="eyebrow">Members Area</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="eyebrow">Members Area</p>
+            <span className="rounded-full border border-bronze/35 bg-bronze/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-bronze-2">Admin</span>
+          </div>
           <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Admin</h1>
         </div>
         <div className="card border-amber-400/30 bg-amber-400/[0.06] p-6">
@@ -178,7 +181,10 @@ export default async function AdminPage() {
     <div className="space-y-6">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Admin" }]} />
       <div>
-        <p className="eyebrow">Admin console</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="eyebrow">Admin console</p>
+          <span className="rounded-full border border-bronze/35 bg-bronze/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-bronze-2">Admin</span>
+        </div>
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Admin</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Prototype admin tools: approve top-ups (credit Main wallet), process withdrawal requests, record managed

@@ -80,7 +80,7 @@ function ProfileMenu({
         </div>
         <div className="hidden min-w-0 sm:block">
           <p className="max-w-[140px] truncate text-xs font-medium text-fg">{name}</p>
-          <p className="text-[10px] text-faint">{isAdmin ? "Admin" : "Member"}</p>
+          <p className={cn("text-[10px]", isAdmin ? "font-medium text-bronze-2" : "text-faint")}>{isAdmin ? "Admin" : "Member"}</p>
         </div>
         <svg
           viewBox="0 0 16 16"
@@ -97,7 +97,7 @@ function ProfileMenu({
         role="menu"
         hidden={!open}
         className={cn(
-          "absolute top-[calc(100%+10px)] z-50 min-w-[240px] rounded-2xl border border-white/10 bg-[#0b1119]/96 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl",
+          "absolute top-[calc(100%+10px)] z-50 min-w-[240px] rounded-2xl border border-white/10 bg-[#0d1117]/96 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl",
           align === "right" ? "right-0" : "left-0",
           !open && "hidden",
         )}
@@ -106,7 +106,7 @@ function ProfileMenu({
             <div className="flex items-center justify-between gap-2">
               <p className="truncate text-sm font-medium text-white">{name}</p>
               {isAdmin && (
-                <span className="shrink-0 rounded-full border border-mint/25 bg-mint/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-mint">
+                <span className="shrink-0 rounded-full border border-bronze/35 bg-bronze/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-bronze-2">
                   Admin
                 </span>
               )}
@@ -249,8 +249,8 @@ export function MembersShell({
   );
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#050807] text-fg">
-      <aside className="sticky top-0 hidden h-screen w-[270px] shrink-0 flex-col border-r border-white/10 bg-[#050807] lg:flex">
+    <div className="flex h-screen w-full overflow-hidden bg-[#07090b] text-fg">
+      <aside className="sticky top-0 hidden h-screen w-[270px] shrink-0 flex-col border-r border-white/10 bg-[#030405] lg:flex">
         {sidebarInner}
       </aside>
 
@@ -262,7 +262,7 @@ export function MembersShell({
             role="dialog"
             aria-modal="true"
             aria-label="Members menu"
-            className="absolute inset-y-0 left-0 flex h-screen w-[min(290px,88vw)] flex-col overflow-hidden border-r border-white/10 bg-[#050807] pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl"
+            className="absolute inset-y-0 left-0 flex h-screen w-[min(290px,88vw)] flex-col overflow-hidden border-r border-white/10 bg-[#030405] pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl"
           >
             <button
               type="button"
@@ -280,7 +280,7 @@ export function MembersShell({
       )}
 
       <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#050807]/95 px-4 backdrop-blur lg:px-6">
+        <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#030405]/95 px-4 backdrop-blur lg:px-6">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"

@@ -74,11 +74,11 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-50 h-16 w-full border-b border-white/10 bg-[#050807]/95 backdrop-blur"
+      className="sticky top-0 z-50 h-16 w-full border-b border-white/10 bg-[#030405]/95 backdrop-blur"
     >
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 lg:px-6">
         <Link href="/" aria-label="BlackVant home" className="shrink-0">
-          <BlackVantLogo variant="horizontal" size={168} className="h-auto w-[128px] lg:w-[132px] xl:w-[160px]" />
+          <BlackVantLogo variant="horizontal" size={36} priority />
         </Link>
 
         <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
@@ -129,7 +129,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
               role="menu"
               hidden={!marketsOpen}
               className={cn(
-                "absolute left-0 top-[calc(100%+14px)] min-w-[220px] rounded-2xl border border-white/10 bg-[#0b1119]/96 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl",
+                "absolute left-0 top-[calc(100%+14px)] min-w-[220px] rounded-2xl border border-white/10 bg-[#0d1117]/96 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl",
                 !marketsOpen && "hidden",
               )}
             >
@@ -226,7 +226,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
       {open && (
         <div
           id="mobile-nav"
-          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-white/10 bg-[#050807]/98 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl lg:hidden"
+          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-white/10 bg-[#030405]/98 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl lg:hidden"
         >
           <nav className="flex flex-col gap-1" aria-label="Mobile">
             {MOBILE_LINKS.map((link) => (

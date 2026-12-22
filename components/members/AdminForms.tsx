@@ -277,7 +277,7 @@ export function AffiliateSettingsForm({
             type="checkbox"
             name="active"
             defaultChecked={settings.active}
-            className="h-4 w-4 rounded border-line-strong bg-white/[0.03] accent-[#3dffa2]"
+            className="h-4 w-4 rounded border-line-strong bg-white/[0.03] accent-[#00e5cc]"
           />
           Affiliate program active
         </label>

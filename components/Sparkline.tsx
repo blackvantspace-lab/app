@@ -36,7 +36,7 @@ export function Sparkline({
   const line = points.map(([x, y]) => `${x},${y}`).join(" ");
   const area = `${pad},${height} ${line} ${width - pad},${height}`;
   const isUp = autoColor ? data[data.length - 1] >= data[0] : (positive ?? true);
-  const color = isUp ? "#3dffa2" : "#ff5c7a";
+  const color = isUp ? "#00e5cc" : "#ff5c7a";
 
   return (
     <svg

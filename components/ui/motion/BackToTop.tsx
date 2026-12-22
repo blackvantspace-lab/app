@@ -40,7 +40,7 @@ export function BackToTop() {
       aria-label="Back to top"
       onClick={goTop}
       className={cn(
-        "fixed bottom-5 right-5 z-[70] grid h-11 w-11 place-items-center rounded-full border border-mint/25 bg-ink/85 text-mint shadow-[0_10px_30px_-10px_rgba(61,255,162,0.45)] backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-mint/45 hover:bg-mint/10",
+        "fixed bottom-5 right-5 z-[70] grid h-11 w-11 place-items-center rounded-full border border-mint/25 bg-ink/85 text-mint shadow-[0_10px_30px_-10px_rgba(0, 229, 204,0.45)] backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-mint/45 hover:bg-mint/10",
         show ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
       )}
     >

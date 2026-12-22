@@ -193,7 +193,7 @@ export default async function MembersDashboardPage() {
                 key={wallet.key}
                 className={`card flex min-h-[200px] flex-col justify-between !rounded-2xl p-5 ${
                   wallet.primary
-                    ? "!border-mint/35 bg-gradient-to-b from-mint/[0.08] to-transparent shadow-[0_0_40px_-24px_rgba(61,255,162,0.6)]"
+                    ? "!border-mint/35 bg-gradient-to-b from-mint/[0.08] to-transparent shadow-[0_0_40px_-24px_rgba(0, 229, 204,0.6)]"
                     : ""
                 }`}
               >

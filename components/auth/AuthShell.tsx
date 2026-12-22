@@ -17,11 +17,11 @@ export function AuthShell({
   return (
     <div className="relative min-h-[calc(100vh-6rem)] overflow-hidden">
       <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.35]" />
-      <div className="pointer-events-none absolute left-1/2 top-[-10%] h-[520px] w-[820px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(61,255,162,0.16),transparent_65%)] blur-2xl" />
+      <div className="pointer-events-none absolute left-1/2 top-[-10%] h-[520px] w-[820px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0, 229, 204,0.16),transparent_65%)] blur-2xl" />
       <div className="relative mx-auto flex max-w-7xl justify-center px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
         <div className="w-full max-w-md">
           <div className="mb-8 flex justify-center">
-            <BlackVantLogo variant="full" size={132} className="h-auto" />
+            <BlackVantLogo variant="full" size={104} />
           </div>
           <div className="card p-6 sm:p-8">
             <p className="eyebrow">{eyebrow}</p>

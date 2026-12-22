@@ -22,9 +22,9 @@ export function SaveAnalysisForm() {
           <label className="block">
             <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-muted">Timeframe</span>
             <select name="timeframe" defaultValue="1D" className="w-full rounded-xl border border-line-strong bg-white/[0.03] px-4 py-3 text-sm text-fg outline-none transition focus:border-mint/50 focus:ring-2 focus:ring-mint/15">
-              <option value="1H" className="bg-[#0b1119]">1H</option>
-              <option value="4H" className="bg-[#0b1119]">4H</option>
-              <option value="1D" className="bg-[#0b1119]">1D</option>
+              <option value="1H" className="bg-[#0d1117]">1H</option>
+              <option value="4H" className="bg-[#0d1117]">4H</option>
+              <option value="1D" className="bg-[#0d1117]">1D</option>
             </select>
           </label>
           <label className="block">

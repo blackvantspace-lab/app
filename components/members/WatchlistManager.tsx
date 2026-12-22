@@ -30,10 +30,10 @@ export function WatchlistManager() {
               className="w-full rounded-xl border border-line-strong bg-white/[0.03] px-4 py-3 text-sm text-fg outline-none transition focus:border-mint/50 focus:ring-2 focus:ring-mint/15"
               defaultValue=""
             >
-              <option value="" className="bg-[#0b1119]">Select (optional)</option>
-              <option value="forex" className="bg-[#0b1119]">Forex</option>
-              <option value="crypto" className="bg-[#0b1119]">Crypto</option>
-              <option value="stocks" className="bg-[#0b1119]">Stocks</option>
+              <option value="" className="bg-[#0d1117]">Select (optional)</option>
+              <option value="forex" className="bg-[#0d1117]">Forex</option>
+              <option value="crypto" className="bg-[#0d1117]">Crypto</option>
+              <option value="stocks" className="bg-[#0d1117]">Stocks</option>
             </select>
           </label>
           <label className="block sm:col-span-1">

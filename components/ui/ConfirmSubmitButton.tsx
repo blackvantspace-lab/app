@@ -58,7 +58,7 @@ export function ConfirmSubmitButton({
             className="absolute inset-0"
             onClick={() => setOpen(false)}
           />
-          <div className="relative max-h-[85vh] w-full max-w-sm overflow-y-auto rounded-2xl border border-line bg-[#0b1119] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl">
+          <div className="relative max-h-[85vh] w-full max-w-sm overflow-y-auto rounded-2xl border border-line bg-[#0d1117] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl">
             <h2 id="confirm-dialog-title" className="font-display text-lg font-semibold text-white">
               {title}
             </h2>

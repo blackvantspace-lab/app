@@ -129,7 +129,7 @@ export default function PricingPage() {
           <GeoContent />
         </section>
 
-        <section className="mt-10 rounded-3xl border border-mint/20 bg-gradient-to-br from-[#0f1c19] via-[#0a1117] to-[#070a0f] px-6 py-10 text-center sm:px-10">
+        <section className="mt-10 rounded-3xl border border-mint/20 bg-gradient-to-br from-[#0d1117] via-[#07090b] to-[#030405] px-6 py-10 text-center sm:px-10">
           <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
             Start with a free BlackVant account.
           </h2>

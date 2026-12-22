@@ -101,11 +101,11 @@ function seedPosts(now: number): CommunityPost[] {
 }
 
 const AVATAR_GRADIENTS = [
-  "from-[#3dffa2]/30 to-[#12d98a]/5 text-mint",
+  "from-[#00e5cc]/30 to-[#10b981]/5 text-mint",
   "from-[#8b7bff]/30 to-[#8b7bff]/5 text-violet",
-  "from-[#ffb454]/30 to-[#ffb454]/5 text-amber",
+  "from-[#e2c07d]/30 to-[#e2c07d]/5 text-amber",
   "from-[#ff5c7a]/30 to-[#ff5c7a]/5 text-bear",
-  "from-[#5bb8ff]/30 to-[#5bb8ff]/5 text-[#7cc7ff]",
+  "from-[#22d3ee]/30 to-[#22d3ee]/5 text-[#67e8f9]",
 ];
 
 function avatarFor(author: string) {

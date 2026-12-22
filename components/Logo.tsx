@@ -7,7 +7,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       {compact ? (
         <BlackVantLogo variant="mark" size={36} className="transition-transform duration-200 group-hover:scale-105" />
       ) : (
-        <BlackVantLogo variant="horizontal" size={166} className="h-auto w-[150px] transition-transform duration-200 group-hover:scale-[1.02]" />
+        <BlackVantLogo variant="horizontal" size={36} className="transition-transform duration-200 group-hover:scale-[1.02]" />
       )}
     </Link>
   );

@@ -1,19 +1,24 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-ink: #05070a;
-  --color-ink-2: #080b11;
-  --color-panel: #0b1119;
-  --color-panel-2: #111a26;
+  --color-ink: #030405;
+  --color-ink-2: #07090b;
+  --color-panel: #0d1117;
+  --color-panel-2: #141a21;
   --color-line: rgba(255, 255, 255, 0.08);
   --color-line-strong: rgba(255, 255, 255, 0.16);
-  --color-fg: #e9eef5;
-  --color-muted: #8d9aad;
-  --color-faint: #5f6c7e;
-  --color-mint: #3dffa2;
-  --color-mint-2: #12d98a;
+  --color-line-hover: rgba(0, 229, 204, 0.35);
+  --color-fg: #e6edf3;
+  --color-muted: #8b949e;
+  --color-faint: #7d8895;
+  --color-mint: #00e5cc;
+  --color-mint-2: #10b981;
+  --color-mint-hover: #00f5d4;
+  --color-mint-soft: #34d399;
+  --color-bronze: #c8a262;
+  --color-bronze-2: #e2c07d;
   --color-bear: #ff5c7a;
-  --color-amber: #ffb454;
+  --color-amber: #e2c07d;
   --color-violet: #8b7bff;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -39,7 +44,7 @@
   }
 
   body {
-    background-color: var(--color-ink);
+    background-color: var(--color-ink-2);
     color: var(--color-fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -48,7 +53,7 @@
   }
 
   ::selection {
-    background: rgba(61, 255, 162, 0.28);
+    background: rgba(0, 229, 204, 0.28);
     color: #fff;
   }
 
@@ -67,21 +72,21 @@
     height: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: #070a0f;
+    background: #030405;
   }
   ::-webkit-scrollbar-thumb {
-    background: #1b2534;
+    background: #1b232d;
     border-radius: 999px;
-    border: 2px solid #070a0f;
+    border: 2px solid #030405;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #2a3a52;
+    background: #2c3744;
   }
 }
 
 @layer components {
   .card {
-    background: linear-gradient(180deg, rgba(17, 26, 38, 0.72), rgba(11, 17, 25, 0.72));
+    background: linear-gradient(180deg, rgba(20, 26, 33, 0.78), rgba(13, 17, 23, 0.86));
     border: 1px solid var(--color-line);
     border-radius: 1rem;
   }
@@ -93,9 +98,9 @@
       background 0.2s ease;
   }
   .card-hover:hover {
-    border-color: rgba(61, 255, 162, 0.28);
+    border-color: rgba(0, 229, 204, 0.35);
     transform: translateY(-2px);
-    box-shadow: 0 16px 40px -24px rgba(61, 255, 162, 0.35);
+    box-shadow: 0 16px 40px -24px rgba(0, 229, 204, 0.35);
   }
 
   .btn {
@@ -122,17 +127,18 @@
   }
 
   .btn-primary {
-    background: linear-gradient(180deg, #5cffb4, #2fe893);
-    color: #03130b;
+    background: linear-gradient(180deg, #00f5d4, #00e5cc);
+    color: #030405;
     box-shadow:
-      0 0 0 1px rgba(61, 255, 162, 0.35),
-      0 10px 30px -10px rgba(61, 255, 162, 0.55);
+      0 0 0 1px rgba(0, 229, 204, 0.35),
+      0 10px 30px -10px rgba(0, 229, 204, 0.5);
   }
   .btn-primary:hover {
-    background: linear-gradient(180deg, #7dffc2, #3df0a0);
+    background: linear-gradient(180deg, #34d399, #10b981);
+    color: #030405;
     box-shadow:
-      0 0 0 1px rgba(61, 255, 162, 0.55),
-      0 12px 36px -8px rgba(61, 255, 162, 0.65);
+      0 0 0 1px rgba(0, 229, 204, 0.55),
+      0 12px 36px -8px rgba(0, 229, 204, 0.6);
     transform: translateY(-1px);
   }
 
@@ -142,8 +148,8 @@
     border: 1px solid var(--color-line-strong);
   }
   .btn-ghost:hover {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(0, 229, 204, 0.35);
     transform: translateY(-1px);
   }
 
@@ -173,7 +179,7 @@
   }
 
   .text-gradient {
-    background: linear-gradient(100deg, #ffffff 10%, #b8ffe0 45%, #3dffa2 90%);
+    background: linear-gradient(100deg, #ffffff 10%, #b6fff2 45%, #00e5cc 90%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -189,7 +195,7 @@
   }
 
   .bg-radial-mint {
-    background: radial-gradient(600px circle at var(--x, 50%) var(--y, 0%), rgba(61, 255, 162, 0.16), transparent 65%);
+    background: radial-gradient(600px circle at var(--x, 50%) var(--y, 0%), rgba(0, 229, 204, 0.15), transparent 65%);
   }
 
   .mask-fade-x {
@@ -266,11 +272,11 @@
   0%,
   100% {
     opacity: 1;
-    box-shadow: 0 0 0 0 rgba(61, 255, 162, 0.55);
+    box-shadow: 0 0 0 0 rgba(0, 229, 204, 0.55);
   }
   50% {
     opacity: 0.75;
-    box-shadow: 0 0 0 6px rgba(61, 255, 162, 0);
+    box-shadow: 0 0 0 6px rgba(0, 229, 204, 0);
   }
 }
 

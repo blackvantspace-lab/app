@@ -139,7 +139,7 @@ export function CandleChart({ candles, ema20, ema50, decimals, prefix = "", heig
             <line x1={padL} x2={padL + plotW} y1={y(p)} y2={y(p)} stroke="rgba(255,255,255,0.055)" strokeDasharray="3 4" />
             {/* Hide axis labels that would collide with the last-price chip. */}
             {Math.abs(y(p) - lastY) > 22 && (
-              <text x={padL + plotW + 10} y={y(p) + 3.5} fontSize={10.5} fill="#7a8799" style={{ fontFamily: "var(--font-mono)" }}>
+              <text x={padL + plotW + 10} y={y(p) + 3.5} fontSize={10.5} fill="#94a3b8" style={{ fontFamily: "var(--font-mono)" }}>
                 {formatPrice(p, ad, prefix)}
               </text>
             )}
@@ -157,12 +157,12 @@ export function CandleChart({ candles, ema20, ema50, decimals, prefix = "", heig
               y={volTop + volH - h}
               width={bodyW}
               height={h}
-              fill={isUp ? "#3dffa2" : "#ff5c7a"}
+              fill={isUp ? "#00e5cc" : "#ff5c7a"}
               opacity={hover === i ? 0.75 : 0.28}
             />
           );
         })}
-        <text x={padL} y={volTop - 5} fontSize={9.5} fill="#5f6c7e" style={{ fontFamily: "var(--font-mono)" }} letterSpacing="0.08em">
+        <text x={padL} y={volTop - 5} fontSize={9.5} fill="#8b949e" style={{ fontFamily: "var(--font-mono)" }} letterSpacing="0.08em">
           VOLUME
         </text>
 
@@ -173,14 +173,14 @@ export function CandleChart({ candles, ema20, ema50, decimals, prefix = "", heig
           </clipPath>
         </defs>
         <g clipPath="url(#bv-price-clip)">
-          <polyline points={emaLine(ema20)} fill="none" stroke="#3dffa2" strokeWidth={1.5} strokeOpacity={0.9} strokeLinejoin="round" />
-          <polyline points={emaLine(ema50)} fill="none" stroke="#ffb454" strokeWidth={1.5} strokeOpacity={0.85} strokeLinejoin="round" />
+          <polyline points={emaLine(ema20)} fill="none" stroke="#00e5cc" strokeWidth={1.5} strokeOpacity={0.9} strokeLinejoin="round" />
+          <polyline points={emaLine(ema50)} fill="none" stroke="#e2c07d" strokeWidth={1.5} strokeOpacity={0.85} strokeLinejoin="round" />
         </g>
 
         {/* candles */}
         {candles.map((c, i) => {
           const isUp = c.close >= c.open;
-          const color = isUp ? "#3dffa2" : "#ff5c7a";
+          const color = isUp ? "#00e5cc" : "#ff5c7a";
           const cx = x(i);
           const top = y(Math.max(c.open, c.close));
           const bottom = y(Math.min(c.open, c.close));
@@ -199,14 +199,14 @@ export function CandleChart({ candles, ema20, ema50, decimals, prefix = "", heig
           x2={padL + plotW}
           y1={y(last.close)}
           y2={y(last.close)}
-          stroke={lastUp ? "#3dffa2" : "#ff5c7a"}
+          stroke={lastUp ? "#00e5cc" : "#ff5c7a"}
           strokeWidth={1}
           strokeDasharray="4 4"
           opacity={0.75}
         />
         <g transform={`translate(${padL + plotW + 4}, ${chipY})`}>
-          <rect width={labelW} height={19} rx={4} fill={lastUp ? "#3dffa2" : "#ff5c7a"} />
-          <text x={labelW / 2} y={13} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="#04120b" style={{ fontFamily: "var(--font-mono)" }}>
+          <rect width={labelW} height={19} rx={4} fill={lastUp ? "#00e5cc" : "#ff5c7a"} />
+          <text x={labelW / 2} y={13} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="#030405" style={{ fontFamily: "var(--font-mono)" }}>
             {lastLabel}
           </text>
         </g>
@@ -219,7 +219,7 @@ export function CandleChart({ candles, ema20, ema50, decimals, prefix = "", heig
             y={height - 6}
             textAnchor="middle"
             fontSize={10}
-            fill="#6c798c"
+            fill="#8b949e"
             style={{ fontFamily: "var(--font-mono)" }}
           >
             {isIntraday ? TIME_FMT.format(candles[i].time) : DATE_FMT.format(candles[i].time)}

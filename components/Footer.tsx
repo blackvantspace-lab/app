@@ -17,7 +17,7 @@ export function Footer() {
           {/* Brand */}
           <div className="order-1 md:order-1 md:col-span-2 lg:col-span-4">
             <Link href="/" aria-label="BlackVant home" className="inline-flex">
-              <BlackVantLogo variant="full" size={148} className="h-auto" />
+              <BlackVantLogo variant="full" size={96} />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
               AI market intelligence for forex, crypto and stocks. BlackVant turns raw price action into clear,
