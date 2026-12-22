@@ -69,9 +69,8 @@ export function AnalysisView({ initial, related }: { initial: Analysis; related:
       provider: initial.provider,
     };
   }, [initial]);
-  const { quotes: liveQuotes, dirs } = useLiveQuotes(useMemo(() => [tickQuote], [tickQuote]), 2300);
+  const { quotes: liveQuotes } = useLiveQuotes(useMemo(() => [tickQuote], [tickQuote]), 2300);
   const live = liveQuotes[0] ?? tickQuote;
-  const dir = dirs[live.symbol] ?? 0;
 
   const a = analysis;
   const fmt = (v: number) => formatPrice(v, a.decimals, a.prefix);
@@ -152,7 +151,7 @@ export function AnalysisView({ initial, related }: { initial: Analysis; related:
         <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
           <div>
             <p className="label">Price</p>
-            <p className={cn("num mt-1 text-4xl font-semibold tracking-tight transition-colors duration-500", dir > 0 ? "text-mint" : dir < 0 ? "text-bear" : "text-white")}>
+            <p className="num mt-1 text-4xl font-semibold tracking-tight text-white">
               {formatPrice(live.price, a.decimals, a.prefix)}
             </p>
             <p className={cn("num mt-1 text-sm font-semibold", up ? "text-mint" : "text-bear")}>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useLiveQuotes } from "@/hooks/useLiveQuotes";
 import { cn, formatPct, formatPrice } from "@/lib/format";
 import type { DataMode, Quote } from "@/lib/types";
-import { DataModeBadge } from "./DataModeBadge";
+import { DataModeBadge, formatSourceLabel } from "./DataModeBadge";
 
 function TapeGroup({ quotes }: { quotes: Quote[] }) {
   return (
@@ -15,7 +15,7 @@ function TapeGroup({ quotes }: { quotes: Quote[] }) {
           <Link
             key={q.symbol}
             href={`/markets/${q.symbol}`}
-            className="group flex items-center gap-2 border-r border-line px-4 py-2 text-xs transition-all duration-200 hover:bg-white/[0.05]"
+            className="group flex shrink-0 items-center gap-2 border-r border-line px-4 py-2 text-xs whitespace-nowrap transition-all duration-200 hover:bg-white/[0.05]"
           >
             <span className="font-semibold tracking-wide text-fg group-hover:text-mint">{q.symbol}</span>
             <span className="num text-muted">{formatPrice(q.price, q.decimals, q.prefix)}</span>
@@ -34,25 +34,31 @@ export function TickerTape({ quotes }: { quotes: Quote[] }) {
 
   if (!live.length) return null;
   const modes = (["live", "delayed", "demo"] as DataMode[]).filter((m) => live.some((q) => q.dataMode === m));
+  const sourceSummary = modes
+    .map((mode) => {
+      const source = live.find((q) => q.dataMode === mode)?.source;
+      const label = mode === "live" ? "LIVE DATA" : mode === "delayed" ? "DELAYED" : "DEMO DATA";
+      return source ? `${label} · ${formatSourceLabel(source)}` : label;
+    })
+    .join(" · ");
 
   return (
-    <div className="relative z-40 border-b border-line bg-ink-2/90" aria-label="Market ticker">
-      <div className="flex items-stretch">
-        <div className="relative z-10 flex shrink-0 items-center gap-1.5 border-r border-line bg-ink-2 px-2 sm:px-4">
-          {modes.map((mode) => (
-            <DataModeBadge
-              key={mode}
-              mode={mode}
-              source={live.find((q) => q.dataMode === mode)?.source}
-              compact
-            />
-          ))}
-        </div>
-        <div className="relative flex-1 overflow-hidden mask-fade-x">
-          <div className="flex w-max animate-marquee">
-            <TapeGroup quotes={live} />
-            <TapeGroup quotes={live} />
-          </div>
+    <div className="relative z-40 border-b border-line bg-ink-2/95" aria-label="Market ticker">
+      {/* Slim, separate summary rail so the marquee always runs full-width. */}
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5 border-b border-white/[0.06] px-4 py-1.5 sm:px-6">
+        {modes.map((mode) => (
+          <DataModeBadge
+            key={mode}
+            mode={mode}
+            source={live.find((q) => q.dataMode === mode)?.source}
+            compact
+          />
+        ))}
+      </div>
+      <div className="relative w-full overflow-hidden py-0.5" title={sourceSummary}>
+        <div className="flex w-max animate-marquee">
+          <TapeGroup quotes={live} />
+          <TapeGroup quotes={live} />
         </div>
       </div>
     </div>

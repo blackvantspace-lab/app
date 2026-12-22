@@ -49,11 +49,10 @@ function AreaChart({ data, up }: { data: number[]; up: boolean }) {
 }
 
 export function HeroDashboard({ quotes, featured, spark }: { quotes: Quote[]; featured: Featured; spark: number[] }) {
-  const { quotes: live, dirs } = useLiveQuotes(quotes, 2200);
+  const { quotes: live } = useLiveQuotes(quotes, 2200);
   const hero = live.find((q) => q.symbol === featured.symbol) ?? live[0];
   const others = live.filter((q) => q.symbol !== hero.symbol).slice(0, 3);
   const up = hero.changePct >= 0;
-  const dir = dirs[hero.symbol] ?? 0;
   const markerPos = Math.max(2, Math.min(98, ((featured.score + 100) / 200) * 100));
 
   return (
@@ -88,12 +87,7 @@ export function HeroDashboard({ quotes, featured, spark }: { quotes: Quote[]; fe
               <p className="mt-0.5 text-xs text-muted">{hero.name}</p>
             </div>
             <div className="text-right">
-              <p
-                className={cn(
-                  "num text-2xl font-semibold tracking-tight transition-colors duration-500 sm:text-[28px]",
-                  dir > 0 ? "text-mint" : dir < 0 ? "text-bear" : "text-white",
-                )}
-              >
+              <p className="num text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
                 {formatPrice(hero.price, hero.decimals, hero.prefix)}
               </p>
               <p className={cn("num text-xs font-semibold", up ? "text-mint" : "text-bear")}>
@@ -164,14 +158,22 @@ export function HeroDashboard({ quotes, featured, spark }: { quotes: Quote[]; fe
         </div>
 
         {/* watchlist strip */}
-        <div className="grid grid-cols-3 divide-x divide-white/[0.06] border-t border-line bg-white/[0.015]">
+        <div className="grid grid-cols-1 divide-y divide-white/[0.06] border-t border-line bg-white/[0.015] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {others.map((q) => {
             const qUp = q.changePct >= 0;
             return (
-              <Link key={q.symbol} href={`/markets/${q.symbol}`} className="px-3 py-3 transition-colors hover:bg-white/[0.03] sm:px-4">
+              <Link
+                key={q.symbol}
+                href={`/markets/${q.symbol}`}
+                className="flex min-w-0 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-white/[0.03] sm:block sm:px-4"
+              >
                 <p className="text-[11px] font-semibold tracking-wide text-muted">{q.symbol}</p>
-                <p className="num mt-0.5 text-xs text-fg sm:text-sm">{formatPrice(q.price, q.decimals, q.prefix)}</p>
-                <p className={cn("num mt-0.5 text-[11px] font-medium", qUp ? "text-mint" : "text-bear")}>{formatPct(q.changePct)}</p>
+                <p className="num text-xs text-fg whitespace-nowrap sm:mt-0.5 sm:text-sm">
+                  {formatPrice(q.price, q.decimals, q.prefix)}
+                </p>
+                <p className={cn("num text-[11px] font-medium whitespace-nowrap sm:mt-0.5", qUp ? "text-mint" : "text-bear")}>
+                  {qUp ? "▲" : "▼"} {formatPct(q.changePct)}
+                </p>
               </Link>
             );
           })}

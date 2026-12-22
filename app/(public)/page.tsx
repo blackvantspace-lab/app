@@ -391,7 +391,7 @@ export default async function HomePage() {
           <p className="mt-6 flex items-start gap-2 text-xs leading-relaxed text-faint">
             <IconShield className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
             Signals are technical and algorithmic, generated from price data. They are illustrative, can be wrong, and are
-            not financial advice. The sample feed on this deployment is simulated demo data unless live providers are connected.
+            not financial advice.
           </p>
         </div>
       </section>
@@ -509,7 +509,7 @@ export default async function HomePage() {
                     <p className="num mt-0.5 text-sm font-semibold text-fg">{formatPrice(btc.levels.resistance, btc.decimals, btc.prefix)}</p>
                   </div>
                 </div>
-                <p className="mt-3 text-[11px] text-faint">Technical analysis on demo data · not financial advice.</p>
+                <p className="mt-3 text-[11px] text-faint">Technical analysis for illustration only · not financial advice.</p>
               </div>
             </div>
           </div>

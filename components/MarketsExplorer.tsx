@@ -33,7 +33,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
   const [sort, setSort] = useState<SortKey>("default");
 
   const initialQuotes = useMemo(() => rows.map((r) => r.quote), [rows]);
-  const { quotes, dirs, lastUpdate } = useLiveQuotes(initialQuotes, 2500);
+  const { quotes, lastUpdate } = useLiveQuotes(initialQuotes, 2500);
   const liveMap = useMemo(() => new Map(quotes.map((q) => [q.symbol, q])), [quotes]);
 
   const summary = useMemo(() => {
@@ -167,7 +167,6 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
               {visible.map((row) => {
                 const q = liveMap.get(row.quote.symbol) ?? row.quote;
                 const up = q.changePct >= 0;
-                const dir = dirs[q.symbol] ?? 0;
                 const score = row.brief.score;
                 return (
                   <tr key={q.symbol} className="group border-b border-white/[0.05] transition-all duration-200 last:border-b-0 hover:bg-white/[0.04] hover:shadow-[inset_2px_0_0_rgba(0, 229, 204,0.7)]">
@@ -188,7 +187,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
                       </Link>
                     </td>
                     <td className="px-3 py-3 text-right">
-                      <span className={cn("num text-sm font-medium transition-colors duration-500", dir > 0 ? "text-mint" : dir < 0 ? "text-bear" : "text-fg")}>
+                      <span className="num text-sm font-medium text-fg">
                         {formatPrice(q.price, q.decimals, q.prefix)}
                       </span>
                     </td>
