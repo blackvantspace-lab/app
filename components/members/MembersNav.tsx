@@ -24,7 +24,7 @@ export type MembersNavItem = {
 
 export const MEMBERS_NAV: MembersNavItem[] = [
   { href: "/members", label: "Overview", icon: "dashboard" },
-  { href: "/terminal", label: "Terminal", icon: "terminal" },
+  { href: "/terminal", label: "Terminal Workspace", icon: "terminal" },
   { href: "/members/ai-analyst", label: "BVsmart Analysis", icon: "ai" },
   { href: "/members/screener", label: "Market Screener", icon: "screener" },
   { href: "/members/watchlist", label: "Watchlist", icon: "watchlist" },

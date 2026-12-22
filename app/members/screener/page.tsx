@@ -29,7 +29,7 @@ export default async function MembersScreenerPage() {
     <div className="space-y-5">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Market Screener" }]} />
       <div>
-        <p className="eyebrow">Members terminal</p>
+        <p className="eyebrow">Members Area</p>
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Market Screener</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Scan forex, crypto, and stocks scored by the BlackVant engine. Filter by signal, confidence, and market.

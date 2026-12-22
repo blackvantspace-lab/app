@@ -1,12 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
-import { Footer } from "@/components/Footer";
-import { Navbar } from "@/components/Navbar";
-import { TickerTape } from "@/components/TickerTape";
 import { BackToTop, CustomCursor } from "@/components/ui/motion";
-import { getQuotes } from "@/lib/providers";
-import { getUser } from "@/lib/auth/session";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -145,8 +140,7 @@ const jsonLd = {
   ],
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [quotes, user] = await Promise.all([getQuotes(), getUser()]);
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${grotesk.variable} ${jetbrains.variable}`}>
       <body className="min-h-screen bg-ink font-sans text-fg antialiased">
@@ -157,10 +151,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Skip to content
         </a>
         <CustomCursor />
-        <Navbar isAuthenticated={!!user} />
-        <TickerTape quotes={quotes} />
-        <main id="main-content" className="min-w-0">{children}</main>
-        <Footer />
+        {children}
         <BackToTop />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>

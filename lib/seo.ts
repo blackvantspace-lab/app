@@ -83,7 +83,7 @@ export const FAQ_ITEMS = [
   {
     question: "How do I create a BlackVant account?",
     answer:
-      "Create a free account at /register, then sign in to the members terminal. The member area, wallets, API routes and admin tools require authentication and are excluded from search indexing.",
+      "Create a free account at /register, then sign in to the Members Area. The member area, wallets, API routes and admin tools require authentication and are excluded from search indexing.",
   },
 ];
 

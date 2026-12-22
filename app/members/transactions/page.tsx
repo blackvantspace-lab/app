@@ -27,7 +27,7 @@ export default async function TransactionsPage() {
     <div className="space-y-6">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Transaction History" }]} />
       <div>
-        <p className="eyebrow">Members terminal</p>
+        <p className="eyebrow">Members Area</p>
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Transaction History</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Your credit ledger. Credits added (top-ups) and used (features) will appear here. Wallet changes are recorded server-side only.

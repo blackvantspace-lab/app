@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 import { SignalBadge } from "@/components/SignalBadge";
 import { formatPct, formatPrice, SIGNAL_LABELS } from "@/lib/format";
 import { getAllAnalyses } from "@/lib/providers";
@@ -38,9 +37,6 @@ export default async function TerminalPage() {
 
         <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <div className="mb-5 flex items-center gap-3">
-              <BlackVantLogo variant="horizontal" size={190} className="h-auto w-[168px] sm:w-[190px]" />
-            </div>
             <p className="eyebrow">Terminal</p>
             <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
               BlackVant Terminal

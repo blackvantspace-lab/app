@@ -40,7 +40,7 @@ export default async function WalletPage() {
     <div className="space-y-6">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Wallet & Transfers" }]} />
       <div>
-        <p className="eyebrow">Members terminal</p>
+        <p className="eyebrow">Members Area</p>
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Wallet &amp; Transfers</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Manage your BVcredit wallets. <strong className="text-fg">1 USD = 100 BVcredit.</strong> Transfer between your

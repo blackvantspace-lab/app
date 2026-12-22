@@ -42,7 +42,7 @@ export default async function AdminPage() {
     return (
       <div className="space-y-6">
         <div>
-          <p className="eyebrow">Members terminal</p>
+          <p className="eyebrow">Members Area</p>
           <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Admin</h1>
         </div>
         <div className="card border-amber-400/30 bg-amber-400/[0.06] p-6">

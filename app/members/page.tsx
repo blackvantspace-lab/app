@@ -137,7 +137,7 @@ export default async function MembersDashboardPage() {
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-mint/10 blur-3xl" />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="eyebrow">Members terminal</p>
+            <p className="eyebrow">Members Area</p>
             <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Welcome back, <span className="text-gradient">{firstName}</span>.
             </h1>

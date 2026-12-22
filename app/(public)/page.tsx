@@ -188,8 +188,12 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-              {["No sign-up needed", "Works with demo data out of the box", "API-ready for live feeds"].map((item) => (
+            <p className="mt-6 max-w-xl text-sm leading-relaxed text-mint/90">
+              Explore the public demo instantly. Sign in to unlock BVcredit wallets, saved layouts, watchlists, and
+              BVsmart Analysis.
+            </p>
+            <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+              {["Explore the public demo instantly", "Sign in to unlock BVcredit wallets and saved layouts", "API-ready for live feeds"].map((item) => (
                 <li key={item} className="flex items-center gap-2">
                   <IconCheck className="h-4 w-4 text-mint" />
                   {item}

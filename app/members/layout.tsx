@@ -6,10 +6,10 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: {
-    default: "Members Terminal",
-    template: "%s · Members · BlackVant",
+    default: "Members Area",
+    template: "%s · Members Area · BlackVant",
   },
-  description: "BlackVant members terminal.",
+  description: "BlackVant Members Area.",
   robots: { index: false, follow: false },
 };
 
@@ -27,10 +27,8 @@ export default async function MembersLayout({ children }: { children: React.Reac
     .select("wallet_type, balance_credits")
     .eq("user_id", user.id);
 
-  const credits = (wallets ?? []).reduce(
-    (sum, w) => sum + Number(w.balance_credits ?? 0),
-    0,
-  );
+  const mainWallet = (wallets ?? []).find((w) => w.wallet_type === "main");
+  const credits = Number(mainWallet?.balance_credits ?? 0);
 
   const adminEmails = (process.env.ADMIN_EMAILS ?? "")
     .split(",")

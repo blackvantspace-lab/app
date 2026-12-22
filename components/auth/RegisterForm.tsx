@@ -19,7 +19,7 @@ export function RegisterForm({
     <AuthShell
       eyebrow="Members area"
       title="Create your BlackVant account"
-      subtitle="Get access to the members terminal, AI analyst workspace, and your personal dashboard."
+      subtitle="Get access to the Members Area, AI analyst workspace, and your personal dashboard."
       footer={
         <>
           Already have an account?{" "}

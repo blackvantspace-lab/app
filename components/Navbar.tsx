@@ -5,19 +5,25 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 import { cn } from "@/lib/format";
-import { normalizeReferralCode, REFERRAL_COOKIE_NAME } from "@/lib/affiliate/utils";
 
 const MARKET_ITEMS = [
   { href: "/markets?market=forex", label: "Forex" },
   { href: "/markets?market=crypto", label: "Crypto" },
   { href: "/markets?market=stocks", label: "Stocks" },
   { href: "/screener", label: "Screener" },
+];
+
+const LINKS = [
+  { href: "/screener", label: "Screener" },
   { href: "/ai", label: "AI Analyst" },
   { href: "/pricing", label: "Pricing" },
   { href: "/community", label: "Community" },
 ];
 
-const LINKS = [
+const MOBILE_LINKS = [
+  { href: "/markets?market=forex", label: "Forex" },
+  { href: "/markets?market=crypto", label: "Crypto" },
+  { href: "/markets?market=stocks", label: "Stocks" },
   { href: "/screener", label: "Screener" },
   { href: "/ai", label: "AI Analyst" },
   { href: "/pricing", label: "Pricing" },
@@ -29,7 +35,6 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
   const [open, setOpen] = useState(false);
   const [marketsOpen, setMarketsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [refCode, setRefCode] = useState<string | null>(null);
   const marketsRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
 
@@ -44,18 +49,6 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const fromQuery = normalizeReferralCode(params.get("ref"));
-    const rawCookie = document.cookie
-      .split("; ")
-      .find((c) => c.startsWith(`${REFERRAL_COOKIE_NAME}=`));
-    const cookieValue = rawCookie
-      ? decodeURIComponent(rawCookie.slice(REFERRAL_COOKIE_NAME.length + 1))
-      : null;
-    setRefCode(fromQuery ?? normalizeReferralCode(cookieValue));
-  }, [pathname]);
 
   useEffect(() => {
     const onPointer = (e: MouseEvent) => {
@@ -78,7 +71,6 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
   }, []);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  const terminalHref = refCode ? `/terminal?ref=${encodeURIComponent(refCode)}` : "/terminal";
   const marketsActive = pathname.startsWith("/markets");
 
   return (
@@ -87,7 +79,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
       className={cn(
         "sticky top-0 z-50 border-b transition-all duration-300",
         scrolled
-          ? "border-white/[0.1] bg-ink/82 backdrop-blur-xl shadow-[0_10px_40px_-20px_rgba(0,0,0,0.9)]"
+          ? "border-white/[0.1] bg-ink/82 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl"
           : "border-line bg-ink/72 backdrop-blur-md",
       )}
     >
@@ -102,6 +94,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
               type="button"
               aria-haspopup="menu"
               aria-expanded={marketsOpen}
+              aria-controls="markets-menu"
               onClick={() => setMarketsOpen((v) => !v)}
               onKeyDown={(e) => {
                 if (e.key === "ArrowDown") {
@@ -110,7 +103,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
                 }
               }}
               className={cn(
-                "relative inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200",
+                "relative inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200",
                 marketsActive ? "text-white" : "text-muted hover:bg-white/[0.04] hover:text-fg",
               )}
             >
@@ -127,6 +120,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
             </button>
             {marketsOpen && (
               <div
+                id="markets-menu"
                 role="menu"
                 className="absolute left-0 top-[calc(100%+14px)] min-w-[220px] rounded-2xl border border-white/10 bg-[#0b1119]/96 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl"
               >
@@ -136,8 +130,8 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
                     href={item.href}
                     role="menuitem"
                     className={cn(
-                      "flex items-center justify-between rounded-xl px-3 py-2.5 text-sm transition-colors duration-150",
-                      isActive(item.href.split("?")[0]) && (item.href.includes("?") ? pathname.startsWith("/markets") : true)
+                      "flex min-h-[44px] items-center justify-between rounded-xl px-3 py-2.5 text-sm transition-colors duration-150",
+                      isActive(item.href.split("?")[0])
                         ? "bg-mint/[0.1] text-white"
                         : "text-muted hover:bg-white/[0.05] hover:text-fg",
                     )}
@@ -169,11 +163,17 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href={terminalHref} className="btn btn-primary hidden min-h-[44px] !px-4 !py-2 !text-[13px] sm:inline-flex">
-            Open terminal
-            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
-              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+          <Link
+            href={isAuthenticated ? "/members" : "/login?next=/members"}
+            className="btn btn-ghost hidden min-h-[44px] !px-4 !py-2 !text-[13px] sm:inline-flex"
+          >
+            {isAuthenticated ? "Members Area" : "Sign in"}
+          </Link>
+          <Link
+            href="/terminal"
+            className="btn btn-primary hidden min-h-[44px] !px-4 !py-2 !text-[13px] sm:inline-flex"
+          >
+            Open Terminal →
           </Link>
 
           <button
@@ -204,22 +204,37 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
         >
           <nav className="flex flex-col gap-1" aria-label="Mobile">
             <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-faint">Explore</p>
-            {[...MARKET_ITEMS].map((link) => (
+            {MOBILE_LINKS.map((link) => (
               <Link
                 key={link.href + link.label}
                 href={link.href}
                 onClick={() => setOpen(false)}
                 className={cn(
                   "flex min-h-[44px] items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                  isActive(link.href.split("?")[0]) ? "bg-mint/[0.08] text-mint" : "text-muted hover:bg-white/[0.04] hover:text-fg",
+                  isActive(link.href.split("?")[0])
+                    ? "bg-mint/[0.08] text-mint"
+                    : "text-muted hover:bg-white/[0.04] hover:text-fg",
                 )}
               >
                 {link.label}
               </Link>
             ))}
-            <Link href={terminalHref} onClick={() => setOpen(false)} className="btn btn-primary mt-3 min-h-[44px] w-full !py-2.5">
-              Open terminal
-            </Link>
+            <div className="mt-3 grid gap-2">
+              <Link
+                href={isAuthenticated ? "/members" : "/login?next=/members"}
+                onClick={() => setOpen(false)}
+                className="btn btn-ghost min-h-[44px] w-full !py-2.5"
+              >
+                {isAuthenticated ? "Members Area" : "Sign in"}
+              </Link>
+              <Link
+                href="/terminal"
+                onClick={() => setOpen(false)}
+                className="btn btn-primary min-h-[44px] w-full !py-2.5"
+              >
+                Open Terminal →
+              </Link>
+            </div>
           </nav>
         </div>
       )}

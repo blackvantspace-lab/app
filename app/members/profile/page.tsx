@@ -20,7 +20,7 @@ export default async function ProfilePage() {
     <div className="space-y-6">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Profile & Security" }]} />
       <div>
-        <p className="eyebrow">Members terminal</p>
+        <p className="eyebrow">Members Area</p>
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Profile &amp; Security</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Manage your account details and security settings.
@@ -31,7 +31,7 @@ export default async function ProfilePage() {
         <div className="card p-6">
           <p className="label">Profile</p>
           <h2 className="mt-2 font-display text-xl font-semibold text-white">Personal details</h2>
-          <p className="mt-2 text-sm text-muted">This name is shown in your members terminal.</p>
+          <p className="mt-2 text-sm text-muted">This name is shown in your Members Area.</p>
           <div className="mt-6">
             <ProfileForm initialName={name === user.email?.split("@")[0] ? "" : name} />
           </div>

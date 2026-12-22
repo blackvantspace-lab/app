@@ -22,7 +22,7 @@ export default async function SavedAnalysisPage() {
     <div className="space-y-6">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Saved Analysis" }]} />
       <div>
-        <p className="eyebrow">Members terminal</p>
+        <p className="eyebrow">Members Area</p>
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Saved Analysis</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Keep your important setups and notes. Saved items are private to your account.

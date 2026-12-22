@@ -12,11 +12,13 @@ function ProfileMenu({
   name,
   email,
   credits,
+  isAdmin = false,
   align = "right",
 }: {
   name: string;
   email: string;
   credits: number;
+  isAdmin?: boolean;
   align?: "left" | "right";
 }) {
   const [open, setOpen] = useState(false);
@@ -51,14 +53,14 @@ function ProfileMenu({
             setOpen(true);
           }
         }}
-        className="flex items-center gap-2 rounded-xl border border-line bg-white/[0.03] px-2 py-1.5 text-left transition-colors duration-200 hover:bg-white/[0.06]"
+        className="flex min-h-[44px] items-center gap-2 rounded-xl border border-line bg-white/[0.03] px-2 py-1.5 text-left transition-colors duration-200 hover:bg-white/[0.06]"
       >
         <div className="grid h-8 w-8 place-items-center rounded-full bg-mint/15 text-sm font-bold text-mint ring-1 ring-mint/25">
           {name.slice(0, 1).toUpperCase()}
         </div>
         <div className="hidden min-w-0 sm:block">
           <p className="max-w-[140px] truncate text-xs font-medium text-fg">{name}</p>
-          <p className="text-[10px] text-faint">{credits.toFixed(2)} BVcredit</p>
+          <p className="text-[10px] text-faint">Main Wallet · {credits.toFixed(2)} BVcredit</p>
         </div>
         <svg
           viewBox="0 0 16 16"
@@ -70,36 +72,38 @@ function ProfileMenu({
         </svg>
       </button>
 
-      {open && (
-        <div
-          id="member-profile-menu"
-          role="menu"
-          className={cn(
-            "absolute top-[calc(100%+10px)] z-50 min-w-[240px] rounded-2xl border border-white/10 bg-[#0b1119]/96 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl",
-            align === "right" ? "right-0" : "left-0",
-          )}
-        >
+      <div
+        id="member-profile-menu"
+        role="menu"
+        hidden={!open}
+        className={cn(
+          "absolute top-[calc(100%+10px)] z-50 min-w-[240px] rounded-2xl border border-white/10 bg-[#0b1119]/96 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl",
+          align === "right" ? "right-0" : "left-0",
+          !open && "hidden",
+        )}
+      >
           <div className="px-3 py-3">
             <p className="truncate text-sm font-medium text-white">{name}</p>
             <p className="mt-0.5 truncate text-xs text-muted">{email}</p>
             <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-mint/20 bg-mint/10 px-2 py-0.5 text-[11px] font-medium text-mint">
               <span className="h-1.5 w-1.5 rounded-full bg-mint" />
-              {credits.toFixed(2)} BVcredit
+              Main Wallet · {credits.toFixed(2)} BVcredit
             </p>
           </div>
           <div className="my-1 h-px bg-white/[0.06]" />
           {[
+            { href: "/members", label: "Members Overview" },
             { href: "/members/wallet", label: "Wallet & Transfers" },
-            { href: "/members/transactions", label: "Transactions" },
+            { href: "/members/affiliate", label: "Affiliate" },
             { href: "/members/settings", label: "Settings" },
-            { href: "/members/profile", label: "Profile & Security" },
+            ...(isAdmin ? [{ href: "/members/admin", label: "Admin" }] : []),
           ].map((item) => (
             <Link
               key={item.href}
               href={item.href}
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="flex items-center rounded-xl px-3 py-2.5 text-sm text-muted transition-colors duration-150 hover:bg-white/[0.05] hover:text-fg"
+              className="flex min-h-[44px] items-center rounded-xl px-3 py-2.5 text-sm text-muted transition-colors duration-150 hover:bg-white/[0.05] hover:text-fg"
             >
               {item.label}
             </Link>
@@ -109,13 +113,12 @@ function ProfileMenu({
             <button
               type="submit"
               role="menuitem"
-              className="flex w-full items-center rounded-xl px-3 py-2.5 text-sm text-muted transition-colors duration-150 hover:bg-bear/[0.08] hover:text-[#ff9aaa]"
+              className="flex min-h-[44px] w-full items-center rounded-xl px-3 py-2.5 text-sm text-muted transition-colors duration-150 hover:bg-bear/[0.08] hover:text-[#ff9aaa]"
             >
               Logout
             </button>
           </form>
-        </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -188,13 +191,13 @@ export function MembersShell({
         <Link href="/" aria-label="BlackVant home" className="shrink-0">
           <BlackVantLogo variant="mark" size={38} />
         </Link>
-        <span className="hidden rounded-full border border-mint/25 bg-mint/10 px-2 py-0.5 text-[10px] font-semibold tracking-[0.16em] text-mint lg:inline-flex">
-          MEMBERS
+        <span className="hidden rounded-full border border-mint/25 bg-mint/10 px-2 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-mint lg:inline-flex">
+          MEMBERS AREA
         </span>
       </div>
 
       <div className="px-5 pt-5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-faint">Member Workspace</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-faint">Workspace</p>
       </div>
       {nav}
 
@@ -218,7 +221,7 @@ export function MembersShell({
               <path d="M16 17l5-5-5-5" />
               <path d="M21 12H9" />
             </svg>
-            Sign out
+            Logout
           </button>
         </form>
       </div>
@@ -227,12 +230,6 @@ export function MembersShell({
 
   return (
     <div className="min-h-[calc(100vh-6rem)] bg-ink">
-      <a
-        href="#members-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-mint focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink"
-      >
-        Skip to members content
-      </a>
       <div className="mx-auto flex max-w-[1600px]">
         <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-[270px] shrink-0 border-r border-line bg-ink-2/40 lg:block">
           {sidebarInner}
@@ -286,19 +283,23 @@ export function MembersShell({
                   <BlackVantLogo variant="horizontal" size={150} className="h-auto w-[140px]" />
                 </span>
               </Link>
+              <span className="hidden rounded-full border border-mint/25 bg-mint/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-mint md:inline-flex">
+                Members Area
+              </span>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <span
-                className="inline-flex items-center gap-1 rounded-full border border-mint/25 bg-mint/10 px-2.5 py-1.5 text-[10px] font-semibold text-mint sm:hidden"
-                aria-label={`Wallet balance: ${credits.toFixed(2)} BVcredit`}
+                className="inline-flex items-center gap-1 rounded-full border border-mint/25 bg-mint/10 px-2.5 py-1.5 text-[10px] font-semibold text-mint"
+                aria-label={`Main Wallet: ${credits.toFixed(2)} BVcredit`}
               >
-                {credits.toFixed(0)} BVcredit
+                <span className="hidden sm:inline">Main Wallet</span>
+                <span>{credits.toFixed(0)} BVcredit</span>
               </span>
-              <ProfileMenu name={name} email={email} credits={credits} />
+              <ProfileMenu name={name} email={email} credits={credits} isAdmin={isAdmin} />
             </div>
           </div>
 
-          <div id="members-main" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <div id="main-content" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
             <div className="mx-auto max-w-7xl">{children}</div>
           </div>
         </div>
