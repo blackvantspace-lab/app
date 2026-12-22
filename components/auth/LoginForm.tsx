@@ -34,7 +34,7 @@ export function LoginForm({ nextPath, error }: { nextPath?: string; error?: stri
           placeholder="Your password"
           autoComplete="current-password"
           required={true}
-          minLength={8}
+          minLength={6}
           className="w-full"
         />
         <div className="flex justify-end">

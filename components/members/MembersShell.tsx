@@ -123,11 +123,13 @@ export function MembersShell({
   email,
   credits = 0,
   children,
+  isAdmin = false,
 }: {
   name: string;
   email: string;
   credits?: number;
   children: React.ReactNode;
+  isAdmin?: boolean;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -149,7 +151,7 @@ export function MembersShell({
 
   const nav = (
     <nav className="flex flex-1 flex-col gap-1 px-3 py-4" aria-label="Members navigation">
-      {MEMBERS_NAV.map((item) => {
+      {MEMBERS_NAV.filter((item) => !item.adminOnly || isAdmin).map((item) => {
         const active = isActive(item.href);
         return (
           <Link

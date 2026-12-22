@@ -780,7 +780,7 @@ begin
   where fp.feature_key = p_feature_key and fp.active = true;
   if v_price is null then raise exception 'feature_not_found_or_inactive'; end if;
 
-  if p_ref_type = 'screener_export' then v_entry_type := 'transfer_out'; end if;
+  if p_feature_key <> 'ai_analyst_message' then v_entry_type := 'adjustment'; end if;
 
   select * into r from public.debit_wallet(
     p_user_id, 'analisis', v_price, v_entry_type, p_idempotency_key, p_ref_type, p_ref_id
@@ -806,41 +806,60 @@ as $$
 declare
   v_fee bigint;
   v_balance bigint;
-  v_paid boolean := false;
   v_fee_id bigint;
+  v_status text;
+  v_key text := btrim(coalesce(p_idempotency_key, ''));
 begin
   if p_user_id is null then raise exception 'user_id_required'; end if;
   if p_net_profit_credits is null or p_net_profit_credits <= 0 then raise exception 'invalid_net_profit'; end if;
-  if p_idempotency_key is null or btrim(p_idempotency_key) = '' then raise exception 'idempotency_key_required'; end if;
+  if v_key = '' then raise exception 'idempotency_key_required'; end if;
 
-  select * into v_fee_id from public.profit_fees
-  where idempotency_key = p_idempotency_key limit 1;
-  if found then
-    return found;
+  perform pg_advisory_xact_lock(hashtextextended(p_user_id::text || ':' || v_key, 0));
+
+  select pf.id, pf.status into v_fee_id, v_status
+  from public.profit_fees pf
+  where pf.idempotency_key = v_key
+  limit 1;
+  if v_fee_id is not null then
+    return v_status = 'paid';
   end if;
 
   v_fee := floor(p_net_profit_credits * 0.30);
 
-  -- Try to debit the plugin wallet.
-  begin
-    select * into v_balance from public.wallet_ledger
-      where user_id = p_user_id and idempotency_key = p_idempotency_key limit 1; -- no-op guard
-  exception when others then null; end;
-  select w.balance_credits into v_balance from public.wallets w
-    where w.user_id = p_user_id and w.wallet_type = 'plugin'
-    for update;
+  insert into public.wallets (user_id, wallet_type, balance_credits)
+  values (p_user_id, 'plugin', 0)
+  on conflict (user_id, wallet_type) do nothing;
+
+  select w.balance_credits into v_balance
+  from public.wallets w
+  where w.user_id = p_user_id and w.wallet_type = 'plugin'
+  for update;
+
   if v_balance is null or v_balance < v_fee then
     insert into public.profit_fees (user_id, trade_id, net_profit_credits, fee_rate, fee_credits, status, idempotency_key)
-    values (p_user_id, p_trade_id, p_net_profit_credits, 0.30, v_fee, 'insufficient', p_idempotency_key);
+    values (p_user_id, p_trade_id, p_net_profit_credits, 0.30, v_fee, 'insufficient', v_key);
     return false;
   end if;
 
   v_balance := v_balance - v_fee;
-  update public.wallets set balance_credits = v_balance where user_id = p_user_id and wallet_type = 'plugin';
+
+  update public.wallets
+  set balance_credits = v_balance, updated_at = now()
+  where user_id = p_user_id and wallet_type = 'plugin';
 
   insert into public.profit_fees (user_id, trade_id, net_profit_credits, fee_rate, fee_credits, status, idempotency_key)
-  values (p_user_id, p_trade_id, p_net_profit_credits, 0.30, v_fee, 'paid', p_idempotency_key)
+  values (p_user_id, p_trade_id, p_net_profit_credits, 0.30, v_fee, 'paid', v_key)
   returning id into v_fee_id;
+
+  insert into public.wallet_ledger (
+    user_id, wallet_type, amount_credits, balance_after,
+    kind, entry_type, ref_type, ref_id, idempotency_key, note, metadata
+  ) values (
+    p_user_id, 'plugin', -v_fee, v_balance,
+    'plugin_fee', 'plugin_fee', 'broker_trade', p_trade_id::text, v_key,
+    'Plugin profit fee (30%)',
+    jsonb_build_object('source', 'charge_plugin_fee', 'fee_id', v_fee_id, 'net_profit_credits', p_net_profit_credits)
+  );
 
   return true;
 end;
@@ -897,12 +916,20 @@ security definer
 set search_path = public
 as $$
 begin
+  if p_order_id is null then raise exception 'order_id_required'; end if;
+  if p_proof_url is null or btrim(p_proof_url) = '' then raise exception 'proof_url_required'; end if;
+  if auth.uid() is not null and not exists (
+    select 1 from public.topup_orders o where o.id = p_order_id and o.user_id = auth.uid()
+  ) then
+    raise exception 'not_authorized';
+  end if;
   update public.topup_orders
   set status = 'pending_verification',
       proof_url = p_proof_url,
       payment_ref = p_payment_ref,
       verified_by = null,
-      verified_at = null
+      verified_at = null,
+      updated_at = now()
   where id = p_order_id
     and status = 'pending';
   return found;
@@ -925,23 +952,29 @@ set search_path = public
 as $$
 declare
   v_id bigint;
+  v_balance bigint;
 begin
   if auth.uid() is not null and auth.uid() <> p_user_id then raise exception 'not_authorized'; end if;
   if p_user_id is null then raise exception 'user_id_required'; end if;
   if p_amount is null or p_amount < 1 then raise exception 'invalid_amount'; end if;
 
-  insert into public.wallet_ledger (
-    user_id, wallet_type, amount_credits, balance_after,
-    kind, entry_type, ref_type, ref_id, idempotency_key, note, metadata
-  ) values (
-    p_user_id, 'main', -p_amount, -p_amount,
-    'withdrawal', 'withdrawal', 'withdrawal_request', p_ref,
-    'withdrawal:' || coalesce(p_ref, to_char(gen_random_uuid(), 'xxxxxxxx')), 
-    'Withdrawal requested', jsonb_build_object('source', 'withdrawal_request')
-  ) returning id into v_id;
+  perform pg_advisory_xact_lock(hashtextextended(p_user_id::text || ':withdrawal:' || coalesce(p_ref, ''), 0));
+
+  insert into public.wallets (user_id, wallet_type, balance_credits)
+  values (p_user_id, 'main', 0)
+  on conflict (user_id, wallet_type) do nothing;
+
+  select w.balance_credits into v_balance
+  from public.wallets w
+  where w.user_id = p_user_id and w.wallet_type = 'main'
+  for update;
+
+  if v_balance is null or v_balance < p_amount then raise exception 'insufficient_credits'; end if;
 
   insert into public.withdrawal_requests (user_id, wallet_type, amount_credits, ref, idempotency_key)
-  values (p_user_id, 'main', p_amount, p_ref, 'withdrawal:' || coalesce(p_ref, to_char(gen_random_uuid(), 'xxxxxxxx')));
+  values (p_user_id, 'main', p_amount, p_ref,
+          case when p_ref is not null then 'withdrawal:' || p_ref else null end)
+  returning id into v_id;
 
   return v_id;
 end;
@@ -970,8 +1003,9 @@ as $$
 declare
   v_id bigint;
 begin
-  insert into public.ai_usage (user_id, feature, model, data_mode, request_id, ledger_id, credits_used)
-  values (p_user_id, p_feature, p_model, p_data_mode, p_request_id, p_ledger_id, p_amount)
+  insert into public.ai_usage (user_id, feature, model, data_mode, request_id, ledger_id, credits_used, request_meta)
+  values (p_user_id, p_feature, p_model, p_data_mode, p_request_id, p_ledger_id, p_amount,
+          jsonb_build_object('ref_type', p_ref_type, 'ref_id', p_ref_id))
   returning id into v_id;
   return v_id;
 end;

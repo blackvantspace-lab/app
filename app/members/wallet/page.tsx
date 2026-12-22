@@ -9,21 +9,21 @@ export default async function WalletPage() {
   const user = await requireUser();
   const supabase = await createClient();
 
-  const { data: wallet } = await supabase
+  const { data: wallets } = await supabase
     .from("wallets")
-    .select("balance_credits, currency, updated_at")
-    .eq("user_id", user.id)
-    .maybeSingle();
+    .select("wallet_type, balance_credits, currency, updated_at")
+    .eq("user_id", user.id);
 
   const { data: orders } = await supabase
     .from("topup_orders")
-    .select("id, amount_money, currency, credits, status, provider, created_at")
+    .select("id, usd_amount, amount_money, credits_amount, currency, credits, status, provider, method, created_at")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(10);
 
-  const balance = Number(wallet?.balance_credits ?? 0);
-  const currency = wallet?.currency ?? "USD";
+  const mainWallet = (wallets ?? []).find((w) => w.wallet_type === "main");
+  const balance = Number(mainWallet?.balance_credits ?? 0);
+  const currency = mainWallet?.currency ?? "USD";
 
   return (
     <div className="space-y-6">
@@ -90,8 +90,12 @@ export default async function WalletPage() {
                   {(orders ?? []).map((o) => (
                     <tr key={o.id}>
                       <td className="py-3 pr-4 text-muted">{new Date(o.created_at).toLocaleString()}</td>
-                      <td className="py-3 pr-4 text-fg">{Number(o.amount_money).toFixed(2)} {o.currency}</td>
-                      <td className="py-3 pr-4 text-mint">{Number(o.credits).toFixed(2)}</td>
+                      <td className="py-3 pr-4 text-fg">
+                        {Number(o.usd_amount ?? o.amount_money ?? 0).toFixed(2)} {o.currency}
+                      </td>
+                      <td className="py-3 pr-4 text-mint">
+                        {Number(o.credits_amount ?? o.credits ?? 0).toFixed(0)}
+                      </td>
                       <td className="py-3 pr-4">
                         <span className="rounded-full border border-line bg-white/[0.04] px-2 py-0.5 text-xs text-muted">{o.status}</span>
                       </td>

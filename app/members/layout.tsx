@@ -22,16 +22,25 @@ export default async function MembersLayout({ children }: { children: React.Reac
   const email = user.email ?? "";
 
   const supabase = await createClient();
-  const { data: wallet } = await supabase
+  const { data: wallets } = await supabase
     .from("wallets")
-    .select("balance_credits")
-    .eq("user_id", user.id)
-    .maybeSingle();
+    .select("wallet_type, balance_credits")
+    .eq("user_id", user.id);
 
-  const credits = Number(wallet?.balance_credits ?? 0);
+  const credits = (wallets ?? []).reduce(
+    (sum, w) => sum + Number(w.balance_credits ?? 0),
+    0,
+  );
+
+  const adminEmails = (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  const isAdmin =
+    profile?.role === "admin" || adminEmails.includes(email.toLowerCase());
 
   return (
-    <MembersShell name={name} email={email} credits={credits}>
+    <MembersShell name={name} email={email} credits={credits} isAdmin={isAdmin}>
       {children}
     </MembersShell>
   );

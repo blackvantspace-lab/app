@@ -17,6 +17,7 @@ export type MembersNavItem = {
   label: string;
   icon: NavIconName;
   soon?: boolean;
+  adminOnly?: boolean;
 };
 
 export const MEMBERS_NAV: MembersNavItem[] = [
@@ -30,6 +31,7 @@ export const MEMBERS_NAV: MembersNavItem[] = [
   { href: "/members/transactions", label: "Transaction History", icon: "history" },
   { href: "/members/profile", label: "Profile & Security", icon: "profile" },
   { href: "/members/settings", label: "Settings", icon: "settings" },
+  { href: "/members/admin", label: "Admin", icon: "dashboard", adminOnly: true },
 ];
 
 type IconProps = SVGProps<SVGSVGElement>;
