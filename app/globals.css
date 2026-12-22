@@ -328,10 +328,12 @@
 }
 
 /* Responsive, touch and accessibility hardening */
-img,
-video {
-  max-width: 100%;
-  height: auto;
+@layer base {
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
 }
 
 @media (max-width: 767px) {

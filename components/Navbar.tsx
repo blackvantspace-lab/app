@@ -76,10 +76,14 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-50 h-16 w-full border-b border-line bg-[#030405]"
+      className="sticky top-0 z-50 h-16 w-full border-b border-white/10 bg-[#030405]/95 backdrop-blur sm:h-[72px]"
     >
-      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 lg:px-6">
-        <Link href="/" aria-label="BlackVant home" className="min-w-0 shrink-0">
+      <div className="relative mx-auto flex h-full w-full max-w-7xl items-center justify-between gap-3 overflow-hidden px-4 lg:px-6">
+        <Link
+          href="/"
+          aria-label="BlackVant home"
+          className="flex min-w-0 max-w-[190px] shrink-0 items-center overflow-hidden sm:max-w-[240px]"
+        >
           <BlackVantLogo variant="horizontal" priority />
         </Link>
 
@@ -210,7 +214,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-white/[0.02] text-muted transition hover:bg-white/[0.06] hover:text-fg lg:hidden"
+            className="relative z-50 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-line bg-white/[0.02] text-muted transition hover:bg-white/[0.06] hover:text-fg lg:hidden"
           >
             {open ? (
               <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" aria-hidden="true">
@@ -228,7 +232,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
       {open && (
         <div
           id="mobile-nav"
-          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-line bg-[#030405] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 lg:hidden"
+          className="absolute inset-x-0 top-full z-50 max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-white/10 bg-[#030405]/98 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl sm:max-h-[calc(100vh-4.5rem)] lg:hidden"
         >
           <nav className="flex flex-col gap-1" aria-label="Mobile">
             {MOBILE_LINKS.map((link) => (

@@ -85,8 +85,8 @@ export function BlackVantLogo({
           priority={priority}
           draggable={false}
           className={cn(
-            "w-auto max-w-[215px] select-none object-contain object-left mix-blend-screen",
-            imageClassName ?? "h-[34px] sm:h-[38px] lg:h-[40px]",
+            "w-auto max-w-full select-none object-contain object-left mix-blend-screen",
+            imageClassName ?? "h-8 sm:h-9",
           )}
         />
       </span>
