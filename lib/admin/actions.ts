@@ -11,12 +11,12 @@ type AdminCtx = { user: User; admin: SupabaseClient } | { error: string };
 
 async function requireAdminForAction(): Promise<AdminCtx> {
   const user = await getUser();
-  if (!user) return { error: "Sesi tidak sah. Sila log masuk semula." };
+  if (!user) return { error: "Invalid session. Please sign in again." };
   const profile = await getProfile();
-  if (!isAdminUser(user, profile)) return { error: "Akses admin diperlukan." };
+  if (!isAdminUser(user, profile)) return { error: "Admin access required." };
   const admin = createAdminClient();
   if (!admin) {
-    return { error: "SUPABASE_SERVICE_ROLE_KEY belum dikonfigurasi pada server." };
+    return { error: "SUPABASE_SERVICE_ROLE_KEY is not configured on the server." };
   }
   return { user, admin };
 }
@@ -55,16 +55,16 @@ export async function approveTopupAction(
   const { user, admin } = ctx;
 
   const orderId = Number(formData.get("orderId"));
-  if (!Number.isInteger(orderId) || orderId <= 0) return { error: "ID order tidak sah." };
+  if (!Number.isInteger(orderId) || orderId <= 0) return { error: "Invalid order ID." };
 
   const { data: order, error: orderErr } = await admin
     .from("topup_orders")
     .select("id, user_id, status, usd_amount, credits_amount, amount_money, credits")
     .eq("id", orderId)
     .maybeSingle();
-  if (orderErr || !order) return { error: "Order top-up tidak dijumpai." };
+  if (orderErr || !order) return { error: "Top-up order not found." };
   if (order.status !== "pending_verification" && order.status !== "pending") {
-    return { error: `Order berstatus '${order.status}' tidak boleh diluluskan.` };
+    return { error: `Order with status '${order.status}' cannot be approved.` };
   }
 
   const credits = Math.round(
@@ -73,7 +73,7 @@ export async function approveTopupAction(
         Math.round(Number(order.usd_amount ?? order.amount_money ?? 0) * 100),
     ),
   );
-  if (!Number.isFinite(credits) || credits <= 0) return { error: "Jumlah kredit tidak sah." };
+  if (!Number.isFinite(credits) || credits <= 0) return { error: "Invalid credit amount." };
 
   const { error: creditErr } = await admin.rpc("credit_wallet", {
     p_user_id: order.user_id,
@@ -84,7 +84,7 @@ export async function approveTopupAction(
     p_ref_type: "topup_order",
     p_ref_id: String(orderId),
   });
-  if (creditErr) return { error: `Gagal kredit wallet: ${creditErr.message}` };
+  if (creditErr) return { error: `Failed to credit wallet: ${creditErr.message}` };
 
   const { error: updateErr } = await admin
     .from("topup_orders")
@@ -96,7 +96,7 @@ export async function approveTopupAction(
       updated_at: new Date().toISOString(),
     })
     .eq("id", orderId);
-  if (updateErr) return { error: `Gagal kemaskini order: ${updateErr.message}` };
+  if (updateErr) return { error: `Failed to update order: ${updateErr.message}` };
 
   const { error: commissionErr } = await admin.rpc("record_affiliate_commission", {
     p_referred_user_id: order.user_id,
@@ -113,8 +113,8 @@ export async function approveTopupAction(
   });
   revalidateAdmin();
   return {
-    message: `Top-up #${orderId} diluluskan (${credits} BVcredit ke Main).${
-      commissionErr ? " Komisen affiliate perlu disemak." : ""
+    message: `Top-up #${orderId} approved (${credits} BVcredit to Main).${
+      commissionErr ? " Affiliate commission needs review." : ""
     }`,
   };
 }
@@ -129,16 +129,16 @@ export async function rejectTopupAction(
 
   const orderId = Number(formData.get("orderId"));
   const note = String(formData.get("note") ?? "").trim() || null;
-  if (!Number.isInteger(orderId) || orderId <= 0) return { error: "ID order tidak sah." };
+  if (!Number.isInteger(orderId) || orderId <= 0) return { error: "Invalid order ID." };
 
   const { data: order, error: orderErr } = await admin
     .from("topup_orders")
     .select("id, user_id, status")
     .eq("id", orderId)
     .maybeSingle();
-  if (orderErr || !order) return { error: "Order top-up tidak dijumpai." };
+  if (orderErr || !order) return { error: "Top-up order not found." };
   if (order.status !== "pending_verification" && order.status !== "pending") {
-    return { error: `Order berstatus '${order.status}' tidak boleh ditolak.` };
+    return { error: `Order with status '${order.status}' cannot be rejected.` };
   }
 
   const { error: updateErr } = await admin
@@ -151,14 +151,14 @@ export async function rejectTopupAction(
       updated_at: new Date().toISOString(),
     })
     .eq("id", orderId);
-  if (updateErr) return { error: `Gagal kemaskini order: ${updateErr.message}` };
+  if (updateErr) return { error: `Failed to update order: ${updateErr.message}` };
 
   await writeAudit(admin, user.id, "reject_topup", "topup_order", orderId, {
     user_id: order.user_id,
     note,
   });
   revalidateAdmin();
-  return { message: `Top-up #${orderId} ditolak.` };
+  return { message: `Top-up #${orderId} rejected.` };
 }
 
 export async function processManagedWithdrawalAction(
@@ -172,16 +172,16 @@ export async function processManagedWithdrawalAction(
   const id = Number(formData.get("withdrawalId"));
   const decision = String(formData.get("decision") ?? "");
   const ref = String(formData.get("ref") ?? "").trim() || null;
-  if (!Number.isInteger(id) || id <= 0) return { error: "ID withdrawal tidak sah." };
-  if (decision !== "paid" && decision !== "rejected") return { error: "Keputusan tidak sah." };
+  if (!Number.isInteger(id) || id <= 0) return { error: "Invalid withdrawal ID." };
+  if (decision !== "paid" && decision !== "rejected") return { error: "Invalid decision." };
 
   const { data: row, error: rowErr } = await admin
     .from("managed_withdrawals")
     .select("id, user_id, amount_credits, status")
     .eq("id", id)
     .maybeSingle();
-  if (rowErr || !row) return { error: "Rekod withdrawal tidak dijumpai." };
-  if (row.status !== "pending") return { error: `Withdrawal berstatus '${row.status}'.` };
+  if (rowErr || !row) return { error: "Withdrawal record not found." };
+  if (row.status !== "pending") return { error: `Withdrawal has status '${row.status}'.` };
 
   if (decision === "paid") {
     const { error: debitErr } = await admin.rpc("debit_wallet", {
@@ -197,8 +197,8 @@ export async function processManagedWithdrawalAction(
       return {
         error:
           debitErr.message === "insufficient_credits"
-            ? "Baki wallet Trading tidak mencukupi untuk bayaran withdrawal ini."
-            : `Gagal debit wallet Trading: ${debitErr.message}`,
+            ? "Trading wallet balance is insufficient for this withdrawal."
+            : `Failed to debit Trading wallet: ${debitErr.message}`,
       };
     }
   }
@@ -212,7 +212,7 @@ export async function processManagedWithdrawalAction(
       processed_at: new Date().toISOString(),
     })
     .eq("id", id);
-  if (updateErr) return { error: `Gagal kemaskini withdrawal: ${updateErr.message}` };
+  if (updateErr) return { error: `Failed to update withdrawal: ${updateErr.message}` };
 
   await writeAudit(admin, user.id, `managed_withdrawal_${decision}`, "managed_withdrawal", id, {
     user_id: row.user_id,
@@ -237,10 +237,10 @@ export async function addManagedPnlAction(
   const pctRaw = Number(formData.get("platformSharePct") ?? 30);
   const note = String(formData.get("note") ?? "").trim() || null;
 
-  if (!email) return { error: "Email member diperlukan." };
-  if (!Number.isFinite(grossRaw)) return { error: "Gross PnL USD tidak sah." };
+  if (!email) return { error: "Member email is required." };
+  if (!Number.isFinite(grossRaw)) return { error: "Invalid Gross PnL USD." };
   if (!Number.isFinite(pctRaw) || pctRaw < 0 || pctRaw > 100) {
-    return { error: "Platform share % mesti antara 0 dan 100." };
+    return { error: "Platform share % must be between 0 and 100." };
   }
 
   // Find member by email.
@@ -251,7 +251,7 @@ export async function addManagedPnlAction(
       page,
       perPage: 1000,
     });
-    if (listErr) return { error: `Gagal semak pengguna: ${listErr.message}` };
+    if (listErr) return { error: `Failed to check user: ${listErr.message}` };
     const users = listed?.users ?? [];
     const found = users.find(
       (u: { id: string; email?: string | null }) => (u.email ?? "").toLowerCase() === email,
@@ -263,7 +263,7 @@ export async function addManagedPnlAction(
     if (users.length < 1000) break;
     page++;
   }
-  if (!targetUser) return { error: `Pengguna ${email} tidak dijumpai.` };
+  if (!targetUser) return { error: `User ${email} not found.` };
 
   // Ensure managed account exists.
   let { data: account } = await admin
@@ -282,7 +282,7 @@ export async function addManagedPnlAction(
       })
       .select("id, principal_credits, platform_share_pct, status")
       .single();
-    if (accErr || !created) return { error: `Gagal cipta managed account: ${accErr?.message ?? ""}` };
+    if (accErr || !created) return { error: `Failed to create managed account: ${accErr?.message ?? ""}` };
     account = created;
   }
 
@@ -307,7 +307,7 @@ export async function addManagedPnlAction(
     })
     .select("id")
     .single();
-  if (entryErr || !entry) return { error: `Gagal simpan PnL: ${entryErr?.message ?? ""}` };
+  if (entryErr || !entry) return { error: `Failed to save PnL: ${entryErr?.message ?? ""}` };
 
   // Apply to Trading wallet ledger (positive -> credit, negative -> debit).
   if (netCredits !== 0) {
@@ -338,8 +338,8 @@ export async function addManagedPnlAction(
       return {
         error:
           ledgerErr.message === "insufficient_credits"
-            ? "Baki wallet Trading tidak mencukupi untuk PnL negatif."
-            : `Gagal kemaskini ledger Trading: ${ledgerErr.message}`,
+            ? "Trading wallet balance is insufficient for negative PnL."
+            : `Failed to update Trading ledger: ${ledgerErr.message}`,
       };
     }
   }
@@ -367,7 +367,7 @@ export async function addManagedPnlAction(
   });
   revalidateAdmin();
   return {
-    message: `PnL ${email} direkod: net ${net >= 0 ? "+" : ""}${net} USD (${netCredits} BVcredit).`,
+    message: `PnL recorded for ${email}: net ${net >= 0 ? "+" : ""}${net} USD (${netCredits} BVcredit).`,
   };
 }
 
@@ -382,16 +382,16 @@ export async function processWithdrawalRequestAction(
   const id = Number(formData.get("requestId"));
   const decision = String(formData.get("decision") ?? "");
   const ref = String(formData.get("ref") ?? "").trim() || null;
-  if (!Number.isInteger(id) || id <= 0) return { error: "ID request tidak sah." };
-  if (decision !== "paid" && decision !== "rejected") return { error: "Keputusan tidak sah." };
+  if (!Number.isInteger(id) || id <= 0) return { error: "Invalid request ID." };
+  if (decision !== "paid" && decision !== "rejected") return { error: "Invalid decision." };
 
   const { data: row, error: rowErr } = await admin
     .from("withdrawal_requests")
     .select("id, user_id, amount_credits, status")
     .eq("id", id)
     .maybeSingle();
-  if (rowErr || !row) return { error: "Rekod withdrawal tidak dijumpai." };
-  if (row.status !== "pending") return { error: `Request berstatus '${row.status}'.` };
+  if (rowErr || !row) return { error: "Withdrawal record not found." };
+  if (row.status !== "pending") return { error: `Request has status '${row.status}'.` };
 
   if (decision === "paid") {
     const { error: debitErr } = await admin.rpc("debit_wallet", {
@@ -407,8 +407,8 @@ export async function processWithdrawalRequestAction(
       return {
         error:
           debitErr.message === "insufficient_credits"
-            ? "Baki wallet Main tidak mencukupi."
-            : `Gagal debit wallet Main: ${debitErr.message}`,
+            ? "Main wallet balance is insufficient."
+            : `Failed to debit Main wallet: ${debitErr.message}`,
       };
     }
   }
@@ -422,7 +422,7 @@ export async function processWithdrawalRequestAction(
       processed_at: new Date().toISOString(),
     })
     .eq("id", id);
-  if (updateErr) return { error: `Gagal kemaskini request: ${updateErr.message}` };
+  if (updateErr) return { error: `Failed to update request: ${updateErr.message}` };
 
   await writeAudit(admin, user.id, `withdrawal_request_${decision}`, "withdrawal_request", id, {
     user_id: row.user_id,
@@ -456,11 +456,11 @@ export async function updateAffiliateSettingsAction(
     ["AI usage %", aiPct],
   ] as const) {
     if (!Number.isFinite(value) || value < 0 || value > 100) {
-      return { error: `${label} mesti antara 0 dan 100.` };
+      return { error: `${label} must be between 0 and 100.` };
     }
   }
   if (!Number.isFinite(cookieDays) || cookieDays < 1 || cookieDays > 365) {
-    return { error: "Cookie days mesti antara 1 dan 365." };
+    return { error: "Cookie days must be between 1 and 365." };
   }
 
   const { data: before } = await admin
@@ -481,7 +481,7 @@ export async function updateAffiliateSettingsAction(
       active,
       updated_at: new Date().toISOString(),
     });
-  if (updateErr) return { error: `Gagal kemaskini tetapan affiliate: ${updateErr.message}` };
+  if (updateErr) return { error: `Failed to update affiliate settings: ${updateErr.message}` };
 
   await writeAudit(admin, user.id, "update_affiliate_settings", "affiliate_settings", 1, {
     before: before ?? null,
@@ -496,7 +496,7 @@ export async function updateAffiliateSettingsAction(
   });
   revalidateAdmin();
   revalidatePath("/members/affiliate");
-  return { message: "Tetapan affiliate dikemaskini." };
+  return { message: "Affiliate settings updated." };
 }
 
 export async function setAffiliateStatusAction(
@@ -509,21 +509,21 @@ export async function setAffiliateStatusAction(
 
   const profileId = String(formData.get("profileId") ?? "").trim();
   const status = String(formData.get("status") ?? "");
-  if (!profileId) return { error: "Profil tidak sah." };
-  if (status !== "active" && status !== "suspended") return { error: "Status tidak sah." };
+  if (!profileId) return { error: "Invalid profile." };
+  if (status !== "active" && status !== "suspended") return { error: "Invalid status." };
 
   const { error: updateErr } = await admin
     .from("profiles")
     .update({ affiliate_status: status })
     .eq("id", profileId);
-  if (updateErr) return { error: `Gagal kemaskini status affiliate: ${updateErr.message}` };
+  if (updateErr) return { error: `Failed to update affiliate status: ${updateErr.message}` };
 
   await writeAudit(admin, user.id, `affiliate_status_${status}`, "profile", profileId, {
     affiliate_status: status,
   });
   revalidateAdmin();
   revalidatePath("/members/affiliate");
-  return { message: `Status affiliate ditetapkan kepada ${status}.` };
+  return { message: `Affiliate status set to ${status}.` };
 }
 
 export async function adjustAffiliateCommissionAction(
@@ -538,18 +538,18 @@ export async function adjustAffiliateCommissionAction(
   const baseCredits = Number(formData.get("baseCredits"));
   const pct = Number(formData.get("pct") ?? 0);
   const note = String(formData.get("note") ?? "").trim() || null;
-  if (!affiliateUserId) return { error: "Affiliate tidak sah." };
+  if (!affiliateUserId) return { error: "Invalid affiliate." };
   if (!Number.isFinite(baseCredits) || baseCredits <= 0) {
-    return { error: "Base credits mesti positif." };
+    return { error: "Base credits must be positive." };
   }
   if (!Number.isFinite(pct) || pct < 0 || pct > 100) {
-    return { error: "Peratus mesti antara 0 dan 100." };
+    return { error: "Percentage must be between 0 and 100." };
   }
 
   // Manual adjustment: use baseCredits as direct commission credits, or compute pct if provided.
   const commissionCredits =
     pct > 0 ? Math.floor((baseCredits * pct) / 100) : Math.floor(baseCredits);
-  if (commissionCredits <= 0) return { error: "Komisen dikira 0." };
+  if (commissionCredits <= 0) return { error: "Commission computed as 0." };
 
   const idemKey = `aff:manual:${affiliateUserId}:${Date.now()}`;
   const { data: profile, error: profErr } = await admin
@@ -557,9 +557,9 @@ export async function adjustAffiliateCommissionAction(
     .select("id, affiliate_status")
     .eq("id", affiliateUserId)
     .maybeSingle();
-  if (profErr || !profile) return { error: "Profil affiliate tidak dijumpai." };
+  if (profErr || !profile) return { error: "Affiliate profile not found." };
   if (profile.affiliate_status !== "active") {
-    return { error: "Affiliate disekat (suspended)." };
+    return { error: "Affiliate is suspended." };
   }
 
   const { error: creditErr } = await admin.rpc("credit_wallet", {
@@ -571,7 +571,7 @@ export async function adjustAffiliateCommissionAction(
     p_ref_type: "affiliate_manual",
     p_ref_id: affiliateUserId,
   });
-  if (creditErr) return { error: `Gagal kredit komisen manual: ${creditErr.message}` };
+  if (creditErr) return { error: `Failed to credit manual commission: ${creditErr.message}` };
 
   const { error: insertErr } = await admin.from("affiliate_commissions").insert({
     referrer_id: affiliateUserId,
@@ -592,7 +592,7 @@ export async function adjustAffiliateCommissionAction(
       idempotency_key: idemKey,
       error: insertErr.message,
     });
-    return { error: `Kredit berjaya tetapi rekod komisen gagal: ${insertErr.message}` };
+    return { error: `Credit succeeded but commission record failed: ${insertErr.message}` };
   }
 
   await writeAudit(admin, user.id, "manual_affiliate_adjustment", "profile", affiliateUserId, {
@@ -603,5 +603,5 @@ export async function adjustAffiliateCommissionAction(
   });
   revalidateAdmin();
   revalidatePath("/members/affiliate");
-  return { message: `Komisen manual ${commissionCredits} BVcredit ditambah.` };
+  return { message: `Manual commission of ${commissionCredits} BVcredit added.` };
 }

@@ -47,13 +47,14 @@ export default async function AdminPage() {
         <div className="card border-amber-400/30 bg-amber-400/[0.06] p-6">
           <p className="label text-amber-200">Configuration required</p>
           <h2 className="mt-2 font-display text-xl font-semibold text-white">
-            SUPABASE_SERVICE_ROLE_KEY belum ditetapkan
+            SUPABASE_SERVICE_ROLE_KEY is not set
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-            Halaman admin memerlukan kunci server-only <code className="text-fg">SUPABASE_SERVICE_ROLE_KEY</code>{" "}
-            untuk meluluskan top-up, memproses withdrawal dan merekod PnL. Tetapkan dalam Environment Variables
-            Vercel (Production) dan <code className="text-fg">.env.local</code> — jangan guna prefix{" "}
-            <code className="text-fg">NEXT_PUBLIC_</code>.
+            The admin page requires the server-only key{" "}
+            <code className="text-fg">SUPABASE_SERVICE_ROLE_KEY</code> to approve top-ups, process withdrawals, and
+            record PnL. Set it in Vercel Environment Variables (Production) and{" "}
+            <code className="text-fg">.env.local</code> — do not use the{" "}
+            <code className="text-fg">NEXT_PUBLIC_</code> prefix.
           </p>
         </div>
       </div>
@@ -209,7 +210,7 @@ export default async function AdminPage() {
         </div>
         {topupRows.length === 0 ? (
           <p className="mt-5 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-6 text-center text-sm text-muted">
-            Tiada top-up menunggu semakan.
+            No top-ups awaiting verification.
           </p>
         ) : (
           <div className="mt-5 overflow-x-auto">
@@ -275,7 +276,7 @@ export default async function AdminPage() {
           <h2 className="mt-2 font-display text-xl font-semibold text-white">Withdrawal requests</h2>
           {withdrawalRequestRows.length === 0 ? (
             <p className="mt-5 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-6 text-center text-sm text-muted">
-              Tiada permintaan withdrawal.
+              No withdrawal requests.
             </p>
           ) : (
             <div className="mt-5 space-y-3">
@@ -306,7 +307,7 @@ export default async function AdminPage() {
           <h2 className="mt-2 font-display text-xl font-semibold text-white">Managed withdrawals</h2>
           {managedWithdrawalRows.length === 0 ? (
             <p className="mt-5 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-6 text-center text-sm text-muted">
-              Tiada managed withdrawal.
+              No managed withdrawals.
             </p>
           ) : (
             <div className="mt-5 space-y-3">
@@ -335,8 +336,8 @@ export default async function AdminPage() {
         <p className="label">Managed trading</p>
         <h2 className="mt-2 font-display text-xl font-semibold text-white">Add managed PnL entry</h2>
         <p className="mt-2 max-w-2xl text-sm text-muted">
-          PnL bersih (selepas platform share) akan dikredit/debit ke wallet Trading dan direkod dalam ledger
-          sebagai <code>trading_pnl</code>.
+          Net PnL (after platform share) is credited to or debited from the Trading wallet and recorded in the
+          ledger as <code>trading_pnl</code>.
         </p>
         <div className="mt-5 max-w-2xl">
           <ManagedPnlForm />
@@ -385,10 +386,10 @@ export default async function AdminPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="label">Affiliate</p>
-            <h2 className="mt-2 font-display text-xl font-semibold text-white">Tetapan &amp; top affiliates</h2>
+            <h2 className="mt-2 font-display text-xl font-semibold text-white">Affiliate Settings</h2>
           </div>
           <span className="rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-xs text-faint">
-            {referralRows.length} referral · {affiliateCommissionRows.length} komisen
+            {referralRows.length} referral(s) · {affiliateCommissionRows.length} commission(s)
           </span>
         </div>
         <div className="mt-5 max-w-4xl">
@@ -396,10 +397,38 @@ export default async function AdminPage() {
         </div>
 
         <div className="mt-7">
-          <p className="label">Top affiliates</p>
+          <p className="label">Commission Overview</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border border-line bg-white/[0.02] p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">Total Referrals</p>
+              <p className="mt-2 font-display text-2xl font-bold text-white">{referralRows.length}</p>
+            </div>
+            <div className="rounded-xl border border-line bg-white/[0.02] p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">
+                Credited Commissions
+              </p>
+              <p className="mt-2 font-display text-2xl font-bold text-white">
+                {affiliateCommissionRows.filter((c) => String(c.status) === "credited").length}
+              </p>
+            </div>
+            <div className="rounded-xl border border-line bg-white/[0.02] p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">Total Commission</p>
+              <p className="mt-2 font-display text-2xl font-bold text-mint">
+                {affiliateCommissionRows
+                  .filter((c) => String(c.status) === "credited")
+                  .reduce((sum, c) => sum + Number(c.commission_credits ?? 0), 0)
+                  .toLocaleString()}{" "}
+                <span className="text-sm font-medium text-muted">BVcredit</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-7">
+          <p className="label">Top Affiliates</p>
           {topAffiliates.length === 0 ? (
             <p className="mt-4 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-6 text-center text-sm text-muted">
-              Belum ada affiliate dengan referral atau komisen.
+              No affiliates with referrals or commissions yet.
             </p>
           ) : (
             <div className="mt-4 overflow-x-auto">
@@ -407,9 +436,9 @@ export default async function AdminPage() {
                 <thead>
                   <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
                     <th className="pb-3 pr-4 font-semibold">Affiliate</th>
-                    <th className="pb-3 pr-4 font-semibold">Kod</th>
-                    <th className="pb-3 pr-4 font-semibold">Dirujuk</th>
-                    <th className="pb-3 pr-4 font-semibold">Jumlah komisen</th>
+                    <th className="pb-3 pr-4 font-semibold">Code</th>
+                    <th className="pb-3 pr-4 font-semibold">Referred</th>
+                    <th className="pb-3 pr-4 font-semibold">Total Commission</th>
                     <th className="pb-3 pr-4 font-semibold">Status</th>
                     <th className="pb-3 font-semibold">Action</th>
                   </tr>
@@ -443,7 +472,7 @@ export default async function AdminPage() {
         <h2 className="mt-2 font-display text-xl font-semibold text-white">Admin audit log</h2>
         {auditRows.length === 0 ? (
           <p className="mt-5 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-6 text-center text-sm text-muted">
-            Belum ada rekod audit.
+            No audit records yet.
           </p>
         ) : (
           <div className="mt-5 overflow-x-auto">

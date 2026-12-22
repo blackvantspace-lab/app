@@ -95,8 +95,7 @@ export default async function AffiliatePage() {
           Affiliate Program
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Kongsi kod referral anda dan terima komisen BVcredit ke wallet Main setiap kali rakan yang dirujuk
-          menggunakan perkhidmatan berbayar BlackVant.
+          Invite traders and earn BVcredit on every top-up and platform fee.
         </p>
       </div>
 
@@ -104,8 +103,8 @@ export default async function AffiliatePage() {
         <SpotlightCard className="card border-mint/15 bg-gradient-to-b from-mint/[0.07] to-transparent p-6 lg:col-span-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="label text-mint">Link affiliate</p>
-              <h2 className="mt-2 font-display text-xl font-semibold text-white">Kod referral anda</h2>
+              <p className="label text-mint">Your Referral Link</p>
+              <h2 className="mt-2 font-display text-xl font-semibold text-white">Your Referral Code</h2>
             </div>
             <span className="rounded-full border border-mint/30 bg-mint/10 px-3 py-1 font-mono text-sm font-bold tracking-[0.18em] text-mint">
               {code || "—"}
@@ -117,39 +116,41 @@ export default async function AffiliatePage() {
               <AffiliateShare link={link} code={code} />
             ) : (
               <p className="rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-sm text-muted">
-                Kod referral belum dijana. Sila semak semula sebentar lagi.
+                Your referral code has not been generated yet. Please check back shortly.
               </p>
             )}
           </div>
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-line bg-ink/40 p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">Total dirujuk</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">Total Referred</p>
               <p className="mt-2 font-display text-2xl font-bold text-white">{totalReferred}</p>
             </div>
             <div className="rounded-xl border border-line bg-ink/40 p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">Aktif</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">
+                Active Referrals
+              </p>
               <p className="mt-2 font-display text-2xl font-bold text-white">{activeReferrals}</p>
             </div>
           </div>
         </SpotlightCard>
 
         <SpotlightCard className="card p-6 lg:col-span-2">
-          <p className="label">Pendapatan</p>
-          <h2 className="mt-2 font-display text-xl font-semibold text-white">Total komisen</h2>
+          <p className="label">Earnings</p>
+          <h2 className="mt-2 font-display text-xl font-semibold text-white">Total Commission</h2>
           <p className="mt-4 font-display text-4xl font-bold tracking-tight text-mint">
             {totalEarned.toLocaleString()} <span className="text-base font-medium text-muted">BVcredit</span>
           </p>
           <p className="mt-2 text-sm text-muted">
-            Anggaran <span className="font-medium text-fg">${(totalEarned / 100).toFixed(2)} USD</span> · 1 USD = 100
-            BVcredit
+            Estimated <span className="font-medium text-fg">${(totalEarned / 100).toFixed(2)} USD</span> · 1 USD =
+            100 BVcredit
           </p>
           {pendingCredits > 0 && (
             <p className="mt-1 text-xs text-amber-200">{pendingCredits.toLocaleString()} BVcredit pending</p>
           )}
 
           <div className="mt-6 space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">Kadar semasa</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">Current Rates</p>
             {rates.map((r) => (
               <div
                 key={r.label}
@@ -161,8 +162,8 @@ export default async function AffiliatePage() {
             ))}
           </div>
           <p className="mt-4 text-xs leading-relaxed text-faint">
-            Cookie referral sah selama {Number(settings?.cookie_days ?? 30)} hari selepas link dibuka.
-            {settings && settings.active === false ? " Program affiliate sedang tidak aktif." : ""}
+            Referral cookie is valid for {Number(settings?.cookie_days ?? 30)} days after the link is opened.
+            {settings && settings.active === false ? " The affiliate program is currently inactive." : ""}
           </p>
         </SpotlightCard>
       </div>
@@ -171,19 +172,18 @@ export default async function AffiliatePage() {
         <section className="card p-6">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="label">Rakan dirujuk</p>
-              <h2 className="mt-2 font-display text-xl font-semibold text-white">Recent referrals</h2>
+              <p className="label">Referred Users</p>
+              <h2 className="mt-2 font-display text-xl font-semibold text-white">Recent Referrals</h2>
             </div>
             <span className="rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-xs text-faint">
-              {referrals.length} dipapar
+              {referrals.length} shown
             </span>
           </div>
 
           {referrals.length === 0 ? (
             <div className="mt-6 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-8 text-center">
-              <p className="text-sm font-medium text-fg">Belum ada rakan dirujuk</p>
-              <p className="mt-2 text-sm text-muted">
-                Kongsi link affiliate anda untuk mula menjana komisen.
+              <p className="text-sm font-medium text-fg">
+                No referrals yet. Share your link to start earning.
               </p>
             </div>
           ) : (
@@ -191,10 +191,10 @@ export default async function AffiliatePage() {
               <table className="w-full min-w-[520px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
-                    <th className="pb-3 pr-4 font-semibold">Rakan</th>
-                    <th className="pb-3 pr-4 font-semibold">E-mel</th>
-                    <th className="pb-3 pr-4 font-semibold">Sertai</th>
-                    <th className="pb-3 font-semibold">Komisen</th>
+                    <th className="pb-3 pr-4 font-semibold">Referred User</th>
+                    <th className="pb-3 pr-4 font-semibold">Email</th>
+                    <th className="pb-3 pr-4 font-semibold">Joined</th>
+                    <th className="pb-3 font-semibold">Commission</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -217,19 +217,19 @@ export default async function AffiliatePage() {
         <section className="card p-6">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="label">Sejarah komisen</p>
-              <h2 className="mt-2 font-display text-xl font-semibold text-white">Commission history</h2>
+              <p className="label">Commission History</p>
+              <h2 className="mt-2 font-display text-xl font-semibold text-white">Recent Commissions</h2>
             </div>
             <span className="rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-xs text-faint">
-              {commissions.length} rekod
+              {commissions.length} records
             </span>
           </div>
 
           {commissions.length === 0 ? (
             <div className="mt-6 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-8 text-center">
-              <p className="text-sm font-medium text-fg">Belum ada komisen</p>
+              <p className="text-sm font-medium text-fg">No commissions yet.</p>
               <p className="mt-2 text-sm text-muted">
-                Komisen akan muncul apabila rakan yang dirujuk membuat top-up atau menggunakan perkhidmatan.
+                Commissions will appear when referred users top up or use paid features.
               </p>
             </div>
           ) : (
@@ -237,12 +237,12 @@ export default async function AffiliatePage() {
               <table className="w-full min-w-[620px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
-                    <th className="pb-3 pr-4 font-semibold">Sumber</th>
-                    <th className="pb-3 pr-4 font-semibold">Base</th>
-                    <th className="pb-3 pr-4 font-semibold">%</th>
-                    <th className="pb-3 pr-4 font-semibold">Komisen</th>
+                    <th className="pb-3 pr-4 font-semibold">Source</th>
+                    <th className="pb-3 pr-4 font-semibold">Base Amount</th>
+                    <th className="pb-3 pr-4 font-semibold">Rate</th>
+                    <th className="pb-3 pr-4 font-semibold">Commission</th>
                     <th className="pb-3 pr-4 font-semibold">Status</th>
-                    <th className="pb-3 font-semibold">Tarikh</th>
+                    <th className="pb-3 font-semibold">Date</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -272,8 +272,8 @@ export default async function AffiliatePage() {
       </div>
 
       <p className="text-xs text-faint">
-        Komisen dikreditkan secara automatik ke wallet <span className="text-muted">Main</span> anda. Semak
-        rekod penuh dalam{" "}
+        Commission is credited automatically to your <span className="text-muted">Main</span> wallet. View full
+        records in{" "}
         <Link href="/members/transactions" className="text-mint hover:underline">
           Transaction History
         </Link>

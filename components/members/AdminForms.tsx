@@ -266,10 +266,10 @@ export function AffiliateSettingsForm({
             defaultChecked={settings.active}
             className="h-4 w-4 rounded border-line-strong bg-white/[0.03] accent-[#3dffa2]"
           />
-          Program affiliate aktif
+          Affiliate program active
         </label>
         <button type="submit" disabled={pending} className="btn btn-primary !py-2 text-xs disabled:opacity-60">
-          {pending ? "Saving…" : "Save affiliate settings"}
+          {pending ? "Saving…" : "Save Settings"}
         </button>
       </div>
     </form>
