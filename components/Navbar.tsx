@@ -13,7 +13,7 @@ const MARKET_ITEMS = [
   { href: "/screener", label: "Screener" },
 ];
 
-const LINKS = [
+const MAIN_LINKS = [
   { href: "/screener", label: "Screener" },
   { href: "/ai", label: "AI Analyst" },
   { href: "/pricing", label: "Pricing" },
@@ -21,20 +21,21 @@ const LINKS = [
 ];
 
 const MOBILE_LINKS = [
-  { href: "/markets?market=forex", label: "Forex" },
-  { href: "/markets?market=crypto", label: "Crypto" },
-  { href: "/markets?market=stocks", label: "Stocks" },
+  { href: "/", label: "Home" },
+  { href: "/markets", label: "Markets" },
   { href: "/screener", label: "Screener" },
   { href: "/ai", label: "AI Analyst" },
   { href: "/pricing", label: "Pricing" },
   { href: "/community", label: "Community" },
 ];
 
+const NAV_LINK =
+  "relative inline-flex min-h-[44px] items-center rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-200 xl:px-3";
+
 export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [marketsOpen, setMarketsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const marketsRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
 
@@ -42,13 +43,6 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
     setOpen(false);
     setMarketsOpen(false);
   }, [pathname]);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     const onPointer = (e: MouseEvent) => {
@@ -70,25 +64,36 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
     };
   }, []);
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  const marketsActive = pathname.startsWith("/markets");
+  const isActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    const path = href.split("?")[0];
+    return pathname === path || pathname.startsWith(`${path}/`);
+  };
+  const marketsActive = pathname === "/markets" || pathname.startsWith("/markets/");
 
   return (
     <header
       ref={headerRef}
-      className={cn(
-        "sticky top-0 z-50 border-b transition-all duration-300",
-        scrolled
-          ? "border-white/[0.1] bg-ink/82 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl"
-          : "border-line bg-ink/72 backdrop-blur-md",
-      )}
+      className="sticky top-0 z-50 h-16 w-full border-b border-white/10 bg-[#050807]/95 backdrop-blur"
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 lg:px-6">
         <Link href="/" aria-label="BlackVant home" className="shrink-0">
-          <BlackVantLogo variant="horizontal" size={168} className="h-auto w-[142px] sm:w-[168px]" />
+          <BlackVantLogo variant="horizontal" size={168} className="h-auto w-[128px] lg:w-[132px] xl:w-[160px]" />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
+          <Link
+            href="/"
+            aria-current={isActive("/") ? "page" : undefined}
+            className={cn(
+              NAV_LINK,
+              isActive("/") ? "text-white" : "text-muted hover:bg-white/[0.04] hover:text-fg",
+            )}
+          >
+            Home
+            {isActive("/") && <span className="absolute inset-x-2.5 -bottom-[13px] h-px bg-mint" />}
+          </Link>
+
           <div className="relative" ref={marketsRef}>
             <button
               type="button"
@@ -103,7 +108,8 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
                 }
               }}
               className={cn(
-                "relative inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200",
+                NAV_LINK,
+                "gap-1.5",
                 marketsActive ? "text-white" : "text-muted hover:bg-white/[0.04] hover:text-fg",
               )}
             >
@@ -116,14 +122,17 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
               >
                 <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              {marketsActive && <span className="absolute inset-x-3 -bottom-[13px] h-px bg-mint" />}
+              {marketsActive && <span className="absolute inset-x-2.5 -bottom-[13px] h-px bg-mint" />}
             </button>
-            {marketsOpen && (
-              <div
-                id="markets-menu"
-                role="menu"
-                className="absolute left-0 top-[calc(100%+14px)] min-w-[220px] rounded-2xl border border-white/10 bg-[#0b1119]/96 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl"
-              >
+            <div
+              id="markets-menu"
+              role="menu"
+              hidden={!marketsOpen}
+              className={cn(
+                "absolute left-0 top-[calc(100%+14px)] min-w-[220px] rounded-2xl border border-white/10 bg-[#0b1119]/96 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl",
+                !marketsOpen && "hidden",
+              )}
+            >
                 {MARKET_ITEMS.map((item) => (
                   <Link
                     key={item.href + item.label}
@@ -131,7 +140,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
                     role="menuitem"
                     className={cn(
                       "flex min-h-[44px] items-center justify-between rounded-xl px-3 py-2.5 text-sm transition-colors duration-150",
-                      isActive(item.href.split("?")[0])
+                      (item.href === "/screener" ? isActive("/screener") : marketsActive)
                         ? "bg-mint/[0.1] text-white"
                         : "text-muted hover:bg-white/[0.05] hover:text-fg",
                     )}
@@ -143,35 +152,52 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
                     </svg>
                   </Link>
                 ))}
-              </div>
-            )}
+            </div>
           </div>
 
-          {LINKS.map((link) => (
+          {MAIN_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
+              aria-current={isActive(link.href) ? "page" : undefined}
               className={cn(
-                "relative inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200",
+                NAV_LINK,
                 isActive(link.href) ? "text-white" : "text-muted hover:bg-white/[0.04] hover:text-fg",
               )}
             >
               {link.label}
-              {isActive(link.href) && <span className="absolute inset-x-3 -bottom-[13px] h-px bg-mint" />}
+              {isActive(link.href) && <span className="absolute inset-x-2.5 -bottom-[13px] h-px bg-mint" />}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <Link
-            href={isAuthenticated ? "/members" : "/login?next=/members"}
-            className="btn btn-ghost hidden min-h-[44px] !px-4 !py-2 !text-[13px] sm:inline-flex"
-          >
-            {isAuthenticated ? "Members Area" : "Sign in"}
-          </Link>
+        <div className="flex shrink-0 items-center gap-2">
+          {isAuthenticated ? (
+            <Link
+              href="/members"
+              className="btn btn-ghost hidden min-h-[44px] !border-mint/30 !px-3 !py-2 !text-xs !text-mint hover:!bg-mint/[0.10] lg:inline-flex xl:!px-4 xl:!text-[13px]"
+            >
+              Members Area
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="btn btn-ghost hidden min-h-[44px] !bg-transparent !px-3 !py-2 !text-xs lg:inline-flex xl:!px-4 xl:!text-[13px]"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/register"
+                className="btn btn-ghost hidden min-h-[44px] !border-mint/30 !px-3 !py-2 !text-xs !text-mint hover:!bg-mint/[0.10] lg:inline-flex xl:!px-4 xl:!text-[13px]"
+              >
+                Register
+              </Link>
+            </>
+          )}
           <Link
             href="/terminal"
-            className="btn btn-primary hidden min-h-[44px] !px-4 !py-2 !text-[13px] sm:inline-flex"
+            className="btn btn-primary hidden min-h-[44px] !px-3 !py-2 !text-xs lg:inline-flex xl:!px-4 xl:!text-[13px]"
           >
             Open Terminal →
           </Link>
@@ -182,7 +208,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-white/[0.02] text-muted transition hover:bg-white/[0.06] hover:text-fg md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-white/[0.02] text-muted transition hover:bg-white/[0.06] hover:text-fg lg:hidden"
           >
             {open ? (
               <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" aria-hidden="true">
@@ -200,18 +226,18 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
       {open && (
         <div
           id="mobile-nav"
-          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-line bg-ink/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl md:hidden"
+          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-white/10 bg-[#050807]/98 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl lg:hidden"
         >
           <nav className="flex flex-col gap-1" aria-label="Mobile">
-            <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-faint">Explore</p>
             {MOBILE_LINKS.map((link) => (
               <Link
-                key={link.href + link.label}
+                key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
+                aria-current={isActive(link.href) ? "page" : undefined}
                 className={cn(
                   "flex min-h-[44px] items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                  isActive(link.href.split("?")[0])
+                  isActive(link.href)
                     ? "bg-mint/[0.08] text-mint"
                     : "text-muted hover:bg-white/[0.04] hover:text-fg",
                 )}
@@ -219,14 +245,45 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
                 {link.label}
               </Link>
             ))}
+            <div className="mt-1 grid grid-cols-3 gap-1.5 px-1">
+              {MARKET_ITEMS.filter((item) => item.href.startsWith("/markets")).map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-[44px] items-center justify-center rounded-lg border border-line bg-white/[0.02] px-2 text-xs font-medium text-muted transition hover:border-mint/25 hover:text-mint"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
             <div className="mt-3 grid gap-2">
-              <Link
-                href={isAuthenticated ? "/members" : "/login?next=/members"}
-                onClick={() => setOpen(false)}
-                className="btn btn-ghost min-h-[44px] w-full !py-2.5"
-              >
-                {isAuthenticated ? "Members Area" : "Sign in"}
-              </Link>
+              {isAuthenticated ? (
+                <Link
+                  href="/members"
+                  onClick={() => setOpen(false)}
+                  className="btn btn-ghost min-h-[44px] w-full !border-mint/30 !py-2.5 !text-mint"
+                >
+                  Members Area
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={() => setOpen(false)}
+                    className="btn btn-ghost min-h-[44px] w-full !py-2.5"
+                  >
+                    Sign in
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setOpen(false)}
+                    className="btn btn-ghost min-h-[44px] w-full !border-mint/30 !py-2.5 !text-mint"
+                  >
+                    Register
+                  </Link>
+                </>
+              )}
               <Link
                 href="/terminal"
                 onClick={() => setOpen(false)}

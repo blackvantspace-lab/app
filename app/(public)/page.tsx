@@ -193,7 +193,7 @@ export default async function HomePage() {
               BVsmart Analysis.
             </p>
             <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-              {["Explore the public demo instantly", "Sign in to unlock BVcredit wallets and saved layouts", "API-ready for live feeds"].map((item) => (
+              {["Public demo access", "BVcredit wallets & saved layouts", "API-ready for live feeds"].map((item) => (
                 <li key={item} className="flex items-center gap-2">
                   <IconCheck className="h-4 w-4 text-mint" />
                   {item}
