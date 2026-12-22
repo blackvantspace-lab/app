@@ -6,7 +6,7 @@ import { signUp, type AuthState } from "@/lib/auth/actions";
 import { AuthShell, Field, FormAlert } from "./AuthShell";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 
-export function RegisterForm() {
+export function RegisterForm({ initialRef = null }: { initialRef?: string | null }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(signUp, {});
 
   return (
@@ -25,6 +25,15 @@ export function RegisterForm() {
     >
       <form action={action} className="space-y-4">
         <FormAlert error={state.error} message={state.message} />
+        {initialRef && (
+          <div className="flex items-center gap-2 rounded-xl border border-mint/25 bg-mint/[0.08] px-3 py-2.5 text-xs text-mint">
+            <span className="grid h-5 w-5 place-items-center rounded-full bg-mint/15 text-[10px] font-bold">✓</span>
+            <span>
+              Dirujuk oleh kod <span className="font-semibold tracking-wider">{initialRef}</span>
+            </span>
+          </div>
+        )}
+        <input type="hidden" name="refCode" value={initialRef ?? ""} />
         <Field label="Full name" name="fullName" type="text" autoComplete="name" placeholder="Your name" />
         <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" />
         <PasswordInput

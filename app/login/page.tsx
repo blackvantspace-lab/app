@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { getUser } from "@/lib/auth/session";
+import { normalizeReferralCode, REFERRAL_COOKIE_NAME } from "@/lib/affiliate/utils";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -11,12 +13,15 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; ref?: string }>;
 }) {
   const user = await getUser();
   if (user) redirect("/members");
 
-  const { next, error } = await searchParams;
+  const { next, error, ref } = await searchParams;
   const nextPath = next && next.startsWith("/") ? next : "/members";
-  return <LoginForm nextPath={nextPath} error={error} />;
+  const jar = await cookies();
+  const refCode =
+    normalizeReferralCode(ref) ?? normalizeReferralCode(jar.get(REFERRAL_COOKIE_NAME)?.value);
+  return <LoginForm nextPath={nextPath} error={error} refCode={refCode} />;
 }

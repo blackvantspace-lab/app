@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
+  AffiliateSettingsForm,
+  AffiliateStatusForm,
   ManagedPnlForm,
   ManagedWithdrawalDecisionForm,
   TopupDecisionForms,
@@ -65,6 +67,10 @@ export default async function AdminPage() {
     { data: pnlEntries },
     { data: audit },
     { data: managedAccounts },
+    { data: affiliateSettings },
+    { data: affiliateReferrals },
+    { data: affiliateCommissions },
+    { data: profileDirectory },
   ] = await Promise.all([
     admin
       .from("topup_orders")
@@ -95,6 +101,10 @@ export default async function AdminPage() {
       .order("created_at", { ascending: false })
       .limit(20),
     admin.from("managed_accounts").select("id, user_id, principal_credits, platform_share_pct, status"),
+    admin.from("affiliate_settings").select("*").eq("id", 1).maybeSingle(),
+    admin.from("affiliate_referrals").select("id, referrer_id, referred_user_id, referral_code, created_at"),
+    admin.from("affiliate_commissions").select("referrer_id, commission_credits, status"),
+    admin.from("profiles").select("id, full_name, referral_code, affiliate_status"),
   ]);
 
   const emailById = new Map<string, string>();
@@ -118,6 +128,49 @@ export default async function AdminPage() {
   const pnlRows = (pnlEntries ?? []) as Row[];
   const auditRows = (audit ?? []) as Row[];
   const accountRows = (managedAccounts ?? []) as Row[];
+  const affiliateSettingRows = affiliateSettings ? ([affiliateSettings] as Row[]) : [];
+  const affiliateSetting = affiliateSettingRows[0] ?? null;
+  const affiliateSettingsValues = {
+    topup_commission_pct: Number(affiliateSetting?.topup_commission_pct ?? 10),
+    plugin_fee_commission_pct: Number(affiliateSetting?.plugin_fee_commission_pct ?? 20),
+    trading_fee_commission_pct: Number(affiliateSetting?.trading_fee_commission_pct ?? 20),
+    ai_usage_commission_pct: Number(affiliateSetting?.ai_usage_commission_pct ?? 5),
+    cookie_days: Number(affiliateSetting?.cookie_days ?? 30),
+    active: affiliateSetting?.active !== false,
+  };
+  const referralRows = (affiliateReferrals ?? []) as Row[];
+  const affiliateCommissionRows = (affiliateCommissions ?? []) as Row[];
+  const profileRows = (profileDirectory ?? []) as Row[];
+  const affiliateAgg = new Map<
+    string,
+    { profileId: string; code: string; name: string; status: string; referrals: number; credits: number }
+  >();
+  for (const p of profileRows) {
+    const id = String(p.id);
+    affiliateAgg.set(id, {
+      profileId: id,
+      code: String(p.referral_code ?? "—"),
+      name: String(p.full_name ?? "").trim() || who(id),
+      status: String(p.affiliate_status ?? "active"),
+      referrals: 0,
+      credits: 0,
+    });
+  }
+  for (const r of referralRows) {
+    const id = String(r.referrer_id);
+    const agg = affiliateAgg.get(id);
+    if (agg) agg.referrals += 1;
+  }
+  for (const c of affiliateCommissionRows) {
+    if (String(c.status) !== "credited") continue;
+    const id = String(c.referrer_id);
+    const agg = affiliateAgg.get(id);
+    if (agg) agg.credits += Number(c.commission_credits ?? 0);
+  }
+  const topAffiliates = [...affiliateAgg.values()]
+    .filter((a) => a.referrals > 0 || a.credits > 0 || a.code !== "—")
+    .sort((a, b) => b.credits - a.credits || b.referrals - a.referrals)
+    .slice(0, 10);
 
   return (
     <div className="space-y-6">
@@ -326,6 +379,63 @@ export default async function AdminPage() {
             </table>
           </div>
         )}
+      </section>
+
+      <section className="card p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="label">Affiliate</p>
+            <h2 className="mt-2 font-display text-xl font-semibold text-white">Tetapan &amp; top affiliates</h2>
+          </div>
+          <span className="rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-xs text-faint">
+            {referralRows.length} referral · {affiliateCommissionRows.length} komisen
+          </span>
+        </div>
+        <div className="mt-5 max-w-4xl">
+          <AffiliateSettingsForm settings={affiliateSettingsValues} />
+        </div>
+
+        <div className="mt-7">
+          <p className="label">Top affiliates</p>
+          {topAffiliates.length === 0 ? (
+            <p className="mt-4 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-6 text-center text-sm text-muted">
+              Belum ada affiliate dengan referral atau komisen.
+            </p>
+          ) : (
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[760px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
+                    <th className="pb-3 pr-4 font-semibold">Affiliate</th>
+                    <th className="pb-3 pr-4 font-semibold">Kod</th>
+                    <th className="pb-3 pr-4 font-semibold">Dirujuk</th>
+                    <th className="pb-3 pr-4 font-semibold">Jumlah komisen</th>
+                    <th className="pb-3 pr-4 font-semibold">Status</th>
+                    <th className="pb-3 font-semibold">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {topAffiliates.map((a) => (
+                    <tr key={a.profileId}>
+                      <td className="py-3 pr-4 text-fg">{a.name}</td>
+                      <td className="py-3 pr-4 font-mono text-xs text-mint">{a.code}</td>
+                      <td className="py-3 pr-4 text-fg">{a.referrals}</td>
+                      <td className="py-3 pr-4 text-mint">
+                        {a.credits.toLocaleString()} BVcredit (${(a.credits / 100).toFixed(2)})
+                      </td>
+                      <td className="py-3 pr-4">
+                        <span className={statusBadge(a.status)}>{a.status}</span>
+                      </td>
+                      <td className="py-3">
+                        <AffiliateStatusForm profileId={a.profileId} status={a.status} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       </section>
 
       <section className="card p-6">

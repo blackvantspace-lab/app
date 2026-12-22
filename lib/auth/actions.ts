@@ -2,8 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { normalizeReferralCode, REFERRAL_COOKIE_NAME } from "@/lib/affiliate/utils";
 
 export type AuthState = { error?: string; message?: string };
 
@@ -44,12 +45,18 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   if (password.length < 8) return { error: "Password must be at least 8 characters." };
   if (password !== confirm) return { error: "Passwords do not match." };
 
+  let refCode = normalizeReferralCode(asString(formData.get("refCode")));
+  if (!refCode) {
+    const jar = await cookies();
+    refCode = normalizeReferralCode(jar.get(REFERRAL_COOKIE_NAME)?.value);
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      data: { full_name: fullName },
+      data: refCode ? { full_name: fullName, ref_code: refCode } : { full_name: fullName },
       emailRedirectTo: `${await origin()}/auth/callback?next=/members`,
     },
   });

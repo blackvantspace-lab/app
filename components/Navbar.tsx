@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "./Logo";
 import { cn } from "@/lib/format";
+import { normalizeReferralCode, REFERRAL_COOKIE_NAME } from "@/lib/affiliate/utils";
 
 const MARKET_ITEMS = [
   { href: "/markets?market=forex", label: "Forex" },
@@ -26,6 +27,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
   const [open, setOpen] = useState(false);
   const [marketsOpen, setMarketsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [refCode, setRefCode] = useState<string | null>(null);
   const marketsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -39,6 +41,18 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = normalizeReferralCode(params.get("ref"));
+    const rawCookie = document.cookie
+      .split("; ")
+      .find((c) => c.startsWith(`${REFERRAL_COOKIE_NAME}=`));
+    const cookieValue = rawCookie
+      ? decodeURIComponent(rawCookie.slice(REFERRAL_COOKIE_NAME.length + 1))
+      : null;
+    setRefCode(fromQuery ?? normalizeReferralCode(cookieValue));
+  }, [pathname]);
 
   useEffect(() => {
     const onPointer = (e: MouseEvent) => {
@@ -59,7 +73,11 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
   }, []);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  const terminalHref = isAuthenticated ? "/members" : "/login?next=/members";
+  const terminalHref = isAuthenticated
+    ? "/members"
+    : refCode
+      ? `/register?ref=${encodeURIComponent(refCode)}`
+      : "/login?next=/members";
   const marketsActive = pathname.startsWith("/markets");
 
   return (

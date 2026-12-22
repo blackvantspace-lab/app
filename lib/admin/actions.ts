@@ -98,12 +98,25 @@ export async function approveTopupAction(
     .eq("id", orderId);
   if (updateErr) return { error: `Gagal kemaskini order: ${updateErr.message}` };
 
+  const { error: commissionErr } = await admin.rpc("record_affiliate_commission", {
+    p_referred_user_id: order.user_id,
+    p_source_type: "topup",
+    p_source_ref_id: String(orderId),
+    p_base_credits: credits,
+    p_idempotency_key: `aff:topup:${orderId}`,
+  });
+
   await writeAudit(admin, user.id, "approve_topup", "topup_order", orderId, {
     user_id: order.user_id,
     credits,
+    affiliate_commission_error: commissionErr?.message ?? null,
   });
   revalidateAdmin();
-  return { message: `Top-up #${orderId} diluluskan (${credits} BVcredit ke Main).` };
+  return {
+    message: `Top-up #${orderId} diluluskan (${credits} BVcredit ke Main).${
+      commissionErr ? " Komisen affiliate perlu disemak." : ""
+    }`,
+  };
 }
 
 export async function rejectTopupAction(
@@ -331,6 +344,18 @@ export async function addManagedPnlAction(
     }
   }
 
+  let tradingCommissionError: string | null = null;
+  if (fee > 0) {
+    const { error: commissionErr } = await admin.rpc("record_affiliate_commission", {
+      p_referred_user_id: targetUser.id,
+      p_source_type: "trading_fee",
+      p_source_ref_id: String(entry.id),
+      p_base_credits: Math.round(fee * 100),
+      p_idempotency_key: `aff:trading_fee:${entry.id}`,
+    });
+    tradingCommissionError = commissionErr?.message ?? null;
+  }
+
   await writeAudit(admin, user.id, "add_managed_pnl", "managed_pnl_entry", entry.id, {
     user_id: targetUser.id,
     gross_pnl_usd: gross,
@@ -338,6 +363,7 @@ export async function addManagedPnlAction(
     platform_fee_usd: fee,
     net_pnl_usd: net,
     net_pnl_credits: netCredits,
+    affiliate_commission_error: tradingCommissionError,
   });
   revalidateAdmin();
   return {
@@ -405,4 +431,177 @@ export async function processWithdrawalRequestAction(
   });
   revalidateAdmin();
   return { message: `Withdrawal request #${id} ditanda ${decision}.` };
+}
+
+
+export async function updateAffiliateSettingsAction(
+  _prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const ctx = await requireAdminForAction();
+  if ("error" in ctx) return { error: ctx.error };
+  const { user, admin } = ctx;
+
+  const topupPct = Number(formData.get("topupPct"));
+  const pluginPct = Number(formData.get("pluginPct"));
+  const tradingPct = Number(formData.get("tradingPct"));
+  const aiPct = Number(formData.get("aiPct"));
+  const cookieDays = Math.floor(Number(formData.get("cookieDays")));
+  const active = formData.get("active") === "on" || formData.get("active") === "true";
+
+  for (const [label, value] of [
+    ["Top-up %", topupPct],
+    ["Plugin fee %", pluginPct],
+    ["Trading fee %", tradingPct],
+    ["AI usage %", aiPct],
+  ] as const) {
+    if (!Number.isFinite(value) || value < 0 || value > 100) {
+      return { error: `${label} mesti antara 0 dan 100.` };
+    }
+  }
+  if (!Number.isFinite(cookieDays) || cookieDays < 1 || cookieDays > 365) {
+    return { error: "Cookie days mesti antara 1 dan 365." };
+  }
+
+  const { data: before } = await admin
+    .from("affiliate_settings")
+    .select("*")
+    .eq("id", 1)
+    .maybeSingle();
+
+  const { error: updateErr } = await admin
+    .from("affiliate_settings")
+    .upsert({
+      id: 1,
+      topup_commission_pct: topupPct,
+      plugin_fee_commission_pct: pluginPct,
+      trading_fee_commission_pct: tradingPct,
+      ai_usage_commission_pct: aiPct,
+      cookie_days: cookieDays,
+      active,
+      updated_at: new Date().toISOString(),
+    });
+  if (updateErr) return { error: `Gagal kemaskini tetapan affiliate: ${updateErr.message}` };
+
+  await writeAudit(admin, user.id, "update_affiliate_settings", "affiliate_settings", 1, {
+    before: before ?? null,
+    after: {
+      topup_commission_pct: topupPct,
+      plugin_fee_commission_pct: pluginPct,
+      trading_fee_commission_pct: tradingPct,
+      ai_usage_commission_pct: aiPct,
+      cookie_days: cookieDays,
+      active,
+    },
+  });
+  revalidateAdmin();
+  revalidatePath("/members/affiliate");
+  return { message: "Tetapan affiliate dikemaskini." };
+}
+
+export async function setAffiliateStatusAction(
+  _prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const ctx = await requireAdminForAction();
+  if ("error" in ctx) return { error: ctx.error };
+  const { user, admin } = ctx;
+
+  const profileId = String(formData.get("profileId") ?? "").trim();
+  const status = String(formData.get("status") ?? "");
+  if (!profileId) return { error: "Profil tidak sah." };
+  if (status !== "active" && status !== "suspended") return { error: "Status tidak sah." };
+
+  const { error: updateErr } = await admin
+    .from("profiles")
+    .update({ affiliate_status: status })
+    .eq("id", profileId);
+  if (updateErr) return { error: `Gagal kemaskini status affiliate: ${updateErr.message}` };
+
+  await writeAudit(admin, user.id, `affiliate_status_${status}`, "profile", profileId, {
+    affiliate_status: status,
+  });
+  revalidateAdmin();
+  revalidatePath("/members/affiliate");
+  return { message: `Status affiliate ditetapkan kepada ${status}.` };
+}
+
+export async function adjustAffiliateCommissionAction(
+  _prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const ctx = await requireAdminForAction();
+  if ("error" in ctx) return { error: ctx.error };
+  const { user, admin } = ctx;
+
+  const affiliateUserId = String(formData.get("affiliateUserId") ?? "").trim();
+  const baseCredits = Number(formData.get("baseCredits"));
+  const pct = Number(formData.get("pct") ?? 0);
+  const note = String(formData.get("note") ?? "").trim() || null;
+  if (!affiliateUserId) return { error: "Affiliate tidak sah." };
+  if (!Number.isFinite(baseCredits) || baseCredits <= 0) {
+    return { error: "Base credits mesti positif." };
+  }
+  if (!Number.isFinite(pct) || pct < 0 || pct > 100) {
+    return { error: "Peratus mesti antara 0 dan 100." };
+  }
+
+  // Manual adjustment: use baseCredits as direct commission credits, or compute pct if provided.
+  const commissionCredits =
+    pct > 0 ? Math.floor((baseCredits * pct) / 100) : Math.floor(baseCredits);
+  if (commissionCredits <= 0) return { error: "Komisen dikira 0." };
+
+  const idemKey = `aff:manual:${affiliateUserId}:${Date.now()}`;
+  const { data: profile, error: profErr } = await admin
+    .from("profiles")
+    .select("id, affiliate_status")
+    .eq("id", affiliateUserId)
+    .maybeSingle();
+  if (profErr || !profile) return { error: "Profil affiliate tidak dijumpai." };
+  if (profile.affiliate_status !== "active") {
+    return { error: "Affiliate disekat (suspended)." };
+  }
+
+  const { error: creditErr } = await admin.rpc("credit_wallet", {
+    p_user_id: affiliateUserId,
+    p_wallet_type: "main",
+    p_amount: commissionCredits,
+    p_entry_type: "affiliate_commission",
+    p_idempotency_key: idemKey,
+    p_ref_type: "affiliate_manual",
+    p_ref_id: affiliateUserId,
+  });
+  if (creditErr) return { error: `Gagal kredit komisen manual: ${creditErr.message}` };
+
+  const { error: insertErr } = await admin.from("affiliate_commissions").insert({
+    referrer_id: affiliateUserId,
+    referred_user_id: affiliateUserId,
+    source_type: "manual",
+    source_ref_id: note ?? "manual-adjustment",
+    base_credits: baseCredits,
+    commission_pct: pct,
+    commission_credits: commissionCredits,
+    status: "credited",
+    idempotency_key: idemKey,
+    credited_at: new Date().toISOString(),
+  });
+  if (insertErr) {
+    // Ledger credit succeeded but commission row failed; record audit for manual follow-up.
+    await writeAudit(admin, user.id, "manual_affiliate_adjustment_partial", "profile", affiliateUserId, {
+      commission_credits: commissionCredits,
+      idempotency_key: idemKey,
+      error: insertErr.message,
+    });
+    return { error: `Kredit berjaya tetapi rekod komisen gagal: ${insertErr.message}` };
+  }
+
+  await writeAudit(admin, user.id, "manual_affiliate_adjustment", "profile", affiliateUserId, {
+    base_credits: baseCredits,
+    commission_pct: pct,
+    commission_credits: commissionCredits,
+    note,
+  });
+  revalidateAdmin();
+  revalidatePath("/members/affiliate");
+  return { message: `Komisen manual ${commissionCredits} BVcredit ditambah.` };
 }

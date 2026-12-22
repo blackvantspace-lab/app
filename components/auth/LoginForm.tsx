@@ -6,7 +6,15 @@ import { signIn, type AuthState } from "@/lib/auth/actions";
 import { AuthShell, Field, FormAlert } from "./AuthShell";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 
-export function LoginForm({ nextPath, error }: { nextPath?: string; error?: string }) {
+export function LoginForm({
+  nextPath,
+  error,
+  refCode = null,
+}: {
+  nextPath?: string;
+  error?: string;
+  refCode?: string | null;
+}) {
   const [state, action, pending] = useActionState<AuthState, FormData>(signIn, {});
   const banner = state.error || (error === "auth_callback_failed" ? "Sign-in link is invalid or expired. Please try again." : undefined);
 
@@ -18,7 +26,10 @@ export function LoginForm({ nextPath, error }: { nextPath?: string; error?: stri
       footer={
         <>
           Don&apos;t have an account?{" "}
-          <Link href="/register" className="font-medium text-mint hover:underline">
+          <Link
+            href={refCode ? `/register?ref=${encodeURIComponent(refCode)}` : "/register"}
+            className="font-medium text-mint hover:underline"
+          >
             Create one
           </Link>
         </>

@@ -10,7 +10,8 @@ export type NavIconName =
   | "wallet"
   | "history"
   | "profile"
-  | "settings";
+  | "settings"
+  | "affiliate";
 
 export type MembersNavItem = {
   href: string;
@@ -29,6 +30,7 @@ export const MEMBERS_NAV: MembersNavItem[] = [
   { href: "/members/saved", label: "Saved Analysis", icon: "saved" },
   { href: "/members/wallet", label: "Wallet & Billing", icon: "wallet" },
   { href: "/members/transactions", label: "Transaction History", icon: "history" },
+  { href: "/members/affiliate", label: "Affiliate", icon: "affiliate" },
   { href: "/members/profile", label: "Profile & Security", icon: "profile" },
   { href: "/members/settings", label: "Settings", icon: "settings" },
   { href: "/members/admin", label: "Admin", icon: "dashboard", adminOnly: true },
@@ -56,6 +58,7 @@ export const ICONS: Record<NavIconName, ComponentType<IconProps>> = {
   history: (p) => <I {...p}><circle cx="12" cy="12" r="8" /><path d="M12 7v5l3 2" /></I>,
   profile: (p) => <I {...p}><path d="M20 21a8 8 0 0 0-16 0" /><circle cx="12" cy="8" r="4" /></I>,
   settings: (p) => <I {...p}><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 1-2.1-.08l-.15-.09a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.2a2 2 0 0 1-1 1.72l-.15.1a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2.1-.08l.15.08a2 2 0 0 1 1 1.74V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 1 2.1.08l.15.09a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.2a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2.1.08l-.15-.09a2 2 0 0 1-1-1.74V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></I>,
+  affiliate: (p) => <I {...p}><circle cx="6" cy="12" r="3" /><circle cx="18" cy="6" r="3" /><circle cx="18" cy="18" r="3" /><path d="M8.6 10.7l6.8-3.4M8.6 13.3l6.8 3.4" /></I>,
 };
 
 export function NavIcon({ name, className }: { name: NavIconName; className?: string }) {

@@ -8,6 +8,8 @@ import {
   processManagedWithdrawalAction,
   processWithdrawalRequestAction,
   rejectTopupAction,
+  setAffiliateStatusAction,
+  updateAffiliateSettingsAction,
   type AdminActionState,
 } from "@/lib/admin/actions";
 
@@ -194,5 +196,115 @@ export function ManagedPnlForm() {
         {pending ? "Saving…" : "Add managed PnL entry"}
       </button>
     </form>
+  );
+}
+
+
+export function AffiliateSettingsForm({
+  settings,
+}: {
+  settings: {
+    topup_commission_pct: number;
+    plugin_fee_commission_pct: number;
+    trading_fee_commission_pct: number;
+    ai_usage_commission_pct: number;
+    cookie_days: number;
+    active: boolean;
+  };
+}) {
+  const [state, action, pending] = useActionState<AdminActionState, FormData>(
+    updateAffiliateSettingsAction,
+    {},
+  );
+
+  return (
+    <form action={action} className="space-y-4">
+      <FormAlert error={state.error} message={state.message} />
+      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {[
+          { name: "topupPct", label: "Top-up %", value: settings.topup_commission_pct },
+          { name: "pluginPct", label: "Plugin fee %", value: settings.plugin_fee_commission_pct },
+          { name: "tradingPct", label: "Trading fee %", value: settings.trading_fee_commission_pct },
+          { name: "aiPct", label: "AI usage %", value: settings.ai_usage_commission_pct },
+        ].map((f) => (
+          <label key={f.name} className="block">
+            <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+              {f.label}
+            </span>
+            <input
+              name={f.name}
+              type="number"
+              step="0.01"
+              min="0"
+              max="100"
+              required
+              defaultValue={String(f.value)}
+              className={inputCls}
+            />
+          </label>
+        ))}
+        <label className="block">
+          <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+            Cookie days
+          </span>
+          <input
+            name="cookieDays"
+            type="number"
+            min="1"
+            max="365"
+            required
+            defaultValue={String(settings.cookie_days)}
+            className={inputCls}
+          />
+        </label>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <label className="inline-flex items-center gap-2 text-xs text-muted">
+          <input
+            type="checkbox"
+            name="active"
+            defaultChecked={settings.active}
+            className="h-4 w-4 rounded border-line-strong bg-white/[0.03] accent-[#3dffa2]"
+          />
+          Program affiliate aktif
+        </label>
+        <button type="submit" disabled={pending} className="btn btn-primary !py-2 text-xs disabled:opacity-60">
+          {pending ? "Saving…" : "Save affiliate settings"}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function AffiliateStatusForm({
+  profileId,
+  status,
+}: {
+  profileId: string;
+  status: string;
+}) {
+  const [state, action, pending] = useActionState<AdminActionState, FormData>(
+    setAffiliateStatusAction,
+    {},
+  );
+  const next = status === "active" ? "suspended" : "active";
+
+  return (
+    <div className="space-y-1">
+      <form action={action}>
+        <input type="hidden" name="profileId" value={profileId} />
+        <input type="hidden" name="status" value={next} />
+        <button
+          type="submit"
+          disabled={pending}
+          className={`btn !px-3 !py-1.5 text-xs disabled:opacity-60 ${
+            next === "suspended" ? "btn-ghost text-[#ff9aaa]" : "btn-primary"
+          }`}
+        >
+          {pending ? "…" : next === "suspended" ? "Suspend" : "Activate"}
+        </button>
+      </form>
+      <FormAlert error={state.error} message={state.message} />
+    </div>
   );
 }
