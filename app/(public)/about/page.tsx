@@ -9,7 +9,7 @@ import { BVSMART_COMPLIANCE_NOTE, BVSMART_PRODUCTS, ENGINE_FACTORS, RISK_DISCLAI
 export const metadata: Metadata = {
   title: "About BlackVant",
   description:
-    "Learn about BlackVant's mission, transparent 7-factor market engine, AI Analyst, BVsmart products and honest live, delayed and demo data labelling.",
+    "Learn about BlackVant's mission, transparent 7-factor market engine, AI Analyst, BVsmart products and honest live, delayed and indicative data labelling.",
   keywords: ["About BlackVant", "BlackVant Space", "AI market intelligence", "7-factor engine", "BVsmart"],
   alternates: { canonical: "/about" },
   openGraph: {
@@ -49,7 +49,7 @@ export default function AboutPage() {
     name: "About BlackVant",
     url: `${SITE_URL}/about`,
     description:
-      "BlackVant's mission, transparent 7-factor market engine, BVsmart products and honest live, delayed and demo data labelling.",
+      "BlackVant's mission, transparent 7-factor market engine, BVsmart products and honest live, delayed and indicative data labelling.",
     mainEntity: {
       "@type": "Organization",
       name: "BlackVant Space",

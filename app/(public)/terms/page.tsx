@@ -53,9 +53,9 @@ export default function TermsPage() {
 
       <LegalSection title="4. Terminal, market data and AI Analyst">
         <p>
-          The Terminal workspace is available as a public demo for guests and as a Member Terminal for signed-in users.
+          The Terminal workspace is available as a public workspace for guests and as a Member Terminal for signed-in users.
           Market data is clearly labelled as <strong className="text-fg">LIVE DATA</strong>,{" "}
-          <strong className="text-fg">DELAYED DATA</strong> or <strong className="text-fg">DEMO DATA</strong> depending
+          <strong className="text-fg">DELAYED DATA</strong> or <strong className="text-fg">INDICATIVE DATA</strong> depending
           on instrument and feed availability. Feeds are routed by the BlackVant engine and may be delayed, incomplete,
           interrupted or simulated. AI Analyst outputs and 7-factor signals are generated from price data by a rules-based
           engine and are illustrative and educational only.

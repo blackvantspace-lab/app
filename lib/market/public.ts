@@ -8,7 +8,7 @@ import type { MarketHistoryResult } from "./types";
 export function publicFeedLabel(mode: DataMode): string {
   if (mode === "live") return "BVS Live Feed";
   if (mode === "delayed") return "BVS Delayed Feed";
-  return "BVS Simulated Feed";
+  return "BVS Indicative Feed";
 }
 
 export function whiteLabelQuote(quote: Quote): Quote {

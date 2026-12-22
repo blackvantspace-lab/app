@@ -10,13 +10,13 @@ const MODE_STYLES: Record<DataMode, { label: string; tooltip: string; badge: str
   },
   delayed: {
     label: "DELAYED DATA",
-    tooltip: "BVS Delayed Feed",
+    tooltip: "Indicative/delayed reference feed — not execution pricing.",
     badge: "border-bronze/35 bg-bronze/10 text-bronze-2",
     dot: "bg-amber",
   },
   demo: {
-    label: "DEMO DATA",
-    tooltip: "BVS Simulated Feed",
+    label: "INDICATIVE DATA",
+    tooltip: "Indicative/delayed reference feed — not execution pricing.",
     badge: "border-line bg-white/[0.04] text-muted",
     dot: "bg-muted",
   },
@@ -51,5 +51,5 @@ export function DataModeBadge({
 }
 
 export function modeLabel(mode: DataMode): string {
-  return MODE_STYLES[mode]?.label ?? "DEMO DATA";
+  return MODE_STYLES[mode]?.label ?? "INDICATIVE DATA";
 }

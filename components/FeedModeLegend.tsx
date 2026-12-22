@@ -10,8 +10,8 @@ function marketLabel(markets: Market[]): string {
     .join("/");
 }
 
-const SHORT_LABEL: Record<DataMode, string> = { live: "LIVE", delayed: "DELAYED", demo: "DEMO" };
-const LONG_LABEL: Record<DataMode, string> = { live: "LIVE DATA", delayed: "DELAYED DATA", demo: "DEMO DATA" };
+const SHORT_LABEL: Record<DataMode, string> = { live: "LIVE", delayed: "DELAYED", demo: "INDICATIVE" };
+const LONG_LABEL: Record<DataMode, string> = { live: "LIVE DATA", delayed: "DELAYED DATA", demo: "INDICATIVE DATA" };
 const PILL_STYLE: Record<DataMode, string> = {
   live: "border-mint/30 bg-mint/10 text-mint",
   delayed: "border-bronze/35 bg-bronze/10 text-bronze-2",
@@ -25,7 +25,7 @@ const DOT_STYLE: Record<DataMode, string> = {
 
 /**
  * Compact, honest segmented feed legend: each mode is tied to the asset classes
- * where it applies (e.g. "LIVE Crypto" + "DEMO FX/Stocks").
+ * where it applies (e.g. "LIVE CRYPTO" + "INDICATIVE FX/STOCKS").
  */
 export function FeedModeLegend({
   items,
@@ -51,7 +51,7 @@ export function FeedModeLegend({
           key={group.mode}
           title={`${LONG_LABEL[group.mode]} · ${group.label}`}
           className={cn(
-            "inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] leading-none font-semibold whitespace-nowrap",
+            "inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] leading-none font-semibold uppercase tracking-[0.06em] whitespace-nowrap",
             PILL_STYLE[group.mode],
           )}
         >

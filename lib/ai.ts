@@ -90,7 +90,7 @@ function localReply(message: string, all: Analysis[], mentioned: Analysis[]): st
 
   parts.push(
     "Ask me about any ticker — for example “Analyse BTCUSD”, “Compare EURUSD and GBPUSD” or “What are the strongest signals in crypto?”",
-    "Technical/algorithmic analysis on demo data — not financial advice.",
+    "Technical/algorithmic analysis on live, delayed or indicative reference data — not financial advice.",
   );
   return parts.join("\n\n");
 }
@@ -137,7 +137,7 @@ export async function answerQuestion(message: string): Promise<{ reply: string; 
     const sorted = [...all].sort((a, b) => Math.abs(b.score) - Math.abs(a.score)).slice(0, 6);
     context = `${overviewLines(all)}\n\nEngine details for the highest-conviction names:\n\n${sorted.map(analysisToContext).join("\n\n")}`;
   }
-  context += `\n\nNote: market data mode is "${all[0]?.dataMode ?? "demo"}" from source "${all[0]?.source ?? "Demo"}" (demo = simulated data, delayed = REST polling).`;
+  context += `\n\nNote: market data mode is "${all[0]?.dataMode ?? "demo"}" from source "${all[0]?.source ?? "Indicative"}" (demo = simulated data, delayed = REST polling).`;
 
   const llm = await llmReply(message, context);
   if (llm) return { reply: llm, engine: "llm" };

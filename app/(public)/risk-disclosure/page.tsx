@@ -33,7 +33,7 @@ export default function RiskDisclosurePage() {
       <LegalSection title="Market data limitations">
         <p>
           Feeds may be <strong className="text-fg">live</strong>, <strong className="text-fg">delayed</strong> or{" "}
-          <strong className="text-fg">simulated demo</strong> data depending on instrument and availability. Delayed or
+          <strong className="text-fg">indicative reference</strong> data depending on instrument and availability. Delayed or
           simulated prices may not reflect the current market. Technical failures, outages and market feed interruptions
           can occur. Always verify prices and execution conditions with your broker or exchange.
         </p>
@@ -62,7 +62,7 @@ export default function RiskDisclosurePage() {
 
       <LegalSection title="Responsible research">
         <p>
-          Only use capital you can afford to lose, understand each instrument, test any strategy in demo conditions, and
+          Only use capital you can afford to lose, understand each instrument, test any strategy in paper-trading conditions, and
           seek advice from a licensed professional where appropriate. See also our{" "}
           <Link href="/terms" className="text-mint hover:underline">
             Terms of Service

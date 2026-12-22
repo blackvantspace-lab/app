@@ -90,7 +90,7 @@ export function GeoContent({ compact = false }: { compact?: boolean }) {
           <strong className="text-fg">{DISCLAIMER_TEXT}</strong> BlackVant is not investment, financial or trading
           advice, and nothing on this site is a recommendation to buy or sell any instrument. Past or simulated
           performance is not indicative of future results. Data is clearly labelled as LIVE DATA, DELAYED DATA, or
-          DEMO DATA. Always do your own research.
+          INDICATIVE DATA. Always do your own research.
         </p>
       </article>
 

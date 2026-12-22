@@ -298,7 +298,7 @@ export function AnalysisView({ initial, related }: { initial: Analysis; related:
 
           <p className="mt-auto pt-4 text-[11px] leading-relaxed text-faint">
             Levels are ATR-based and illustrative only — not a recommendation. Generated {new Date(a.generatedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC · feed status:{" "}
-            {a.dataMode === "live" ? "LIVE DATA" : a.dataMode === "delayed" ? "DELAYED DATA" : "DEMO DATA"}.
+            {a.dataMode === "live" ? "LIVE DATA" : a.dataMode === "delayed" ? "DELAYED DATA" : "INDICATIVE DATA"}.
           </p>
         </aside>
       </div>
@@ -387,7 +387,7 @@ export function AnalysisView({ initial, related }: { initial: Analysis; related:
         <IconShield className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
         <p>
           This page is generated automatically from price data by a rules-based technical engine. It is educational
-          information, not investment advice or a solicitation. {a.dataMode === "demo" ? "Prices, candles and signals on this page come from simulated demo data. " : ""}
+          information, not investment advice or a solicitation. {a.dataMode === "demo" ? "Prices, candles and signals on this page are indicative reference data and may not reflect execution pricing. " : ""}
           Always do your own research and manage your risk.
         </p>
       </div>

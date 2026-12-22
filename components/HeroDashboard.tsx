@@ -183,7 +183,7 @@ export function HeroDashboard({ quotes, featured, spark }: { quotes: Quote[]; fe
                         q.dataMode === "live" ? "bg-mint" : q.dataMode === "delayed" ? "bg-amber" : "bg-muted",
                       )}
                       aria-hidden="true"
-                      title={q.dataMode === "live" ? "LIVE DATA" : q.dataMode === "delayed" ? "DELAYED DATA" : "DEMO DATA"}
+                      title={q.dataMode === "live" ? "LIVE DATA" : q.dataMode === "delayed" ? "DELAYED DATA" : "INDICATIVE DATA"}
                     />
                   </p>
                   <span className="mt-1 inline-flex sm:mt-1.5">

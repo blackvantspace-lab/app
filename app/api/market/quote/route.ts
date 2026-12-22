@@ -37,7 +37,7 @@ export async function GET(request: Request) {
     const quotes = rawQuotes.map(whiteLabelQuote);
     const dataMode = summarizeDataMode(quotes.map((q) => q.dataMode));
     const sources = Array.from(new Set(quotes.map((q) => q.source)));
-    const source = sources.length === 1 ? sources[0] : sources.length ? "BVS Multi-Feed" : "BVS Simulated Feed";
+    const source = sources.length === 1 ? sources[0] : sources.length ? "BVS Multi-Feed" : "BVS Indicative Feed";
     return NextResponse.json(
       {
         quotes,

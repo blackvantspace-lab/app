@@ -72,7 +72,7 @@ export default function PrivacyPage() {
           We use essential cookies for authentication and session security. When you visit through an affiliate link, we
           may store a referral cookie (for example, the BlackVant referral cookie) so that a valid referral can be
           attributed to the referring partner. You can clear or block cookies in your browser, though essential sign-in
-          features may stop working. The demo community may store posts and display preferences locally in your browser.
+          features may stop working. The community preview may store posts and display preferences locally in your browser.
         </p>
       </LegalSection>
 

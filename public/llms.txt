@@ -43,8 +43,9 @@ Signals are algorithmic and educational, not guarantees or financial advice.
 - BVsmart Analysis: Live (PAYG) market intelligence, screener, saved analysis and AI Analyst.
 - BVsmart Plug-in: Early Access / Beta broker plug-in with a 30% profit-share fee on net profit.
 - BVsmart Trading: Early Access / Managed Pilot with an admin-defined profit-share percentage.
-- Data modes: the interface labels data as LIVE DATA, DELAYED DATA or DEMO DATA. Demo data is
-  simulated; live data depends on connected feeds and delayed feeds may lag the market.
+- Data modes: the interface labels data as LIVE DATA, DELAYED DATA or INDICATIVE DATA. Live crypto
+  prices come from a live feed; delayed and indicative prices are reference values that may lag the market
+  and may not reflect execution pricing.
 
 ## Member area
 
@@ -54,4 +55,4 @@ Learn more and create an account at https://www.blackvant.space/register
 
 ## Disclaimer
 
-Analytical/educational software only. Not financial advice. Trading involves risk. Demo data may be simulated; live data may be delayed. Nothing on BlackVant is financial, investment or trading advice. Trading involves substantial risk of loss; past or simulated performance is not indicative of future results. Always do your own research.
+Analytical/educational software only. Not financial advice. Trading involves risk. Crypto market data is live. Forex and equities shown to public visitors are indicative or delayed reference feeds for analysis and may not reflect execution pricing. Nothing on BlackVant is financial, investment or trading advice. Trading involves substantial risk of loss; past or simulated performance is not indicative of future results. Always do your own research.

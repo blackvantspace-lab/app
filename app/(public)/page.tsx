@@ -585,7 +585,7 @@ export default async function HomePage() {
               short, useful posts — theses, levels and lessons — not hype.
             </p>
             <ul className="mt-6 grid gap-3 text-sm text-muted sm:grid-cols-2">
-              {["Post setups with a ticker tag and sentiment", "Filter the feed by market or ticker", "Like and discuss ideas in context", "Local demo storage in your browser"].map((item) => (
+              {["Post setups with a ticker tag and sentiment", "Filter the feed by market or ticker", "Like and discuss ideas in context", "Local preview storage in your browser"].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-mint/10 text-mint">
                     <IconCheck className="h-3.5 w-3.5" />

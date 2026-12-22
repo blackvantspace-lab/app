@@ -550,9 +550,9 @@ export function CommunityView({
               </li>
             ))}
           </ul>
-          <p className="mt-4 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-line bg-white/[0.02] px-3 py-1.5 text-[10px] leading-snug font-medium text-faint" title="Posts and likes in this community preview are stored locally in your browser for this demo only.">
+          <p className="mt-4 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-line bg-white/[0.02] px-3 py-1.5 text-[10px] leading-snug font-medium text-faint" title="Posts and likes in this community preview are stored locally in your browser in preview mode.">
             <span className="h-1.5 w-1.5 rounded-full bg-muted" aria-hidden="true" />
-            Local demo storage · browser only
+            Local preview storage · browser only
           </p>
         </div>
       </aside>

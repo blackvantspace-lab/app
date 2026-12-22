@@ -236,7 +236,7 @@ export function TerminalShell({
               )}
             >
               <span className={cn("h-1.5 w-1.5 rounded-full", isAuthenticated ? "bg-mint" : "bg-amber")} />
-              {isAuthenticated ? "Member Terminal" : "Demo Mode"}
+              {isAuthenticated ? "Member Terminal" : "Public Workspace"}
             </span>
             {dataMode ? (
               <span className="inline-flex flex-wrap items-center gap-1.5">
@@ -318,7 +318,7 @@ export function TerminalShell({
 
         {!isAuthenticated && (
           <div className="border-t border-amber-400/20 bg-amber-400/[0.06] px-4 py-2 text-center text-xs text-amber-200">
-            Demo Mode — Sign in to save layouts, watchlists, and use BVsmart Analysis.
+            Public Workspace — Sign in to save layouts, watchlists, and use BVsmart Analysis.
           </div>
         )}
       </header>
@@ -353,7 +353,7 @@ export function TerminalShell({
             </div>
             <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-3" aria-label="Terminal mobile navigation">
               <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-faint">
-                {isAuthenticated ? "Members Area" : "Public Demo"}
+                {isAuthenticated ? "Members Area" : "Public Workspace"}
               </p>
               {isAuthenticated ? (
                 memberLinks.map((item) => (

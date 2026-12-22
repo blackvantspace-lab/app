@@ -25,7 +25,7 @@ export default function DocsPage() {
           <code className="num text-xs text-fg/85">demo</code>. Public responses use neutral feed labels such as{" "}
           <code className="num text-xs text-fg/85">BVS Live Feed</code>,{" "}
           <code className="num text-xs text-fg/85">BVS Delayed Feed</code> or{" "}
-          <code className="num text-xs text-fg/85">BVS Simulated Feed</code>. Responses may be cached briefly at the edge.
+          <code className="num text-xs text-fg/85">BVS Indicative Feed</code>. Responses may be cached briefly at the edge.
         </p>
       </LegalSection>
 

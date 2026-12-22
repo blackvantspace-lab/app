@@ -114,7 +114,7 @@ export default function PricingPage() {
               "Free member account with 4 BVcredit wallets",
               "Access to all 22 instruments across forex, crypto and stocks",
               "Transparent 7-factor scores, confidence and ATR-based risk levels",
-              "LIVE DATA, DELAYED DATA and DEMO DATA clearly labelled in the interface",
+              "LIVE DATA, DELAYED DATA and INDICATIVE DATA clearly labelled in the interface",
               "No subscription, no hidden platform fee on PAYG usage",
               "Analytical and educational software only — not financial advice",
             ].map((item) => (
