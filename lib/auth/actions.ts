@@ -84,3 +84,20 @@ export async function signOut() {
   revalidatePath("/", "layout");
   redirect("/login");
 }
+
+export type PasswordState = { error?: string; message?: string };
+
+export async function updatePassword(_prev: PasswordState, formData: FormData): Promise<PasswordState> {
+  const newPassword = String(formData.get("newPassword") ?? "").trim();
+  const confirm = String(formData.get("confirmPassword") ?? "").trim();
+  if (!newPassword || !confirm) return { error: "All password fields are required." };
+  if (newPassword.length < 8) return { error: "New password must be at least 8 characters." };
+  if (newPassword !== confirm) return { error: "Passwords do not match." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  if (error) return { error: error.message };
+
+  revalidatePath("/members/settings", "layout");
+  return { message: "Password updated successfully." };
+}

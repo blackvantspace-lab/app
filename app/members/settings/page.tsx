@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
+import { ChangePasswordForm } from "@/components/members/ChangePasswordForm";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -25,6 +26,15 @@ export default async function SettingsPage() {
             Update your name, review account details, and manage password reset from the Profile & Security page.
           </p>
           <Link href="/members/profile" className="btn btn-ghost mt-5 !py-2.5">Open profile & security</Link>
+        </div>
+
+        <div className="card p-6">
+          <p className="label">Security</p>
+          <h2 className="mt-2 font-display text-xl font-semibold text-white">Password</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            Change your password. The new password must be at least 8 characters.
+          </p>
+          <ChangePasswordForm />
         </div>
 
         <div className="card p-6">

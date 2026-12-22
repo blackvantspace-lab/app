@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { signIn, type AuthState } from "@/lib/auth/actions";
 import { AuthShell, Field, FormAlert } from "./AuthShell";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 export function LoginForm({ nextPath, error }: { nextPath?: string; error?: string }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(signIn, {});
@@ -27,7 +28,15 @@ export function LoginForm({ nextPath, error }: { nextPath?: string; error?: stri
         <input type="hidden" name="next" value={nextPath ?? "/members"} />
         <FormAlert error={banner} />
         <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" />
-        <Field label="Password" name="password" type="password" autoComplete="current-password" placeholder="Your password" />
+        <PasswordInput
+          label="Password"
+          name="password"
+          placeholder="Your password"
+          autoComplete="current-password"
+          required={true}
+          minLength={8}
+          className="w-full"
+        />
         <div className="flex justify-end">
           <Link href="/forgot-password" className="text-sm text-muted transition-colors hover:text-mint">
             Forgot password?
