@@ -172,13 +172,26 @@ export function HeroDashboard({ quotes, featured, spark }: { quotes: Quote[]; fe
                 href={`/markets/${q.symbol}`}
                 className="flex min-w-0 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-white/[0.03] sm:block sm:px-4"
               >
-                <p className="text-[11px] font-semibold tracking-wide text-muted">{q.symbol}</p>
+                <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-muted">
+                  {q.symbol}
+                  <span
+                    className={cn(
+                      "h-1.5 w-1.5 rounded-full",
+                      q.dataMode === "live" ? "bg-mint" : q.dataMode === "delayed" ? "bg-amber" : "bg-muted",
+                    )}
+                    aria-hidden="true"
+                    title={q.dataMode === "live" ? "LIVE DATA" : q.dataMode === "delayed" ? "DELAYED DATA" : "DEMO DATA"}
+                  />
+                </p>
                 <p className="num text-xs text-fg whitespace-nowrap sm:mt-0.5 sm:text-sm">
                   {formatPrice(q.price, q.decimals, q.prefix)}
                 </p>
                 <p className={cn("num text-[11px] font-medium whitespace-nowrap sm:mt-0.5", qUp ? "text-mint" : "text-bear")}>
                   {qUp ? "▲" : "▼"} {formatPct(q.changePct)}
                 </p>
+                <span className="mt-1.5 inline-flex">
+                  <DataModeBadge mode={q.dataMode} compact />
+                </span>
               </Link>
             );
           })}

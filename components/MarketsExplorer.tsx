@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import { useLiveQuotes } from "@/hooks/useLiveQuotes";
 import { cn, formatPct, formatPrice, formatUpdatedTime, MARKET_LABEL } from "@/lib/format";
 import type { Market, MarketRow } from "@/lib/types";
-import { summarizeDataModes } from "@/lib/market/public";
 import { DataModeBadge } from "./DataModeBadge";
 import { IconSearch } from "./Icons";
 import { SignalBadge } from "./SignalBadge";
@@ -64,8 +63,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
     return list;
   }, [rows, tab, query, sort, liveMap]);
 
-  const summaryMode = summarizeDataModes(quotes.map((q) => q.dataMode));
-
+  
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -238,8 +236,8 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
             Showing {visible.length} of {rows.length} instruments · 1D signals · RSI(14)
           </span>
           <span className="inline-flex flex-wrap items-center gap-1.5">
-            <DataModeBadge mode={summaryMode} compact />
-            {updatedAt > 0 && <span>Updated {formatUpdatedTime(updatedAt)}</span>}
+            <span>Status per instrument</span>
+            {updatedAt > 0 && <span>· Updated {formatUpdatedTime(updatedAt)}</span>}
           </span>
         </div>
       </div>

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { cn, formatPct, formatPrice, formatUpdatedTime, MARKET_LABEL, SIGNAL_LABELS } from "@/lib/format";
 import type { DataMode, Levels, Market, SignalType, TradePlan } from "@/lib/types";
-import { summarizeDataModes } from "@/lib/market/public";
 import { DataModeBadge } from "./DataModeBadge";
 import { IconArrow, IconSearch } from "./Icons";
 import { SignalBadge } from "./SignalBadge";
@@ -136,8 +135,7 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
     URL.revokeObjectURL(url);
   }
 
-  const summaryMode = summarizeDataModes(items.map((i) => i.dataMode));
-  const updatedAt = items.reduce((latest, item) => Math.max(latest, item.updatedAt ?? 0), 0);
+    const updatedAt = items.reduce((latest, item) => Math.max(latest, item.updatedAt ?? 0), 0);
 
   return (
     <div>
@@ -371,8 +369,8 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
             Showing {visible.length} of {items.length} instruments · sorted by {SORTS.find((s) => s.key === sort)?.label.toLowerCase()}
           </span>
           <span className="inline-flex flex-wrap items-center gap-1.5">
-            <DataModeBadge mode={summaryMode} compact />
-            {updatedAt > 0 && <span>Updated {formatUpdatedTime(updatedAt)}</span>}
+            <span>Status per instrument</span>
+            {updatedAt > 0 && <span>· Updated {formatUpdatedTime(updatedAt)}</span>}
             <span>· 1D timeframe · scores from −100 to +100</span>
           </span>
         </div>

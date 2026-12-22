@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import { useLiveQuotes } from "@/hooks/useLiveQuotes";
 import { cn, formatPct, formatPrice, formatUpdatedTime, MARKET_LABEL } from "@/lib/format";
 import type { Market, MarketRow } from "@/lib/types";
-import { summarizeDataModes } from "@/lib/market/public";
 import { DataModeBadge } from "./DataModeBadge";
 import { SignalBadge } from "./SignalBadge";
 import { Sparkline } from "./Sparkline";
@@ -22,8 +21,7 @@ export function MarketPreview({ rows, limit = 6 }: { rows: MarketRow[]; limit?: 
   const initialQuotes = useMemo(() => rows.map((r) => r.quote), [rows]);
   const { quotes, updatedAt } = useLiveQuotes(initialQuotes, 2800);
   const liveMap = useMemo(() => new Map(quotes.map((q) => [q.symbol, q])), [quotes]);
-  const summaryMode = summarizeDataModes(quotes.map((q) => q.dataMode));
-
+  
   // On "All markets" show a balanced mix (forex, crypto, stocks) instead of the first N rows.
   const visible = useMemo(() => {
     const pool = rows.filter((r) => tab === "all" || r.quote.market === tab);
@@ -65,8 +63,8 @@ export function MarketPreview({ rows, limit = 6 }: { rows: MarketRow[]; limit?: 
           ))}
         </div>
         <span className="inline-flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
-          <DataModeBadge mode={summaryMode} compact />
-          {updatedAt > 0 && <span>Updated {formatUpdatedTime(updatedAt)}</span>}
+          <span>Status per instrument</span>
+          {updatedAt > 0 && <span>· Updated {formatUpdatedTime(updatedAt)}</span>}
           <span>· 1D signals</span>
         </span>
       </div>

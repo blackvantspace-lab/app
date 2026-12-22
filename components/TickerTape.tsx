@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useLiveQuotes } from "@/hooks/useLiveQuotes";
 import { cn, formatPct, formatPrice, formatUpdatedTime } from "@/lib/format";
 import type { Quote } from "@/lib/types";
-import { DataModeBadge } from "./DataModeBadge";
-import { summarizeDataModes } from "@/lib/market/public";
+import { modeLabel } from "./DataModeBadge";
+import { FeedModeLegend } from "./FeedModeLegend";
 
 function TapeGroup({ quotes, clone = false }: { quotes: Quote[]; clone?: boolean }) {
   return (
@@ -17,8 +17,16 @@ function TapeGroup({ quotes, clone = false }: { quotes: Quote[]; clone?: boolean
             key={`${clone ? "clone-" : "primary-"}${q.symbol}`}
             href={`/markets/${q.symbol}`}
             tabIndex={clone ? -1 : undefined}
+            title={`${q.symbol} · ${modeLabel(q.dataMode)}`}
             className="group flex shrink-0 items-center gap-2 border-r border-line px-4 py-2 text-xs whitespace-nowrap transition-all duration-200 hover:bg-white/[0.05]"
           >
+            <span
+              className={cn(
+                "h-1.5 w-1.5 shrink-0 rounded-full",
+                q.dataMode === "live" ? "bg-mint" : q.dataMode === "delayed" ? "bg-amber" : "bg-muted",
+              )}
+              aria-hidden="true"
+            />
             <span className="font-semibold tracking-wide text-fg group-hover:text-mint">{q.symbol}</span>
             <span className="num text-muted">{formatPrice(q.price, q.decimals, q.prefix)}</span>
             <span className={cn("num font-medium", up ? "text-mint" : "text-bear")}>
@@ -32,17 +40,15 @@ function TapeGroup({ quotes, clone = false }: { quotes: Quote[]; clone?: boolean
 }
 
 export function TickerTape({ quotes }: { quotes: Quote[] }) {
-  const { quotes: live } = useLiveQuotes(quotes, 3000);
+  const { quotes: live, updatedAt } = useLiveQuotes(quotes, 3000);
 
   if (!live.length) return null;
-  const summaryMode = summarizeDataModes(live.map((q) => q.dataMode));
-  const updatedAt = live.reduce((latest, q) => Math.max(latest, q.updatedAt ?? 0), 0);
 
   return (
     <div className="relative z-40 border-b border-line bg-ink-2/95" aria-label="Market ticker">
       {/* Slim, separate summary rail so the marquee always runs full-width. */}
-      <div className="flex min-w-0 flex-wrap items-center gap-2 border-b border-white/[0.06] px-4 py-1.5 sm:px-6">
-        <DataModeBadge mode={summaryMode} compact />
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] px-4 py-1.5 sm:px-6">
+        <FeedModeLegend items={live.map((q) => ({ dataMode: q.dataMode, market: q.market }))} />
         {updatedAt > 0 && (
           <span className="text-[10px] font-medium text-faint">Updated {formatUpdatedTime(updatedAt)}</span>
         )}
