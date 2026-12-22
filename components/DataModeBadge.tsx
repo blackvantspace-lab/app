@@ -19,6 +19,12 @@ const MODE_STYLES: Record<DataMode, { label: string; badge: string; dot: string 
   },
 };
 
+export function formatSourceLabel(source?: string): string {
+  if (!source) return "";
+  if (source === "TwelveData") return "Twelve Data";
+  return source;
+}
+
 export function DataModeBadge({
   mode,
   source,
@@ -31,22 +37,24 @@ export function DataModeBadge({
   compact?: boolean;
 }) {
   const style = MODE_STYLES[mode] ?? MODE_STYLES.demo;
-  const title = source ? `${style.label} · ${source}` : style.label;
+  const sourceLabel = formatSourceLabel(source);
+  const title = sourceLabel ? `${style.label} · ${sourceLabel}` : style.label;
   return (
     <span
       title={title}
       aria-label={title}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] whitespace-nowrap",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] whitespace-nowrap",
+        compact ? "px-2" : "px-2.5",
         style.badge,
         className,
       )}
     >
       <span className={cn("h-1.5 w-1.5 rounded-full", style.dot)} aria-hidden="true" />
       {style.label}
-      {source && !compact && (
+      {sourceLabel && (
         <span className="hidden font-medium normal-case tracking-normal opacity-75 sm:inline">
-          · {source}
+          · {sourceLabel}
         </span>
       )}
     </span>

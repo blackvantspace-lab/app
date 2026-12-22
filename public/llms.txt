@@ -20,8 +20,8 @@ Usage unit: BVcredit (1 USD = 100 BVcredit)
 ## Market coverage
 
 BlackVant tracks 22 instruments across three asset classes: forex majors and gold (EURUSD, GBPUSD,
-USDJPY, AUDUSD, USDCAD, USDCHF, XAUUSD), crypto (BTCUSD, ETHUSD, SOLUSD, BNBUSD, XRPUSD, ADAUSD,
-DOGEUSD), and US stocks/ETFs (AAPL, MSFT, NVDA, TSLA, AMZN, GOOGL, META, SPY).
+USDJPY, AUDUSD, USDCAD, XAUUSD), crypto (BTCUSD, ETHUSD, SOLUSD, BNBUSD, XRPUSD), and US stocks/
+ETFs (AAPL, MSFT, NVDA, TSLA, META, GOOGL, AMZN, SPY, QQQ, AMD, NFLX).
 
 ## Engine
 

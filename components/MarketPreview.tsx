@@ -65,7 +65,12 @@ export function MarketPreview({ rows, limit = 6 }: { rows: MarketRow[]; limit?: 
         </div>
         <span className="inline-flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
           {modes.map((mode) => (
-            <DataModeBadge key={mode} mode={mode} compact />
+            <DataModeBadge
+              key={mode}
+              mode={mode}
+              source={rows.find((r) => r.quote.dataMode === mode)?.quote.source}
+              compact
+            />
           ))}
           <span>· 1D signals</span>
         </span>

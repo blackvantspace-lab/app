@@ -40,7 +40,12 @@ export function TickerTape({ quotes }: { quotes: Quote[] }) {
       <div className="flex items-stretch">
         <div className="relative z-10 flex shrink-0 items-center gap-1.5 border-r border-line bg-ink-2 px-2 sm:px-4">
           {modes.map((mode) => (
-            <DataModeBadge key={mode} mode={mode} compact />
+            <DataModeBadge
+              key={mode}
+              mode={mode}
+              source={live.find((q) => q.dataMode === mode)?.source}
+              compact
+            />
           ))}
         </div>
         <div className="relative flex-1 overflow-hidden mask-fade-x">
