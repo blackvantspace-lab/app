@@ -168,7 +168,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
                 const dir = dirs[q.symbol] ?? 0;
                 const score = row.brief.score;
                 return (
-                  <tr key={q.symbol} className="group border-b border-white/[0.05] transition-colors last:border-b-0 hover:bg-white/[0.025]">
+                  <tr key={q.symbol} className="group border-b border-white/[0.05] transition-all duration-200 last:border-b-0 hover:bg-white/[0.04] hover:shadow-[inset_2px_0_0_rgba(61,255,162,0.7)]">
                     <td className="py-3 pl-4 pr-3 sm:pl-5">
                       <Link href={`/markets/${q.symbol}`} className="flex items-center gap-3">
                         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line bg-white/[0.03] text-[11px] font-bold text-fg transition-colors group-hover:border-mint/30 group-hover:text-mint">

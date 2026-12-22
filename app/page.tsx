@@ -17,6 +17,7 @@ import { SignalBadge } from "@/components/SignalBadge";
 import { formatPct, formatPrice, SIGNAL_LABELS } from "@/lib/format";
 import { getAllAnalyses, getMarketRows } from "@/lib/providers";
 import type { Quote } from "@/lib/types";
+import { MagneticButton, ScrollReveal, SpotlightCard, TiltCard } from "@/components/ui/motion";
 
 export const dynamic = "force-dynamic";
 
@@ -139,10 +140,12 @@ export default async function HomePage() {
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/markets" className="btn btn-primary !px-6 !py-3.5 !text-[15px]">
-                Explore markets
-                <IconArrow className="h-4 w-4" />
-              </Link>
+              <MagneticButton>
+                <Link href="/markets" className="btn btn-primary !px-6 !py-3.5 !text-[15px]">
+                  Explore markets
+                  <IconArrow className="h-4 w-4" />
+                </Link>
+              </MagneticButton>
               <Link href="/ai" className="btn btn-ghost !px-6 !py-3.5 !text-[15px]">
                 <IconSparkles className="h-4 w-4 text-mint" />
                 Ask the AI analyst
@@ -159,19 +162,23 @@ export default async function HomePage() {
             </ul>
           </div>
 
-          <div className="animate-fade-up lg:col-span-6" style={{ animationDelay: "120ms" }}>
-            <HeroDashboard quotes={heroQuotes} featured={featured} spark={btcRow.spark} />
-          </div>
+          <ScrollReveal className="animate-fade-up lg:col-span-6" delay={120}>
+            <TiltCard max={4}>
+              <HeroDashboard quotes={heroQuotes} featured={featured} spark={btcRow.spark} />
+            </TiltCard>
+          </ScrollReveal>
         </div>
 
         {/* stats strip */}
         <div className="border-y border-line bg-ink-2/60">
-          <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-white/[0.06] px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
+          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 py-6 sm:px-6 lg:grid-cols-4 lg:px-8">
             {STATS.map((s, i) => (
-              <div key={s.label} className={`px-5 py-6 sm:px-8 ${i > 1 ? "border-t border-white/[0.06] lg:border-t-0" : ""} ${i % 2 === 1 ? "border-l-0 lg:border-l" : ""}`}>
-                <p className="num font-display text-3xl font-bold text-white sm:text-4xl">{s.value}</p>
-                <p className="mt-1.5 max-w-[190px] text-xs leading-relaxed text-muted sm:text-sm">{s.label}</p>
-              </div>
+              <ScrollReveal key={s.label} delay={i * 70}>
+                <SpotlightCard className="card h-full px-5 py-6 sm:px-6">
+                  <p className="num font-display text-3xl font-bold text-white sm:text-4xl">{s.value}</p>
+                  <p className="mt-1.5 max-w-[220px] text-xs leading-relaxed text-muted sm:text-sm">{s.label}</p>
+                </SpotlightCard>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -326,16 +333,18 @@ export default async function HomePage() {
 
           <div className="mt-12 grid gap-4 md:grid-cols-3">
             {STEPS.map((s, i) => (
-              <div key={s.n} className="card relative p-6 sm:p-7">
-                <div className="flex items-center justify-between">
-                  <span className="num font-display text-4xl font-bold text-mint/25">{s.n}</span>
-                  <span className="inline-grid h-9 w-9 place-items-center rounded-lg border border-line bg-white/[0.03] text-mint">
-                    {i === 0 ? <IconLayers className="h-4 w-4" /> : i === 1 ? <IconBolt className="h-4 w-4" /> : <IconShield className="h-4 w-4" />}
-                  </span>
-                </div>
-                <h3 className="mt-5 font-display text-lg font-semibold text-white">{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{s.body}</p>
-              </div>
+              <ScrollReveal key={s.n} delay={i * 90}>
+                <SpotlightCard className="card relative h-full p-6 sm:p-7">
+                  <div className="flex items-center justify-between">
+                    <span className="num font-display text-4xl font-bold text-mint/25">{s.n}</span>
+                    <span className="inline-grid h-9 w-9 place-items-center rounded-lg border border-line bg-white/[0.03] text-mint">
+                      {i === 0 ? <IconLayers className="h-4 w-4" /> : i === 1 ? <IconBolt className="h-4 w-4" /> : <IconShield className="h-4 w-4" />}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 font-display text-lg font-semibold text-white">{s.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{s.body}</p>
+                </SpotlightCard>
+              </ScrollReveal>
             ))}
           </div>
 
@@ -552,9 +561,11 @@ export default async function HomePage() {
               minute to see the difference.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link href="/markets" className="btn btn-primary !px-7 !py-3.5 !text-[15px]">
-                Open the terminal <IconArrow className="h-4 w-4" />
-              </Link>
+              <MagneticButton>
+                <Link href="/markets" className="btn btn-primary !px-7 !py-3.5 !text-[15px]">
+                  Open the terminal <IconArrow className="h-4 w-4" />
+                </Link>
+              </MagneticButton>
               <Link href="/community" className="btn btn-ghost !px-7 !py-3.5 !text-[15px]">
                 <IconUsers className="h-4 w-4 text-mint" />
                 Meet the community

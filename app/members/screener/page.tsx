@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { ScreenerView, type ScreenerItem } from "@/components/ScreenerView";
+import { getAllAnalyses } from "@/lib/providers";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Market Screener" };
+
+export default async function MembersScreenerPage() {
+  const analyses = await getAllAnalyses("1D");
+  const items: ScreenerItem[] = analyses.map((a) => ({
+    symbol: a.symbol,
+    name: a.name,
+    market: a.market,
+    price: a.price,
+    changePct: a.changePct,
+    decimals: a.decimals,
+    prefix: a.prefix,
+    source: a.source,
+    signal: a.signal,
+    score: a.score,
+    confidence: a.confidence,
+    rsi: a.indicators.rsi,
+    levels: a.levels,
+    plan: a.plan,
+  }));
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <p className="eyebrow">Members terminal</p>
+        <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Market Screener</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+          Scan forex, crypto, and stocks scored by the BlackVant engine. Filter by signal, confidence, and market.
+        </p>
+      </div>
+      <ScreenerView items={items} />
+    </div>
+  );
+}

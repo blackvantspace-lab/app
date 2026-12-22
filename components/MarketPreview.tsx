@@ -84,7 +84,7 @@ export function MarketPreview({ rows, limit = 6 }: { rows: MarketRow[]; limit?: 
             <Link
               key={row.quote.symbol}
               href={`/markets/${row.quote.symbol}`}
-              className="group grid grid-cols-12 items-center gap-3 px-4 py-3.5 transition-colors hover:bg-white/[0.025] sm:px-5"
+              className="group grid grid-cols-12 items-center gap-3 px-4 py-3.5 transition-all duration-200 hover:bg-white/[0.04] hover:shadow-[inset_2px_0_0_rgba(61,255,162,0.7)] sm:px-5"
             >
               <div className="col-span-6 flex items-center gap-3 sm:col-span-4">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line bg-white/[0.03] text-[11px] font-bold text-fg transition-colors group-hover:border-mint/30 group-hover:text-mint">

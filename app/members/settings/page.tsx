@@ -1,0 +1,64 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { requireUser } from "@/lib/auth/session";
+
+export const metadata: Metadata = { title: "Settings" };
+
+export default async function SettingsPage() {
+  const user = await requireUser();
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="eyebrow">Members terminal</p>
+        <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Settings</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+          Manage your account preferences. More settings will be added as features roll out.
+        </p>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="card p-6">
+          <p className="label">Account</p>
+          <h2 className="mt-2 font-display text-xl font-semibold text-white">Profile & security</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            Update your name, review account details, and manage password reset from the Profile & Security page.
+          </p>
+          <Link href="/members/profile" className="btn btn-ghost mt-5 !py-2.5">Open profile & security</Link>
+        </div>
+
+        <div className="card p-6">
+          <p className="label">Notifications</p>
+          <h2 className="mt-2 font-display text-xl font-semibold text-white">Email notifications</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            Transactional emails (welcome/confirmation and password reset) are handled through Supabase Auth. Product notifications (signals, low balance) will be configurable here in a future phase.
+          </p>
+          <div className="mt-5 rounded-xl border border-line bg-white/[0.02] p-4 text-sm text-muted">
+            <div className="flex items-center justify-between gap-4">
+              <span>Account email</span>
+              <span className="font-medium text-fg">{user.email}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="card p-6">
+          <p className="label">Billing</p>
+          <h2 className="mt-2 font-display text-xl font-semibold text-white">Wallet & payments</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            BlackVant uses a Pay-As-You-Go credit wallet. Payments are not enabled yet. When enabled, billing controls will appear here.
+          </p>
+          <Link href="/members/wallet" className="btn btn-ghost mt-5 !py-2.5">Open wallet & billing</Link>
+        </div>
+
+        <div className="card p-6">
+          <p className="label">Workspace</p>
+          <h2 className="mt-2 font-display text-xl font-semibold text-white">Terminal preferences</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            Theme, default market view, and signal preferences will be added here. The terminal currently uses the BlackVant dark theme by default.
+          </p>
+          <p className="mt-5 inline-flex rounded-full border border-line bg-white/[0.03] px-3 py-1 text-xs text-faint">More settings coming soon</p>
+        </div>
+      </div>
+    </div>
+  );
+}

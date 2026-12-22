@@ -1,0 +1,99 @@
+import type { Metadata } from "next";
+import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/auth/session";
+
+export const metadata: Metadata = { title: "Transaction History" };
+
+function fmtCredits(n: number) {
+  const v = Number(n);
+  const sign = v > 0 ? "+" : "";
+  return `${sign}${v.toFixed(2)}`;
+}
+
+export default async function TransactionsPage() {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  const { data: ledger, error } = await supabase
+    .from("wallet_ledger")
+    .select("id, amount_credits, balance_after, kind, ref_type, ref_id, note, created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="eyebrow">Members terminal</p>
+        <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Transaction History</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+          Your credit ledger. Credits added (top-ups) and used (features) will appear here. Wallet changes are recorded server-side only.
+        </p>
+      </div>
+
+      <div className="card p-6">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="label">Ledger</p>
+            <h2 className="mt-2 font-display text-xl font-semibold text-white">Credit movements</h2>
+          </div>
+          <span className="rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-xs text-faint">
+            {(ledger ?? []).length} record(s)
+          </span>
+        </div>
+
+        {error ? (
+          <div className="mt-5 rounded-xl border border-bear/30 bg-bear/10 px-4 py-3 text-sm text-[#ff9aaa]">
+            Could not load transactions: {error.message}
+          </div>
+        ) : (ledger ?? []).length === 0 ? (
+          <div className="mt-6 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-8 text-center">
+            <p className="text-sm font-medium text-fg">No transactions yet</p>
+            <p className="mt-2 text-sm text-muted">
+              When you top up credits or use paid features, entries will show here.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-5 overflow-x-auto">
+            <table className="w-full min-w-[680px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
+                  <th className="pb-3 pr-4 font-semibold">Date</th>
+                  <th className="pb-3 pr-4 font-semibold">Type</th>
+                  <th className="pb-3 pr-4 font-semibold">Note</th>
+                  <th className="pb-3 pr-4 font-semibold">Amount</th>
+                  <th className="pb-3 font-semibold">Balance after</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {(ledger ?? []).map((row) => {
+                  const amt = Number(row.amount_credits);
+                  const positive = amt >= 0;
+                  return (
+                    <tr key={row.id}>
+                      <td className="py-3 pr-4 text-muted whitespace-nowrap">{new Date(row.created_at).toLocaleString()}</td>
+                      <td className="py-3 pr-4">
+                        <span className="rounded-full border border-line bg-white/[0.04] px-2 py-0.5 text-xs text-muted capitalize">
+                          {row.kind}
+                        </span>
+                      </td>
+                      <td className="py-3 pr-4 text-muted">
+                        {row.note || (row.ref_type ? `${row.ref_type}${row.ref_id ? ` #${row.ref_id}` : ""}` : "—")}
+                      </td>
+                      <td className={`py-3 pr-4 font-medium ${positive ? "text-mint" : "text-[#ff9aaa]"}`}>
+                        {fmtCredits(amt)}
+                      </td>
+                      <td className="py-3 text-fg">
+                        {row.balance_after == null ? "—" : Number(row.balance_after).toFixed(2)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

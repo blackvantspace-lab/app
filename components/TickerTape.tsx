@@ -14,7 +14,7 @@ function TapeGroup({ quotes }: { quotes: Quote[] }) {
           <Link
             key={q.symbol}
             href={`/markets/${q.symbol}`}
-            className="group flex items-center gap-2 border-r border-line px-4 py-2 text-xs transition-colors hover:bg-white/[0.03]"
+            className="group flex items-center gap-2 border-r border-line px-4 py-2 text-xs transition-all duration-200 hover:bg-white/[0.05]"
           >
             <span className="font-semibold tracking-wide text-fg group-hover:text-mint">{q.symbol}</span>
             <span className="num text-muted">{formatPrice(q.price, q.decimals, q.prefix)}</span>

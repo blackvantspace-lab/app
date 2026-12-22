@@ -1,0 +1,109 @@
+import type { Metadata } from "next";
+import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/auth/session";
+import { SpotlightCard } from "@/components/ui/motion/SpotlightCard";
+
+export const metadata: Metadata = { title: "Wallet & Billing" };
+
+export default async function WalletPage() {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  const { data: wallet } = await supabase
+    .from("wallets")
+    .select("balance_credits, currency, updated_at")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  const { data: orders } = await supabase
+    .from("topup_orders")
+    .select("id, amount_money, currency, credits, status, provider, created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(10);
+
+  const balance = Number(wallet?.balance_credits ?? 0);
+  const currency = wallet?.currency ?? "USD";
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="eyebrow">Members terminal</p>
+        <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Wallet &amp; Billing</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+          Manage your PAYG credits. Payments are not enabled yet — no charges can be made.
+        </p>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <SpotlightCard className="card border-mint/15 bg-gradient-to-b from-mint/[0.07] to-transparent p-6 lg:col-span-1">
+          <p className="label text-mint">Available balance</p>
+          <p className="mt-3 font-display text-4xl font-bold tracking-tight text-white">
+            {balance.toFixed(2)} <span className="text-lg font-medium text-muted">credits</span>
+          </p>
+          <p className="mt-3 text-sm text-muted">Currency: {currency}. Wallet balance is managed server-side only.</p>
+          <div className="mt-6 rounded-xl border border-line bg-ink/40 p-4">
+            <p className="text-sm font-medium text-fg">Top up credits</p>
+            <p className="mt-1 text-xs leading-relaxed text-faint">
+              Payments are coming soon. When enabled, you&apos;ll be able to buy credits securely.
+            </p>
+            <button
+              type="button"
+              disabled
+              className="btn btn-primary mt-4 w-full !py-2.5 opacity-60"
+              title="Payments not enabled yet"
+            >
+              Top up (coming soon)
+            </button>
+          </div>
+        </SpotlightCard>
+
+        <div className="card p-6 lg:col-span-2">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="label">Top-up orders</p>
+              <h2 className="mt-2 font-display text-xl font-semibold text-white">Recent top-ups</h2>
+            </div>
+            <span className="rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-xs text-faint">
+              {(orders ?? []).length} record(s)
+            </span>
+          </div>
+
+          {(orders ?? []).length === 0 ? (
+            <div className="mt-6 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-8 text-center">
+              <p className="text-sm font-medium text-fg">No top-ups yet</p>
+              <p className="mt-2 text-sm text-muted">Your top-up history will appear here once payments are enabled.</p>
+            </div>
+          ) : (
+            <div className="mt-5 overflow-x-auto">
+              <table className="w-full min-w-[520px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
+                    <th className="pb-3 pr-4 font-semibold">Date</th>
+                    <th className="pb-3 pr-4 font-semibold">Amount</th>
+                    <th className="pb-3 pr-4 font-semibold">Credits</th>
+                    <th className="pb-3 pr-4 font-semibold">Status</th>
+                    <th className="pb-3 font-semibold">Provider</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {(orders ?? []).map((o) => (
+                    <tr key={o.id}>
+                      <td className="py-3 pr-4 text-muted">{new Date(o.created_at).toLocaleString()}</td>
+                      <td className="py-3 pr-4 text-fg">{Number(o.amount_money).toFixed(2)} {o.currency}</td>
+                      <td className="py-3 pr-4 text-mint">{Number(o.credits).toFixed(2)}</td>
+                      <td className="py-3 pr-4">
+                        <span className="rounded-full border border-line bg-white/[0.04] px-2 py-0.5 text-xs text-muted">{o.status}</span>
+                      </td>
+                      <td className="py-3 text-muted">{o.provider ?? "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -28,6 +28,16 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  [id] {
+    scroll-margin-top: 7.5rem;
+  }
+
   body {
     background-color: var(--color-ink);
     color: var(--color-fg);
@@ -85,6 +95,7 @@
   .card-hover:hover {
     border-color: rgba(61, 255, 162, 0.28);
     transform: translateY(-2px);
+    box-shadow: 0 16px 40px -24px rgba(61, 255, 162, 0.35);
   }
 
   .btn {
@@ -122,6 +133,7 @@
     box-shadow:
       0 0 0 1px rgba(61, 255, 162, 0.55),
       0 12px 36px -8px rgba(61, 255, 162, 0.65);
+    transform: translateY(-1px);
   }
 
   .btn-ghost {
@@ -132,6 +144,7 @@
   .btn-ghost:hover {
     background: rgba(255, 255, 255, 0.08);
     border-color: rgba(255, 255, 255, 0.28);
+    transform: translateY(-1px);
   }
 
   .eyebrow {
@@ -287,5 +300,21 @@
   }
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* Custom cursor (desktop only; enabled by JS when pointer:fine + no reduced motion) */
+@media (pointer: fine) {
+  html.bv-cursor-on,
+  html.bv-cursor-on body,
+  html.bv-cursor-on a,
+  html.bv-cursor-on button {
+    cursor: none;
+  }
+  html.bv-cursor-on input,
+  html.bv-cursor-on textarea,
+  html.bv-cursor-on select,
+  html.bv-cursor-on [contenteditable="true"] {
+    cursor: text;
   }
 }

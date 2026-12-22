@@ -1,0 +1,101 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+export function CustomCursor() {
+  const dotRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const fine = window.matchMedia("(pointer: fine)");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!fine.matches || reduce.matches) return;
+
+    const dot = dotRef.current;
+    const ring = ringRef.current;
+    if (!dot || !ring) return;
+
+    document.documentElement.classList.add("bv-cursor-on");
+
+    let mx = -100;
+    let my = -100;
+    let rx = -100;
+    let ry = -100;
+    let raf = 0;
+    let visible = false;
+    let active = false;
+
+    const render = () => {
+      rx += (mx - rx) * 0.18;
+      ry += (my - ry) * 0.18;
+      dot.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%) scale(${active ? 0.7 : 1})`;
+      ring.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%) scale(${active ? 1.6 : 1})`;
+      const o = visible ? "1" : "0";
+      dot.style.opacity = o;
+      ring.style.opacity = visible ? "0.75" : "0";
+      raf = requestAnimationFrame(render);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      mx = e.clientX;
+      my = e.clientY;
+      visible = true;
+    };
+    const onDown = () => {
+      active = true;
+    };
+    const onUp = () => {
+      active = false;
+    };
+    const onLeave = () => {
+      visible = false;
+    };
+    const onOver = (e: Event) => {
+      const t = e.target as HTMLElement | null;
+      const interactive = t?.closest?.("a,button,[role='button'],input,textarea,select,[data-cursor='interactive']");
+      const field = t?.closest?.("input,textarea,select,[contenteditable='true']");
+      if (field) {
+        dot.style.opacity = "0";
+        ring.style.opacity = "0";
+        visible = false;
+        return;
+      }
+      ring.style.width = interactive ? "44px" : "32px";
+      ring.style.height = interactive ? "44px" : "32px";
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointerleave", onLeave);
+    document.addEventListener("mouseover", onOver, { passive: true });
+    raf = requestAnimationFrame(render);
+
+    return () => {
+      document.documentElement.classList.remove("bv-cursor-on");
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointerleave", onLeave);
+      document.removeEventListener("mouseover", onOver);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  return (
+    <>
+      <div
+        ref={dotRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-[100] hidden h-1.5 w-1.5 rounded-full bg-mint [will-change:transform,opacity] md:block"
+        style={{ opacity: 0 }}
+      />
+      <div
+        ref={ringRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-[100] hidden h-8 w-8 rounded-full border border-mint/60 [transition:width_180ms_ease,height_180ms_ease] [will-change:transform,opacity] md:block"
+        style={{ opacity: 0 }}
+      />
+    </>
+  );
+}

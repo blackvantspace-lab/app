@@ -29,7 +29,7 @@ export function SignalBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border font-semibold whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-full border font-semibold whitespace-nowrap transition-all duration-200 hover:-translate-y-px hover:brightness-110",
         STYLES[signal],
         size === "sm" && "px-2.5 py-1 text-[11px]",
         size === "md" && "px-3 py-1.5 text-xs",

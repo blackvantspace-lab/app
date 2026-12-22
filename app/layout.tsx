@@ -4,7 +4,9 @@ import "./globals.css";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { TickerTape } from "@/components/TickerTape";
+import { BackToTop, CustomCursor } from "@/components/ui/motion";
 import { getQuotes } from "@/lib/providers";
+import { getUser } from "@/lib/auth/session";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-grotesk", display: "swap" });
@@ -134,7 +136,7 @@ const jsonLd = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const quotes = await getQuotes();
+  const [quotes, user] = await Promise.all([getQuotes(), getUser()]);
   return (
     <html lang="en" className={`${inter.variable} ${grotesk.variable} ${jetbrains.variable}`}>
       <body className="min-h-screen bg-ink font-sans text-fg antialiased">
@@ -144,10 +146,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to content
         </a>
-        <Navbar />
+        <CustomCursor />
+        <Navbar isAuthenticated={!!user} />
         <TickerTape quotes={quotes} />
         <main id="main-content" className="min-w-0">{children}</main>
         <Footer />
+        <BackToTop />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
     </html>
