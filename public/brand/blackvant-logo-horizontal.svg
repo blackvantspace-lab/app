@@ -1,104 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 140" width="560" height="140" role="img" aria-label="BlackVant — AI Market Intelligence">
-  <title>BlackVant — AI Market Intelligence</title>
-  <desc>Horizontal BlackVant logo with cyber wolf-dragon emblem on the left, wordmark and subtitle on the right.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" width="360" height="96" role="img" aria-label="BlackVant">
+  <title>BlackVant</title>
+  <desc>BlackVant horizontal logo with circular dragon crest badge and wordmark.</desc>
+  <g transform="translate(12 12) scale(0.5625)">
   <defs>
-    <linearGradient id="bvHoriz-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#00F5D4"/>
-      <stop offset="48%" stop-color="#00E5CC"/>
-      <stop offset="100%" stop-color="#0EA5E9"/>
-    </linearGradient>
-    <linearGradient id="bvHoriz-cyan-bright" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#E6FFFC"/>
-      <stop offset="55%" stop-color="#7DFFF1"/>
-      <stop offset="100%" stop-color="#00E5CC"/>
-    </linearGradient>
-    <linearGradient id="bvHoriz-deep" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="#10B981" stop-opacity="0.88"/>
-    </linearGradient>
-    <linearGradient id="bvHoriz-emerald" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#34D399"/>
-      <stop offset="100%" stop-color="#10B981"/>
-    </linearGradient>
-    <linearGradient id="bvHoriz-dark" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#0B3038"/>
-      <stop offset="100%" stop-color="#03161B"/>
-    </linearGradient>
-    <radialGradient id="bvHoriz-aura" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#00E5CC" stop-opacity="0.26"/>
-      <stop offset="58%" stop-color="#0EA5E9" stop-opacity="0.09"/>
-      <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <g transform="translate(10.56 11.76) scale(0.48)">
-  <g>
-    <g>
-    <path d="M99 91 C88 66 78 42 60 13 C82 31 102 51 119 72 Z" fill="url(#bvHoriz-cyan)" stroke="#7DFFF1" stroke-width="1.1" stroke-linejoin="round"/>
-    <path d="M101 80 C93 62 83 44 71 29 C88 43 101 59 113 76 Z" fill="url(#bvHoriz-cyan-bright)" opacity="0.5"/>
-    <path d="M128 78 L98 90 L70 120 L80 146 L56 166 L87 167 L101 203 L117 190 L128 232 Z" fill="url(#bvHoriz-dark)" stroke="url(#bvHoriz-cyan)" stroke-width="1.7" stroke-linejoin="round"/>
-    <path d="M128 86 L101 102 L86 128 L106 144 L128 128 Z" fill="url(#bvHoriz-cyan)" opacity="0.96"/>
-    <path d="M88 130 L61 143 L77 160 L70 184 L96 170 L121 200 L112 166 L128 146 L106 144 Z" fill="url(#bvHoriz-deep)" stroke="#00E5CC" stroke-width="0.75" stroke-linejoin="round" opacity="0.94"/>
-    <path d="M80 146 L56 166 L87 167 L84 158 Z" fill="url(#bvHoriz-emerald)" opacity="0.92"/>
-    <path d="M128 178 L116 190 L121 214 L128 232 Z" fill="url(#bvHoriz-cyan)"/>
-    <path d="M112 182 L102 197 L111 196 L118 184 Z" fill="url(#{p}-cyan-bright)" opacity="0.88"/>
-    <path d="M90 122 L123 100 L121 108 L98 128 Z" fill="#021419" opacity="0.68"/>
-    <path d="M99 119 L119 109 L115 118 L104 124 Z" fill="#EFFFFF" stroke="#00F5D4" stroke-width="0.8"/>
-    <path d="M128 126 L111 146 L121 158 L128 150 Z" fill="url(#bvHoriz-cyan-bright)" opacity="0.9"/>
-    <g fill="none" stroke="#00F5D4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.95">
-      <path d="M113 68 L102 54 L102 33"/>
-      <path d="M101 76 L86 63 L74 63"/>
-      <path d="M79 132 L57 141 L42 158"/>
-      <path d="M93 175 L79 191 L60 196"/>
-      <path d="M118 94 L106 106 L106 116"/>
-    </g>
-    <g fill="#00F5D4">
-      <circle cx="102" cy="33" r="2.2"/>
-      <circle cx="74" cy="63" r="2"/>
-      <circle cx="42" cy="158" r="2.2"/>
-      <circle cx="60" cy="196" r="2"/>
-      <circle cx="106" cy="116" r="1.8"/>
-    </g>
-    <g fill="#031A20">
-      <circle cx="102" cy="33" r="1"/>
-      <circle cx="42" cy="158" r="1"/>
-    </g>
-    </g>
-    <g transform="translate(256 0) scale(-1 1)">
-    <path d="M99 91 C88 66 78 42 60 13 C82 31 102 51 119 72 Z" fill="url(#bvHoriz-cyan)" stroke="#7DFFF1" stroke-width="1.1" stroke-linejoin="round"/>
-    <path d="M101 80 C93 62 83 44 71 29 C88 43 101 59 113 76 Z" fill="url(#bvHoriz-cyan-bright)" opacity="0.5"/>
-    <path d="M128 78 L98 90 L70 120 L80 146 L56 166 L87 167 L101 203 L117 190 L128 232 Z" fill="url(#bvHoriz-dark)" stroke="url(#bvHoriz-cyan)" stroke-width="1.7" stroke-linejoin="round"/>
-    <path d="M128 86 L101 102 L86 128 L106 144 L128 128 Z" fill="url(#bvHoriz-cyan)" opacity="0.96"/>
-    <path d="M88 130 L61 143 L77 160 L70 184 L96 170 L121 200 L112 166 L128 146 L106 144 Z" fill="url(#bvHoriz-deep)" stroke="#00E5CC" stroke-width="0.75" stroke-linejoin="round" opacity="0.94"/>
-    <path d="M80 146 L56 166 L87 167 L84 158 Z" fill="url(#bvHoriz-emerald)" opacity="0.92"/>
-    <path d="M128 178 L116 190 L121 214 L128 232 Z" fill="url(#bvHoriz-cyan)"/>
-    <path d="M112 182 L102 197 L111 196 L118 184 Z" fill="url(#{p}-cyan-bright)" opacity="0.88"/>
-    <path d="M90 122 L123 100 L121 108 L98 128 Z" fill="#021419" opacity="0.68"/>
-    <path d="M99 119 L119 109 L115 118 L104 124 Z" fill="#EFFFFF" stroke="#00F5D4" stroke-width="0.8"/>
-    <path d="M128 126 L111 146 L121 158 L128 150 Z" fill="url(#bvHoriz-cyan-bright)" opacity="0.9"/>
-    <g fill="none" stroke="#00F5D4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.95">
-      <path d="M113 68 L102 54 L102 33"/>
-      <path d="M101 76 L86 63 L74 63"/>
-      <path d="M79 132 L57 141 L42 158"/>
-      <path d="M93 175 L79 191 L60 196"/>
-      <path d="M118 94 L106 106 L106 116"/>
-    </g>
-    <g fill="#00F5D4">
-      <circle cx="102" cy="33" r="2.2"/>
-      <circle cx="74" cy="63" r="2"/>
-      <circle cx="42" cy="158" r="2.2"/>
-      <circle cx="60" cy="196" r="2"/>
-      <circle cx="106" cy="116" r="1.8"/>
-    </g>
-    <g fill="#031A20">
-      <circle cx="102" cy="33" r="1"/>
-      <circle cx="42" cy="158" r="1"/>
-    </g>
-    </g>
-    <path d="M128 58 L118 82 L128 94 L138 82 Z" fill="url(#bvHoriz-cyan)"/>
-    <path d="M128 150 L120 160 L128 168 L136 160 Z" fill="url(#bvHoriz-cyan-bright)"/>
-    <path d="M128 186 L121 208 L128 222 L135 208 Z" fill="url(#bvHoriz-cyan)" stroke="url(#bvHoriz-cyan-bright)" stroke-width="0.7"/>
+      <linearGradient id="bvRing" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10B981"/>
+        <stop offset="100%" stop-color="#00E5CC"/>
+      </linearGradient>
+    </defs>
+    <circle cx="64" cy="64" r="54" fill="#050807" stroke="url(#bvRing)" stroke-width="6"/>
+      <g fill="#00E5CC">
+        <path d="M55 44 L34 20 L42 46 L52 52 Z"/>
+        <path d="M73 44 L94 20 L86 46 L76 52 Z"/>
+        <path d="M64 26 L55 48 L73 48 Z"/>
+        <path d="M46 54 L22 50 L30 72 L48 74 L44 62 Z"/>
+        <path d="M82 54 L106 50 L98 72 L80 74 L84 62 Z"/>
+        <path d="M64 106 L42 84 L50 76 L64 90 L78 76 L86 84 Z"/>
+        <path d="M64 50 L72 62 L64 84 L56 62 Z"/>
+      </g>
+      <g fill="#050807">
+        <path d="M64 58 L70 64 L64 72 L58 64 Z"/>
+        <path d="M40 58 L50 61 L47 66 L38 62 Z"/>
+        <path d="M88 58 L78 61 L81 66 L90 62 Z"/>
+      </g>
   </g>
-  </g>
-  <text x="154" y="73" fill="#FFFFFF" font-family="'Orbitron','Rajdhani','Space Grotesk','Inter','Segoe UI',system-ui,sans-serif" font-size="44" font-weight="800" letter-spacing="5.2">BLACKVANT</text>
-  <text x="155" y="100" fill="#7DD3FC" font-family="'Orbitron','Rajdhani','Space Grotesk','Inter','Segoe UI',system-ui,sans-serif" font-size="12.5" font-weight="600" letter-spacing="3.9" opacity="0.95">AI MARKET INTELLIGENCE</text>
+  <text x="102" y="61" fill="#FFFFFF" font-family="'Orbitron','Rajdhani','Space Grotesk','Inter','Segoe UI',system-ui,sans-serif" font-size="35" font-weight="800" letter-spacing="3.4">BLACKVANT</text>
 </svg>

@@ -1,226 +1,57 @@
 import { cn } from "@/lib/format";
 
-export type BlackVantLogoVariant = "full" | "horizontal" | "mark";
+export type BlackVantLogoVariant = "mark" | "horizontal" | "full";
 
-type LogoProps = {
+type BlackVantLogoProps = {
   variant?: BlackVantLogoVariant;
-  /** Width in CSS pixels; height is derived from the SVG viewBox. */
+  /** Width in CSS pixels; height is derived from the SVG viewBox ratio. */
   size?: number;
   showSubtitle?: boolean;
   className?: string;
-  glow?: boolean;
-  title?: string;
-  /** Monochrome currentColor version for light/print contexts. */
-  mono?: boolean;
-  idPrefix?: string;
 };
 
-function EmblemDefs({ p, mono, glow }: { p: string; mono?: boolean; glow?: boolean }) {
-  if (mono) return null;
+const WORDMARK_FONT =
+  "'Orbitron', 'Rajdhani', 'Space Grotesk', 'Inter', 'Segoe UI', system-ui, sans-serif";
+
+function RingDefs({ id }: { id: string }) {
   return (
     <defs>
-      <linearGradient id={`${p}-cyan`} x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#00F5D4" />
-        <stop offset="48%" stopColor="#00E5CC" />
-        <stop offset="100%" stopColor="#0EA5E9" />
+      <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#10B981" />
+        <stop offset="1" stopColor="#00E5CC" />
       </linearGradient>
-      <linearGradient id={`${p}-cyan-bright`} x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#E6FFFC" />
-        <stop offset="55%" stopColor="#7DFFF1" />
-        <stop offset="100%" stopColor="#00E5CC" />
-      </linearGradient>
-      <linearGradient id={`${p}-deep`} x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stopColor="#0EA5E9" stopOpacity="0.55" />
-        <stop offset="100%" stopColor="#10B981" stopOpacity="0.88" />
-      </linearGradient>
-      <linearGradient id={`${p}-emerald`} x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#34D399" />
-        <stop offset="100%" stopColor="#10B981" />
-      </linearGradient>
-      <linearGradient id={`${p}-dark`} x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stopColor="#0B3038" />
-        <stop offset="100%" stopColor="#03161B" />
-      </linearGradient>
-      <radialGradient id={`${p}-aura`} cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stopColor="#00E5CC" stopOpacity="0.26" />
-        <stop offset="58%" stopColor="#0EA5E9" stopOpacity="0.09" />
-        <stop offset="100%" stopColor="#0EA5E9" stopOpacity="0" />
-      </radialGradient>
-      {glow && (
-        <filter id={`${p}-glow`} x="-25%" y="-25%" width="150%" height="150%">
-          <feGaussianBlur stdDeviation="1.6" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      )}
     </defs>
   );
 }
 
-function LeftEmblem({
-  p,
-  mono,
-  simplified,
-  glow,
-}: {
-  p: string;
-  mono?: boolean;
-  simplified?: boolean;
-  glow?: boolean;
-}) {
-  const cyan = mono ? "currentColor" : `url(#${p}-cyan)`;
-  const cyanBright = mono ? "currentColor" : `url(#${p}-cyan-bright)`;
-  const emerald = mono ? "currentColor" : `url(#${p}-emerald)`;
-  const dark = mono ? "currentColor" : `url(#${p}-dark)`;
-  const deep = mono ? "currentColor" : `url(#${p}-deep)`;
-
+/** Circular badge with geometric dragon crest (shared geometry, viewBox 128). */
+function DragonBadge({ ringId, simplified = false }: { ringId: string; simplified?: boolean }) {
   return (
     <g>
-      {/* horn / ear blade */}
-      <path
-        d="M99 91 C88 66 78 42 60 13 C82 31 102 51 119 72 Z"
-        fill={cyan}
-        stroke={mono ? "currentColor" : "#7DFFF1"}
-        strokeWidth={simplified ? 1.8 : 1.1}
-        strokeLinejoin="round"
-      />
-      {!simplified && (
-        <path
-          d="M101 80 C93 62 83 44 71 29 C88 43 101 59 113 76 Z"
-          fill={cyanBright}
-          opacity={mono ? 0.35 : 0.5}
-        />
-      )}
-
-      {/* helmet / cheek silhouette */}
-      <path
-        d="M128 78 L98 90 L70 120 L80 146 L56 166 L87 167 L101 203 L117 190 L128 232 Z"
-        fill={dark}
-        stroke={cyan}
-        strokeWidth={simplified ? 2.6 : 1.7}
-        strokeLinejoin="round"
-        opacity={mono ? 0.6 : 1}
-      />
-
-      {/* forehead plate */}
-      <path d="M128 86 L101 102 L86 128 L106 144 L128 128 Z" fill={cyan} opacity={mono ? 0.9 : 0.96} />
-
-      {/* angular cheek plate */}
-      <path
-        d="M88 130 L61 143 L77 160 L70 184 L96 170 L121 200 L112 166 L128 146 L106 144 Z"
-        fill={deep}
-        stroke={mono ? "currentColor" : "#00E5CC"}
-        strokeWidth={simplified ? 1.4 : 0.75}
-        strokeLinejoin="round"
-        opacity={mono ? 0.7 : 0.94}
-      />
-
-      {!simplified && (
-        <path d="M80 146 L56 166 L87 167 L84 158 Z" fill={emerald} opacity={mono ? 0.45 : 0.92} />
-      )}
-
-      {/* jaw / fang */}
-      <path d="M128 178 L116 190 L121 214 L128 232 Z" fill={cyan} />
-      {!simplified && (
-        <path d="M112 182 L102 197 L111 196 L118 184 Z" fill={cyanBright} opacity={mono ? 0.45 : 0.88} />
-      )}
-
-      {/* brow shadow + sharp eye */}
-      <path d="M90 122 L123 100 L121 108 L98 128 Z" fill={mono ? "currentColor" : "#021419"} opacity={mono ? 0.35 : 0.68} />
-      <path
-        d="M99 119 L119 109 L115 118 L104 124 Z"
-        fill={mono ? "currentColor" : "#EFFFFF"}
-        stroke={mono ? "currentColor" : "#00F5D4"}
-        strokeWidth="0.8"
-      />
-
-      {/* snout bridge */}
-      <path d="M128 126 L111 146 L121 158 L128 150 Z" fill={cyanBright} opacity={mono ? 0.6 : 0.9} />
-
-      {/* circuit traces + nodes */}
-      {!simplified && (
-        <>
-          <g
-            fill="none"
-            stroke={mono ? "currentColor" : "#00F5D4"}
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            opacity={mono ? 0.55 : 0.95}
-          >
-            <path d="M113 68 L102 54 L102 33" />
-            <path d="M101 76 L86 63 L74 63" />
-            <path d="M79 132 L57 141 L42 158" />
-            <path d="M93 175 L79 191 L60 196" />
-            <path d="M118 94 L106 106 L106 116" />
-          </g>
-          <g fill={mono ? "currentColor" : "#00F5D4"}>
-            <circle cx="102" cy="33" r="2.2" />
-            <circle cx="74" cy="63" r="2" />
-            <circle cx="42" cy="158" r="2.2" />
-            <circle cx="60" cy="196" r="2" />
-            <circle cx="106" cy="116" r="1.8" />
-          </g>
-          <g fill={mono ? "currentColor" : "#031A20"}>
-            <circle cx="102" cy="33" r="1" />
-            <circle cx="42" cy="158" r="1" />
-          </g>
-        </>
-      )}
-
-      {/* simplified icon traces (no fine detail) */}
-      {simplified && (
-        <>
-          <g fill="none" stroke={mono ? "currentColor" : "#00F5D4"} strokeWidth="3" strokeLinecap="round">
-            <path d="M104 70 L96 48 L96 30" />
-            <path d="M78 138 L54 148" />
-          </g>
-          <g fill={mono ? "currentColor" : "#7DFFF1"}>
-            <circle cx="96" cy="30" r="3.2" />
-            <circle cx="54" cy="148" r="3.2" />
-          </g>
-        </>
-      )}
-
-      {glow && !mono && <circle cx="128" cy="124" r="118" fill={`url(#${p}-aura)`} opacity="0.55" />}
-    </g>
-  );
-}
-
-function Emblem({
-  p,
-  mono,
-  simplified,
-  glow,
-}: {
-  p: string;
-  mono?: boolean;
-  simplified?: boolean;
-  glow?: boolean;
-}) {
-  return (
-    <g filter={glow && !mono ? `url(#${p}-glow)` : undefined}>
-      <LeftEmblem p={p} mono={mono} simplified={simplified} glow={glow} />
-      <g transform="translate(256 0) scale(-1 1)">
-        <LeftEmblem p={p} mono={mono} simplified={simplified} />
+      <circle cx="64" cy="64" r="54" fill="#050807" stroke={`url(#${ringId})`} strokeWidth="6" />
+      <g fill="#00E5CC">
+        {/* horns */}
+        <path d="M55 44 L34 20 L42 46 L52 52 Z" />
+        <path d="M73 44 L94 20 L86 46 L76 52 Z" />
+        {/* center crest */}
+        <path d="M64 26 L55 48 L73 48 Z" />
+        {/* cheek plates */}
+        <path d="M46 54 L22 50 L30 72 L48 74 L44 62 Z" />
+        <path d="M82 54 L106 50 L98 72 L80 74 L84 62 Z" />
+        {/* lower jaw */}
+        <path d="M64 106 L42 84 L50 76 L64 90 L78 76 L86 84 Z" />
+        {/* center snout */}
+        <path d="M64 50 L72 62 L64 84 L56 62 Z" />
       </g>
-      {/* central crest / nose / fang */}
-      <path
-        d="M128 58 L118 82 L128 94 L138 82 Z"
-        fill={mono ? "currentColor" : `url(#${p}-cyan)`}
-      />
-      <path
-        d="M128 150 L120 160 L128 168 L136 160 Z"
-        fill={mono ? "currentColor" : `url(#${p}-cyan-bright)`}
-      />
-      <path
-        d="M128 186 L121 208 L128 222 L135 208 Z"
-        fill={mono ? "currentColor" : `url(#${p}-cyan)`}
-        stroke={mono ? "currentColor" : `url(#${p}-cyan-bright)`}
-        strokeWidth="0.7"
-      />
+      {!simplified && (
+        <g fill="#050807">
+          {/* center diamond cutout */}
+          <polygon points="64,58 70,64 64,72 58,64" />
+          {/* eye cutouts */}
+          <polygon points="40,58 50,61 47,66 38,62" />
+          <polygon points="88,58 78,61 81,66 90,62" />
+        </g>
+      )}
     </g>
   );
 }
@@ -230,169 +61,136 @@ export function BlackVantLogo({
   size,
   showSubtitle = true,
   className,
-  glow = false,
-  title = "BlackVant — AI Market Intelligence",
-  mono = false,
-  idPrefix,
-}: LogoProps) {
-  const p = idPrefix ?? `bv-logo-${variant}${mono ? "-mono" : ""}`;
-  const width = size ?? (variant === "full" ? 160 : variant === "horizontal" ? 200 : 40);
-  const height =
-    variant === "full"
-      ? Math.round((width * 520) / 480)
-      : variant === "horizontal"
-        ? Math.round((width * 140) / 560)
-        : width;
+}: BlackVantLogoProps) {
+  const ringId = "bvRing";
 
   if (variant === "mark") {
+    const dimension = size ?? 40;
     return (
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 256 256"
-        width={width}
-        height={height}
+        viewBox="0 0 128 128"
+        width={dimension}
+        height={dimension}
         role="img"
-        aria-label={title}
-        className={cn("shrink-0", mono && "text-current", className)}
+        aria-label="BlackVant"
+        className={cn("shrink-0", className)}
       >
-        <title>{title}</title>
-        <desc>BlackVant cyber wolf-dragon emblem with cyan circuit traces.</desc>
-        <EmblemDefs p={p} mono={mono} glow={glow} />
-        <Emblem p={p} mono={mono} glow={glow} />
+        <title>BlackVant</title>
+        <desc>Minimal circular BlackVant dragon crest badge.</desc>
+        <RingDefs id={ringId} />
+        <DragonBadge ringId={ringId} />
       </svg>
     );
   }
 
-  const wordmarkFamily =
-    "'Orbitron', 'Rajdhani', 'Space Grotesk', 'Inter', 'Segoe UI', system-ui, sans-serif";
-
   if (variant === "horizontal") {
+    const width = size ?? 180;
+    const height = Math.round((width * 96) / 360);
     return (
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 560 140"
+        viewBox="0 0 360 96"
         width={width}
         height={height}
         role="img"
-        aria-label={title}
-        className={cn("shrink-0", mono && "text-current", className)}
+        aria-label="BlackVant"
+        className={cn("shrink-0", className)}
       >
-        <title>{title}</title>
-        <desc>BlackVant horizontal logo: cyber wolf-dragon emblem, BLACKVANT wordmark and AI MARKET INTELLIGENCE subtitle.</desc>
-        <EmblemDefs p={p} mono={mono} glow={glow} />
-        <g transform="translate(10.56 11.76) scale(0.48)">
-          <Emblem p={p} mono={mono} glow={glow} />
+        <title>BlackVant</title>
+        <desc>BlackVant horizontal logo with circular dragon crest badge and wordmark.</desc>
+        <RingDefs id={ringId} />
+        <g transform="translate(12 12) scale(0.5625)">
+          <DragonBadge ringId={ringId} />
         </g>
         <text
-          x="154"
-          y="73"
-          fill={mono ? "currentColor" : "#FFFFFF"}
-          fontFamily={wordmarkFamily}
-          fontSize="44"
+          x="102"
+          y="61"
+          fill="#FFFFFF"
+          fontFamily={WORDMARK_FONT}
+          fontSize="35"
           fontWeight="800"
-          letterSpacing="5.2"
+          letterSpacing="3.4"
         >
           BLACKVANT
         </text>
-        {showSubtitle && (
-          <text
-            x="155"
-            y="100"
-            fill={mono ? "currentColor" : "#7DD3FC"}
-            fontFamily={wordmarkFamily}
-            fontSize="12.5"
-            fontWeight="600"
-            letterSpacing="3.9"
-            opacity={mono ? 0.7 : 0.95}
-          >
-            AI MARKET INTELLIGENCE
-          </text>
-        )}
       </svg>
     );
   }
 
+  const width = size ?? 150;
+  const height = Math.round((width * 340) / 320);
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 480 520"
+      viewBox="0 0 320 340"
       width={width}
       height={height}
       role="img"
-      aria-label={title}
-      className={cn("shrink-0", mono && "text-current", className)}
+      aria-label="BlackVant — AI Market Intelligence"
+      className={cn("shrink-0", className)}
     >
-      <title>{title}</title>
-      <desc>BlackVant full logo: cybersecurity wolf-dragon head with circuit traces, BLACKVANT wordmark and AI MARKET INTELLIGENCE subtitle.</desc>
-      <EmblemDefs p={p} mono={mono} glow={glow} />
-      <g transform="translate(28.8 -7.45) scale(1.65)">
-        <Emblem p={p} mono={mono} glow={glow} />
+      <title>BlackVant — AI Market Intelligence</title>
+      <desc>BlackVant logo with circular dragon crest badge, wordmark and subtitle.</desc>
+      <RingDefs id={ringId} />
+      <g transform="translate(84 34) scale(1.1875)">
+        <DragonBadge ringId={ringId} />
       </g>
       <text
-        x="240"
-        y="434"
+        x="160"
+        y="248"
         textAnchor="middle"
-        fill={mono ? "currentColor" : "#FFFFFF"}
-        fontFamily={wordmarkFamily}
-        fontSize="52"
+        fill="#FFFFFF"
+        fontFamily={WORDMARK_FONT}
+        fontSize="42"
         fontWeight="800"
-        letterSpacing="6"
+        letterSpacing="4.2"
       >
         BLACKVANT
       </text>
       {showSubtitle && (
-        <>
-          <path
-            d="M148 454 H332"
-            stroke={mono ? "currentColor" : `url(#${p}-cyan)`}
-            strokeWidth="1.5"
-            opacity="0.45"
-          />
-          <text
-            x="240"
-            y="482"
-            textAnchor="middle"
-            fill={mono ? "currentColor" : "#7DD3FC"}
-            fontFamily={wordmarkFamily}
-            fontSize="14"
-            fontWeight="600"
-            letterSpacing="4.6"
-            opacity={mono ? 0.7 : 0.95}
-          >
-            AI MARKET INTELLIGENCE
-          </text>
-        </>
+        <text
+          x="160"
+          y="284"
+          textAnchor="middle"
+          fill="#7DD3FC"
+          fontFamily={WORDMARK_FONT}
+          fontSize="12.5"
+          fontWeight="600"
+          letterSpacing="3.8"
+        >
+          AI MARKET INTELLIGENCE
+        </text>
       )}
     </svg>
   );
 }
 
-export function BrandMark(props: Omit<LogoProps, "variant">) {
-  return <BlackVantLogo {...props} variant="mark" />;
+export function BrandMark({
+  size = 40,
+  className,
+}: {
+  size?: number;
+  className?: string;
+}) {
+  return <BlackVantLogo variant="mark" size={size} className={className} />;
 }
 
 export function BrandWordmark({
   showSubtitle = true,
   className,
-  mono = false,
 }: {
   showSubtitle?: boolean;
   className?: string;
-  mono?: boolean;
 }) {
   return (
     <span
-      className={cn("inline-flex flex-col leading-none", mono ? "text-current" : "text-white", className)}
+      className={cn("inline-flex flex-col leading-none text-white", className)}
       aria-label="BlackVant — AI Market Intelligence"
     >
       <span className="font-display text-[17px] font-extrabold tracking-[0.16em]">BLACKVANT</span>
       {showSubtitle && (
-        <span
-          className={cn(
-            "mt-1 text-[7px] font-semibold tracking-[0.34em]",
-            mono ? "opacity-70" : "text-[#7DD3FC]",
-          )}
-        >
+        <span className="mt-1 text-[7px] font-semibold tracking-[0.34em] text-[#7DD3FC]">
           AI MARKET INTELLIGENCE
         </span>
       )}

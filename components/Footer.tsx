@@ -8,7 +8,7 @@ export function Footer() {
         <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-12">
           <div className="sm:col-span-2 md:col-span-5">
             <Link href="/" aria-label="BlackVant home" className="inline-flex">
-              <BlackVantLogo variant="horizontal" size={200} className="h-auto w-[180px] sm:w-[200px]" />
+              <BlackVantLogo variant="full" size={148} className="h-auto" />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
               AI market intelligence for forex, crypto and stocks. BlackVant turns raw price action into clear,

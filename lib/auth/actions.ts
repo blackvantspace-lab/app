@@ -77,7 +77,7 @@ export async function forgotPassword(_prev: AuthState, formData: FormData): Prom
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${await origin()}/auth/callback?next=/members/profile`,
+    redirectTo: `${await origin()}/auth/callback?next=/reset-password`,
   });
   // Do not reveal whether the email exists.
   if (error) return { error: "Unable to send reset email right now. Please try again." };
