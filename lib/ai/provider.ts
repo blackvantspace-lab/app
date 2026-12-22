@@ -46,10 +46,18 @@ export function getAiProviderConfig(): AiProviderConfig {
   const baseUrl = (process.env.AI_BASE_URL ?? "").trim().replace(/\/+$/, "");
   const model = (process.env.AI_MODEL ?? "").trim();
   const provider = (process.env.AI_PROVIDER ?? "").trim().toLowerCase();
+
+  // Format-specific rules (take precedence over URL-matching):
+  // - Keys starting with "AIza" (classic Google API key format) always use
+  //   Authorization: Bearer, even if the base URL points at Gemini.
+  // - Keys starting with "AQ." always use the native x-goog-api-key header on
+  //   the generativelanguage endpoint (the OpenAI-compatible surface rejects
+  //   Bearer and returns "Missing or invalid Authorization header").
+  const isAQ = apiKey.startsWith("AQ.");
+  const isLegacyGoogle = apiKey.startsWith("AIza");
   const useGoogApiKeyHeader =
-    apiKey.startsWith("AQ.") ||
-    baseUrl.includes("generativelanguage.googleapis.com") ||
-    provider === "gemini";
+    !isLegacyGoogle && (isAQ || baseUrl.includes("generativelanguage.googleapis.com") || provider === "gemini");
+
   return {
     provider: provider || (useGoogApiKeyHeader ? "gemini" : "openai"),
     baseUrl,
@@ -58,8 +66,9 @@ export function getAiProviderConfig(): AiProviderConfig {
     useGoogApiKeyHeader,
   };
 }
-
-/** A usable LLM requires both a key and a model; rules engine covers the rest. */
+// Safety: only one auth header is ever sent per call — the Gemini path
+// uses x-goog-api-key exclusively, the OpenAI-compatible path uses
+// Authorization: Bearer exclusively. No overlap.
 export function isAiConfigured(): boolean {
   const c = getAiProviderConfig();
   return c.apiKey.length > 0 && c.model.length > 0;
