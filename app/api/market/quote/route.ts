@@ -27,7 +27,12 @@ export async function GET(request: Request) {
   }
 
   try {
-    const quotes = (await getQuotes(symbols)).filter((q): q is NonNullable<typeof q> => Boolean(q));
+    // Client-side page hydration uses a quota-safe mode: Binance (free) + Finnhub stock
+    // quotes only. The shared Twelve Data credit budget is reserved for explicit
+    // /api/market/quote and /api/market/history requests, which are cached at the edge.
+    const hydrate = searchParams.get("hydrate") === "1";
+    const options = hydrate ? { allowTwelveData: false, allowFinnhub: true } : {};
+    const quotes = (await getQuotes(symbols, options)).filter((q): q is NonNullable<typeof q> => Boolean(q));
     const dataMode = summarizeDataMode(quotes.map((q) => q.dataMode));
     const sources = Array.from(new Set(quotes.map((q) => q.source)));
     const source = sources.length === 1 ? sources[0] : sources.length ? "Mixed" : "Demo";

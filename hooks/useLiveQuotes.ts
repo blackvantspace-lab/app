@@ -19,6 +19,32 @@ function roundTo(value: number, decimals: number): number {
   return Math.round(value * f) / f;
 }
 
+// Dedupe identical hydration fetches across components mounted on the same page.
+let clientQuoteCache: { key: string; at: number; quotes: Quote[] } | null = null;
+let clientQuoteInflight: { key: string; promise: Promise<Quote[]> } | null = null;
+
+async function fetchQuotesForHydration(symbolsKey: string, signal: AbortSignal): Promise<Quote[]> {
+  const key = symbolsKey;
+  if (clientQuoteCache && clientQuoteCache.key === key && Date.now() - clientQuoteCache.at < 15_000) {
+    return clientQuoteCache.quotes;
+  }
+  if (clientQuoteInflight && clientQuoteInflight.key === key) return clientQuoteInflight.promise;
+  const promise = fetch(`/api/market/quote?symbols=${encodeURIComponent(symbolsKey)}&hydrate=1`, { signal })
+    .then(async (res) => {
+      if (!res.ok) return [];
+      const data = (await res.json()) as { quotes?: Quote[] };
+      const quotes = Array.isArray(data.quotes) ? data.quotes : [];
+      if (quotes.length) clientQuoteCache = { key, at: Date.now(), quotes };
+      return quotes;
+    })
+    .catch(() => [])
+    .finally(() => {
+      if (clientQuoteInflight?.promise === promise) clientQuoteInflight = null;
+    });
+  clientQuoteInflight = { key, promise };
+  return promise;
+}
+
 /**
  * Takes the server-rendered quotes, hydrates them with the best available
  * provider quotes from /api/market/quote, and nudges prices with small ticks
@@ -42,13 +68,9 @@ export function useLiveQuotes(initial: Quote[], intervalMs = 2500) {
       controller?.abort();
       controller = new AbortController();
       try {
-        const res = await fetch(`/api/market/quote?symbols=${encodeURIComponent(symbolsKey)}`, {
-          signal: controller.signal,
-        });
-        if (!res.ok) return;
-        const data = (await res.json()) as { quotes?: Quote[] };
-        if (cancelled || !Array.isArray(data.quotes) || !data.quotes.length) return;
-        const incoming = new Map(data.quotes.map((q) => [q.symbol, q]));
+        const fetched = await fetchQuotesForHydration(symbolsKey, controller.signal);
+        if (cancelled || !fetched.length) return;
+        const incoming = new Map(fetched.map((q) => [q.symbol, q]));
         setState((prev) => ({
           ...prev,
           quotes: prev.quotes.map((q) => incoming.get(q.symbol) ?? q),
