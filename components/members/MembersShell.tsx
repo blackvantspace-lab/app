@@ -211,8 +211,8 @@ export function MembersShell({
   const sidebarInner = (
     <div className="flex h-full flex-col">
       <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-white/10 pl-5 pr-14 lg:pr-5">
-        <Link href="/" aria-label="BlackVant home" className="shrink-0">
-          <BlackVantLogo variant="mark" size={38} />
+        <Link href="/" aria-label="BlackVant home" className="min-w-0 shrink-0">
+          <BlackVantLogo variant="horizontal" />
         </Link>
         <span className="inline-flex rounded-full border border-mint/25 bg-mint/10 px-2 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-mint">
           MEMBERS AREA
@@ -280,7 +280,7 @@ export function MembersShell({
       )}
 
       <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#030405]/95 px-4 backdrop-blur lg:px-6">
+        <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-line bg-[#030405] px-4 lg:px-6">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"

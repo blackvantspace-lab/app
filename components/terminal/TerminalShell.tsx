@@ -197,7 +197,7 @@ export function TerminalShell({
 
   return (
     <div className="min-h-screen bg-ink-2 text-fg">
-      <header ref={headerRef} className="sticky top-0 z-50 border-b border-line bg-ink/95 backdrop-blur-xl">
+      <header ref={headerRef} className="sticky top-0 z-50 border-b border-line bg-ink">
         <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5 lg:flex-nowrap">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <button
@@ -212,8 +212,8 @@ export function TerminalShell({
                 <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
               </svg>
             </button>
-            <Link href="/" aria-label="BlackVant home" className="shrink-0">
-              <BlackVantLogo variant="mark" size={36} />
+            <Link href="/" aria-label="BlackVant home" className="min-w-0 shrink-0">
+              <BlackVantLogo variant="horizontal" />
             </Link>
             {isAuthenticated ? (
               <Link
@@ -337,7 +337,7 @@ export function TerminalShell({
             className="absolute inset-y-0 left-0 flex w-[min(290px,88vw)] flex-col overflow-y-auto border-r border-line bg-[#07090b] pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl"
           >
             <div className="flex h-16 items-center justify-between border-b border-line px-5">
-              <BlackVantLogo variant="mark" size={36} />
+              <BlackVantLogo variant="horizontal" />
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}

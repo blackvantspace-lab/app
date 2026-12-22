@@ -1,18 +1,31 @@
+import { cn } from "@/lib/format";
 import type { DataMode, Market } from "@/lib/types";
-import { DataModeBadge } from "./DataModeBadge";
 
 function marketLabel(markets: Market[]): string {
   const hasForex = markets.includes("forex");
   const hasStocks = markets.includes("stocks");
-  if (hasForex && hasStocks) return "FX & Stocks";
+  if (hasForex && hasStocks) return "FX/Stocks";
   return markets
     .map((m) => (m === "forex" ? "FX" : m === "crypto" ? "Crypto" : "Stocks"))
-    .join(" & ");
+    .join("/");
 }
 
+const SHORT_LABEL: Record<DataMode, string> = { live: "LIVE", delayed: "DELAYED", demo: "DEMO" };
+const LONG_LABEL: Record<DataMode, string> = { live: "LIVE DATA", delayed: "DELAYED DATA", demo: "DEMO DATA" };
+const PILL_STYLE: Record<DataMode, string> = {
+  live: "border-mint/30 bg-mint/10 text-mint",
+  delayed: "border-bronze/35 bg-bronze/10 text-bronze-2",
+  demo: "border-line bg-white/[0.04] text-muted",
+};
+const DOT_STYLE: Record<DataMode, string> = {
+  live: "bg-mint animate-pulse-dot",
+  delayed: "bg-amber",
+  demo: "bg-muted",
+};
+
 /**
- * Honest segmented feed legend: each mode is tied to the asset classes where
- * it applies (e.g. LIVE DATA · Crypto / DEMO DATA · FX & Stocks).
+ * Compact, honest segmented feed legend: each mode is tied to the asset classes
+ * where it applies (e.g. "LIVE Crypto" + "DEMO FX/Stocks").
  */
 export function FeedModeLegend({
   items,
@@ -32,12 +45,18 @@ export function FeedModeLegend({
   if (!groups.length) return null;
 
   return (
-    <span className={className ?? "inline-flex flex-wrap items-center gap-x-2 gap-y-1"}>
-      {groups.map((group, index) => (
-        <span key={group.mode} className="inline-flex items-center gap-1.5">
-          {index > 0 && <span className="text-[10px] text-faint" aria-hidden="true">/</span>}
-          <DataModeBadge mode={group.mode} compact />
-          <span className="text-[10px] font-medium text-muted">· {group.label}</span>
+    <span className={className ?? "flex min-w-0 flex-wrap items-center gap-1.5"}>
+      {groups.map((group) => (
+        <span
+          key={group.mode}
+          title={`${LONG_LABEL[group.mode]} · ${group.label}`}
+          className={cn(
+            "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] leading-none font-semibold whitespace-nowrap",
+            PILL_STYLE[group.mode],
+          )}
+        >
+          <span className={cn("h-1.5 w-1.5 rounded-full", DOT_STYLE[group.mode])} aria-hidden="true" />
+          {SHORT_LABEL[group.mode]} {group.label}
         </span>
       ))}
     </span>

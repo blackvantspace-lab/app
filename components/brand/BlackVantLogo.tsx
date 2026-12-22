@@ -12,7 +12,10 @@ type BlackVantLogoProps = {
   priority?: boolean;
 };
 
-const MARK_SRC = "/brand/blackvant-mark-cyan.jpg";
+const MARK_SRC = "/brand/blackvant-mark-bronze-dark.jpg";
+const HORIZONTAL_SRC = "/brand/blackvant-logo-horizontal.png";
+const HORIZONTAL_WIDTH = 900;
+const HORIZONTAL_HEIGHT = 367;
 const MARK_BG = "#030405";
 
 function MarkBadge({
@@ -66,22 +69,21 @@ export function BlackVantLogo({
   }
 
   if (variant === "horizontal") {
-    const markSize = size ?? 36;
-    const wordSize = Math.max(14, Math.round(markSize * 0.5));
     return (
       <span
         role="img"
-        aria-label="BlackVant"
-        className={cn("inline-flex min-w-0 items-center gap-2.5", className)}
+        aria-label="BlackVant — AI Market Intelligence"
+        className={cn("inline-flex min-w-0 max-w-full items-center justify-start", className)}
       >
-        <MarkBadge size={markSize} priority={priority} />
-        <span
-          aria-hidden="true"
-          className="whitespace-nowrap font-display font-extrabold uppercase leading-none tracking-[0.16em] text-white"
-          style={{ fontSize: wordSize }}
-        >
-          BLACKVANT
-        </span>
+        <Image
+          src={HORIZONTAL_SRC}
+          alt=""
+          width={HORIZONTAL_WIDTH}
+          height={HORIZONTAL_HEIGHT}
+          priority={priority}
+          draggable={false}
+          className="h-[34px] w-auto max-w-[215px] select-none object-contain object-left mix-blend-screen sm:h-[38px] lg:h-[40px]"
+        />
       </span>
     );
   }

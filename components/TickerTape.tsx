@@ -18,7 +18,7 @@ function TapeGroup({ quotes, clone = false }: { quotes: Quote[]; clone?: boolean
             href={`/markets/${q.symbol}`}
             tabIndex={clone ? -1 : undefined}
             title={`${q.symbol} · ${modeLabel(q.dataMode)}`}
-            className="group flex shrink-0 items-center gap-2 border-r border-line px-4 py-2 text-xs whitespace-nowrap transition-all duration-200 hover:bg-white/[0.05]"
+            className="group flex shrink-0 items-center gap-1.5 border-r border-line px-3.5 py-1.5 text-[11px] whitespace-nowrap transition-all duration-200 hover:bg-white/[0.05] sm:gap-2 sm:text-xs"
           >
             <span
               className={cn(
@@ -47,13 +47,15 @@ export function TickerTape({ quotes }: { quotes: Quote[] }) {
   return (
     <div className="relative z-40 w-full max-w-full overflow-hidden border-b border-line bg-ink-2/95" aria-label="Market ticker">
       {/* Slim, separate summary rail so the marquee always runs full-width. */}
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] px-4 py-1.5 sm:px-6">
+      <div className="flex min-h-[28px] w-full min-w-0 items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-1 sm:px-6">
         <FeedModeLegend items={live.map((q) => ({ dataMode: q.dataMode, market: q.market }))} />
         {updatedAt > 0 && (
-          <span className="text-[10px] font-medium text-faint">Updated {formatUpdatedTime(updatedAt)}</span>
+          <span className="shrink-0 text-[10px] leading-none font-medium whitespace-nowrap text-slate-400">
+            Updated {formatUpdatedTime(updatedAt)}
+          </span>
         )}
       </div>
-      <div className="relative w-full max-w-full overflow-hidden py-0.5" title="BVS market feed">
+      <div className="relative w-full max-w-full overflow-hidden" title="BVS market feed">
         <div className="flex w-max animate-marquee">
           <TapeGroup quotes={live} />
           <TapeGroup quotes={live} clone />

@@ -76,11 +76,11 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-50 h-16 w-full border-b border-white/10 bg-[#030405]/95 backdrop-blur"
+      className="sticky top-0 z-50 h-16 w-full border-b border-line bg-[#030405]"
     >
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 lg:px-6">
-        <Link href="/" aria-label="BlackVant home" className="shrink-0">
-          <BlackVantLogo variant="horizontal" size={36} priority />
+        <Link href="/" aria-label="BlackVant home" className="min-w-0 shrink-0">
+          <BlackVantLogo variant="horizontal" priority />
         </Link>
 
         <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
@@ -228,7 +228,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
       {open && (
         <div
           id="mobile-nav"
-          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-white/10 bg-[#030405]/98 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl lg:hidden"
+          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-line bg-[#030405] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 lg:hidden"
         >
           <nav className="flex flex-col gap-1" aria-label="Mobile">
             {MOBILE_LINKS.map((link) => (

@@ -630,7 +630,7 @@ export default async function HomePage() {
           <div className="absolute left-1/2 top-0 h-64 w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-mint/[0.18] blur-[100px]" aria-hidden="true" />
           <div className="relative mx-auto max-w-2xl">
             <div className="mb-6 flex justify-center">
-              <BlackVantLogo variant="horizontal" size={40} />
+              <BlackVantLogo variant="horizontal" />
             </div>
             <span className="eyebrow">Start exploring</span>
             <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-white sm:text-5xl sm:leading-[1.08]">

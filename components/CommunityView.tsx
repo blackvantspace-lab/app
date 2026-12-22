@@ -276,7 +276,7 @@ export function CommunityView({
       {/* ============================ MAIN COLUMN ============================ */}
       <div className="w-full max-w-full min-w-0 space-y-5 lg:col-span-8">
         {/* Composer */}
-        <form onSubmit={submitPost} className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
+        <form onSubmit={submitPost} className="card box-border w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="label">Share an idea</p>
@@ -296,7 +296,7 @@ export function CommunityView({
                 onChange={(e) => setAuthor(e.target.value)}
                 maxLength={28}
                 placeholder="e.g. Ali_Trader"
-                className="block w-full min-w-0 max-w-full rounded-xl border border-line bg-ink/70 px-3.5 py-2.5 text-sm text-fg placeholder:text-faint focus:border-mint/40 focus:outline-none"
+                className="box-border block w-full min-w-0 max-w-full rounded-xl border border-line bg-ink/70 px-3.5 py-2.5 text-sm text-fg placeholder:text-faint focus:border-mint/40 focus:outline-none"
               />
             </label>
             <label className="block w-full min-w-0">
@@ -304,7 +304,7 @@ export function CommunityView({
               <select
                 value={symbol}
                 onChange={(e) => setSymbol(e.target.value)}
-                className="block w-full min-w-0 max-w-full rounded-xl border border-line bg-ink px-3.5 py-2.5 text-sm text-fg focus:border-mint/40 focus:outline-none"
+                className="box-border block w-full min-w-0 max-w-full rounded-xl border border-line bg-ink px-3.5 py-2.5 text-sm text-fg focus:border-mint/40 focus:outline-none"
               >
                 <option value="">General — no ticker</option>
                 {(["forex", "crypto", "stocks"] as Market[]).map((m) => (
@@ -322,7 +322,7 @@ export function CommunityView({
             </label>
             <div className="w-full min-w-0">
               <span className="mb-1.5 block text-[11px] font-semibold tracking-wider text-faint uppercase">Your bias</span>
-              <div className="grid w-full min-w-0 grid-cols-3 gap-1.5 sm:gap-2" role="group" aria-label="Sentiment">
+              <div className="grid w-full min-w-0 grid-cols-3 gap-2" role="group" aria-label="Sentiment">
                 {(Object.keys(SENTIMENT_STYLES) as Sentiment[]).map((s) => (
                   <button
                     key={s}
@@ -330,7 +330,7 @@ export function CommunityView({
                     aria-pressed={sentiment === s}
                     onClick={() => setSentiment(s)}
                     className={cn(
-                      "flex min-w-0 w-full items-center justify-center gap-1 overflow-hidden rounded-xl border px-1.5 py-2 text-[11px] font-semibold capitalize transition-colors sm:px-2 sm:text-xs",
+                      "flex min-w-0 w-full items-center justify-center gap-1 whitespace-nowrap rounded-xl border px-2 py-2 text-[11px] font-semibold capitalize transition-colors sm:text-sm",
                       sentiment === s ? SENTIMENT_STYLES[s] : "border-line bg-white/[0.02] text-muted hover:text-fg",
                     )}
                   >
@@ -349,7 +349,7 @@ export function CommunityView({
               rows={3}
               maxLength={480}
               placeholder="Share a thesis, a level you're watching or a lesson you learned…"
-              className="block w-full min-w-0 max-w-full resize-y rounded-xl border border-line bg-ink/70 px-3.5 py-3 text-sm leading-relaxed text-fg placeholder:text-faint focus:border-mint/40 focus:outline-none"
+              className="box-border block w-full min-w-0 max-w-full resize-y rounded-xl border border-line bg-ink/70 px-3.5 py-3 text-sm leading-relaxed text-fg placeholder:text-faint focus:border-mint/40 focus:outline-none"
             />
           </label>
 
