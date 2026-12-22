@@ -43,7 +43,7 @@ export default async function SettingsPage() {
           <p className="label">Notifications</p>
           <h2 className="mt-2 font-display text-xl font-semibold text-white">Email notifications</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            Transactional emails (welcome/confirmation and password reset) are handled through Supabase Auth. Product notifications (signals, low balance) will be configurable here in a future phase.
+            Account emails (confirmation and password reset) are handled through Supabase Auth. Product notifications (signals, low balance) will be configurable here in a future phase.
           </p>
           <div className="mt-5 rounded-xl border border-line bg-white/[0.02] p-4 text-sm text-muted">
             <div className="flex items-center justify-between gap-4">
