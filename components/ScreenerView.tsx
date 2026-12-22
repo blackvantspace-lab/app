@@ -184,7 +184,7 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
               {top.name}: {top.plan.direction === "long" ? "long" : "short"}-bias plan — entry {formatPrice(top.plan.entry, top.decimals, top.prefix)}, stop {formatPrice(top.plan.stopLoss, top.decimals, top.prefix)}, target {formatPrice(top.plan.takeProfit1, top.decimals, top.prefix)}.
             </p>
           </div>
-          <Link href={`/markets/${top.symbol}`} className="btn btn-primary relative shrink-0">
+          <Link href={`/markets/${top.symbol}`} className="btn btn-primary relative w-full shrink-0 sm:w-auto">
             Open analysis <IconArrow className="h-4 w-4" />
           </Link>
         </div>
@@ -240,7 +240,7 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
               aria-label="Sort results"
-              className="rounded-xl border border-line bg-ink px-3 py-2 text-xs font-medium text-fg focus:border-mint/40 focus:outline-none"
+              className="w-full rounded-xl border border-line bg-ink px-3 py-2 text-xs font-medium text-fg focus:border-mint/40 focus:outline-none sm:w-auto"
             >
               {SORTS.map((s) => (
                 <option key={s.key} value={s.key}>
@@ -252,7 +252,7 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
               type="button"
               onClick={exportCsv}
               disabled={visible.length === 0}
-              className="rounded-xl border border-line bg-white/[0.03] px-3 py-2 text-xs font-semibold text-fg transition-colors hover:border-mint/30 hover:text-mint disabled:cursor-not-allowed disabled:opacity-40"
+              className="w-full rounded-xl border border-line bg-white/[0.03] px-3 py-2 text-xs font-semibold text-fg transition-colors hover:border-mint/30 hover:text-mint disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
             >
               Export CSV
             </button>

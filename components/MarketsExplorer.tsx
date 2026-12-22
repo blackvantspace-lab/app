@@ -66,7 +66,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
   
   return (
     <div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {TABS.map((t) => {
           const s = summary[t.key];
           const active = tab === t.key;

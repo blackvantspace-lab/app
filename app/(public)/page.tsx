@@ -266,7 +266,7 @@ export default async function HomePage() {
             <div className="mt-6 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
               {FACTORS.map((f) => (
                 <div key={f.name} className="flex items-center gap-3">
-                  <span className="w-[150px] shrink-0 text-xs text-muted">{f.name}</span>
+                  <span className="w-[132px] shrink-0 text-xs text-muted sm:w-[150px]">{f.name}</span>
                   <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
                     <span
                       className="block h-full rounded-full bg-gradient-to-r from-mint-2 to-mint"
@@ -553,7 +553,7 @@ export default async function HomePage() {
                         {p.role} · <span className="font-medium text-bronze-2">Illustrative example — not live sentiment</span>
                       </p>
                     </div>
-                    <span className="ml-auto rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-[11px] font-semibold text-fg/85">
+                    <span className="ml-auto shrink-0 rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-[11px] font-semibold text-fg/85">
                       ${p.symbol}
                     </span>
                   </div>

@@ -4,7 +4,7 @@ import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 
 const COLUMN_HEADING = "text-[11px] font-semibold uppercase tracking-[0.16em] text-[#94a3b8]";
 const FOOTER_LINK =
-  "inline-flex min-h-[36px] items-center text-sm text-muted transition-colors hover:text-mint focus-visible:text-mint";
+  "inline-flex min-h-[40px] items-center text-sm text-muted transition-colors hover:text-mint focus-visible:text-mint";
 
 export function Footer() {
   return (
@@ -76,7 +76,7 @@ export function Footer() {
           </nav>
 
           {/* Developers */}
-          <div className="col-span-2 md:col-span-2 lg:col-span-2">
+          <div className="col-span-1 md:col-span-1 lg:col-span-2">
             <p className={COLUMN_HEADING}>DEVELOPERS</p>
             <ul className="mt-2 text-sm text-muted">
               <li><Link href="/docs" className={FOOTER_LINK}>API Documentation</Link></li>

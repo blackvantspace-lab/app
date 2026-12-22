@@ -60,8 +60,8 @@ export function HeroDashboard({ quotes, featured, spark }: { quotes: Quote[]; fe
       <div className="absolute -inset-6 -z-10 rounded-[2rem] bg-mint/10 blur-3xl" aria-hidden="true" />
       <div className="card overflow-hidden !rounded-2xl shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]">
         {/* window bar */}
-        <div className="flex items-center justify-between border-b border-line bg-white/[0.02] px-4 py-3">
-          <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-white/[0.02] px-4 py-3">
+          <div className="flex min-w-0 items-center gap-2.5">
             <span className="flex gap-1.5" aria-hidden="true">
               <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
               <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
@@ -69,9 +69,11 @@ export function HeroDashboard({ quotes, featured, spark }: { quotes: Quote[]; fe
             </span>
             <span className="label !text-[10px]">BlackVant terminal</span>
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="flex min-w-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2">
             {updatedAt > 0 && (
-              <span className="text-[10px] font-medium text-faint">Updated {formatUpdatedTime(updatedAt)}</span>
+              <span className="whitespace-nowrap text-[10px] font-medium text-faint">
+                Updated {formatUpdatedTime(updatedAt)}
+              </span>
             )}
             <DataModeBadge mode={hero.dataMode} />
           </div>
@@ -172,26 +174,30 @@ export function HeroDashboard({ quotes, featured, spark }: { quotes: Quote[]; fe
                 href={`/markets/${q.symbol}`}
                 className="flex min-w-0 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-white/[0.03] sm:block sm:px-4"
               >
-                <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-muted">
-                  {q.symbol}
-                  <span
-                    className={cn(
-                      "h-1.5 w-1.5 rounded-full",
-                      q.dataMode === "live" ? "bg-mint" : q.dataMode === "delayed" ? "bg-amber" : "bg-muted",
-                    )}
-                    aria-hidden="true"
-                    title={q.dataMode === "live" ? "LIVE DATA" : q.dataMode === "delayed" ? "DELAYED DATA" : "DEMO DATA"}
-                  />
-                </p>
-                <p className="num text-xs text-fg whitespace-nowrap sm:mt-0.5 sm:text-sm">
-                  {formatPrice(q.price, q.decimals, q.prefix)}
-                </p>
-                <p className={cn("num text-[11px] font-medium whitespace-nowrap sm:mt-0.5", qUp ? "text-mint" : "text-bear")}>
-                  {qUp ? "▲" : "▼"} {formatPct(q.changePct)}
-                </p>
-                <span className="mt-1.5 inline-flex">
-                  <DataModeBadge mode={q.dataMode} compact />
-                </span>
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-muted">
+                    {q.symbol}
+                    <span
+                      className={cn(
+                        "h-1.5 w-1.5 rounded-full",
+                        q.dataMode === "live" ? "bg-mint" : q.dataMode === "delayed" ? "bg-amber" : "bg-muted",
+                      )}
+                      aria-hidden="true"
+                      title={q.dataMode === "live" ? "LIVE DATA" : q.dataMode === "delayed" ? "DELAYED DATA" : "DEMO DATA"}
+                    />
+                  </p>
+                  <span className="mt-1 inline-flex sm:mt-1.5">
+                    <DataModeBadge mode={q.dataMode} compact />
+                  </span>
+                </div>
+                <div className="shrink-0 text-right sm:text-left">
+                  <p className="num text-xs text-fg whitespace-nowrap sm:text-sm">
+                    {formatPrice(q.price, q.decimals, q.prefix)}
+                  </p>
+                  <p className={cn("num mt-0.5 text-[11px] font-medium whitespace-nowrap", qUp ? "text-mint" : "text-bear")}>
+                    {qUp ? "▲" : "▼"} {formatPct(q.changePct)}
+                  </p>
+                </div>
               </Link>
             );
           })}

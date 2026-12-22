@@ -32,7 +32,7 @@ export default function DocsPage() {
       <LegalSection title="Market endpoints">
         <div className="space-y-4">
           <div className="rounded-xl border border-line bg-white/[0.02] p-4">
-            <p className="font-mono text-xs text-mint">GET /api/market/quote?symbols=BTCUSD,EURUSD,AAPL</p>
+            <p className="break-all font-mono text-xs text-mint">GET /api/market/quote?symbols=BTCUSD,EURUSD,AAPL</p>
             <p className="mt-2 text-sm text-muted">
               Latest quotes with <code className="num text-xs">symbol</code>, <code className="num text-xs">price</code>,{" "}
               <code className="num text-xs">changePct</code>, <code className="num text-xs">dataMode</code>, neutral{" "}
@@ -40,7 +40,7 @@ export default function DocsPage() {
             </p>
           </div>
           <div className="rounded-xl border border-line bg-white/[0.02] p-4">
-            <p className="font-mono text-xs text-mint">GET /api/market/history?symbol=BTCUSD&amp;timeframe=1D&amp;limit=260</p>
+            <p className="break-all font-mono text-xs text-mint">GET /api/market/history?symbol=BTCUSD&amp;timeframe=1D&amp;limit=260</p>
             <p className="mt-2 text-sm text-muted">
               OHLCV candles for supported timeframes (<code className="num text-xs">1H</code>,{" "}
               <code className="num text-xs">4H</code>, <code className="num text-xs">1D</code>) with{" "}
@@ -49,13 +49,13 @@ export default function DocsPage() {
             </p>
           </div>
           <div className="rounded-xl border border-line bg-white/[0.02] p-4">
-            <p className="font-mono text-xs text-mint">GET /api/market/search?q=btc</p>
+            <p className="break-all font-mono text-xs text-mint">GET /api/market/search?q=btc</p>
             <p className="mt-2 text-sm text-muted">
               Search the 22 supported instruments across forex, crypto and US stocks/ETFs.
             </p>
           </div>
           <div className="rounded-xl border border-line bg-white/[0.02] p-4">
-            <p className="font-mono text-xs text-mint">GET /api/analyze?symbol=BTCUSD&amp;tf=1D</p>
+            <p className="break-all font-mono text-xs text-mint">GET /api/analyze?symbol=BTCUSD&amp;tf=1D</p>
             <p className="mt-2 text-sm text-muted">
               Full 7-factor analysis: signal, score, confidence, indicator rows, ATR-based illustrative levels and plain
               English reasoning.

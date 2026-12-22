@@ -454,9 +454,9 @@ export function CommunityView({
                     </div>
                   </div>
 
-                  <p className="mt-3.5 text-sm leading-relaxed text-fg/85 whitespace-pre-wrap">{p.body}</p>
+                  <p className="mt-3.5 break-words text-sm leading-relaxed text-fg/85 whitespace-pre-wrap">{p.body}</p>
 
-                  <div className="mt-4 flex items-center gap-3 border-t border-white/[0.05] pt-3.5 text-xs text-muted">
+                  <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-white/[0.05] pt-3.5 text-xs text-muted">
                     <button
                       type="button"
                       onClick={() => toggleLike(p.id)}
