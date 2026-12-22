@@ -272,23 +272,23 @@ export function CommunityView({
   ];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-12">
+    <div className="grid w-full max-w-full min-w-0 gap-6 lg:grid-cols-12">
       {/* ============================ MAIN COLUMN ============================ */}
-      <div className="space-y-5 lg:col-span-8">
+      <div className="w-full max-w-full min-w-0 space-y-5 lg:col-span-8">
         {/* Composer */}
-        <form onSubmit={submitPost} className="card p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-3">
-            <div>
+        <form onSubmit={submitPost} className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
               <p className="label">Share an idea</p>
-              <h2 className="mt-1 font-display text-lg font-semibold text-white">What are you watching?</h2>
+              <h2 className="mt-1 break-words font-display text-lg font-semibold text-white">What are you watching?</h2>
             </div>
             <span className="hidden items-center gap-1.5 rounded-full border border-line bg-white/[0.02] px-3 py-1.5 text-[11px] text-faint sm:inline-flex">
               <IconUsers className="h-3.5 w-3.5" /> Saved in this browser
             </span>
           </div>
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <label className="block sm:col-span-1">
+          <div className="mt-4 grid w-full min-w-0 gap-3 sm:grid-cols-3">
+            <label className="block w-full min-w-0 sm:col-span-1">
               <span className="mb-1.5 block text-[11px] font-semibold tracking-wider text-faint uppercase">Display name</span>
               <input
                 type="text"
@@ -296,15 +296,15 @@ export function CommunityView({
                 onChange={(e) => setAuthor(e.target.value)}
                 maxLength={28}
                 placeholder="e.g. Ali_Trader"
-                className="w-full rounded-xl border border-line bg-ink/70 px-3.5 py-2.5 text-sm text-fg placeholder:text-faint focus:border-mint/40 focus:outline-none"
+                className="block w-full min-w-0 max-w-full rounded-xl border border-line bg-ink/70 px-3.5 py-2.5 text-sm text-fg placeholder:text-faint focus:border-mint/40 focus:outline-none"
               />
             </label>
-            <label className="block">
+            <label className="block w-full min-w-0">
               <span className="mb-1.5 block text-[11px] font-semibold tracking-wider text-faint uppercase">Ticker (optional)</span>
               <select
                 value={symbol}
                 onChange={(e) => setSymbol(e.target.value)}
-                className="w-full rounded-xl border border-line bg-ink px-3.5 py-2.5 text-sm text-fg focus:border-mint/40 focus:outline-none"
+                className="block w-full min-w-0 max-w-full rounded-xl border border-line bg-ink px-3.5 py-2.5 text-sm text-fg focus:border-mint/40 focus:outline-none"
               >
                 <option value="">General — no ticker</option>
                 {(["forex", "crypto", "stocks"] as Market[]).map((m) => (
@@ -320,9 +320,9 @@ export function CommunityView({
                 ))}
               </select>
             </label>
-            <div>
+            <div className="w-full min-w-0">
               <span className="mb-1.5 block text-[11px] font-semibold tracking-wider text-faint uppercase">Your bias</span>
-              <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Sentiment">
+              <div className="grid w-full min-w-0 grid-cols-3 gap-1.5 sm:gap-2" role="group" aria-label="Sentiment">
                 {(Object.keys(SENTIMENT_STYLES) as Sentiment[]).map((s) => (
                   <button
                     key={s}
@@ -330,7 +330,7 @@ export function CommunityView({
                     aria-pressed={sentiment === s}
                     onClick={() => setSentiment(s)}
                     className={cn(
-                      "rounded-xl border px-2 py-2.5 text-xs font-semibold capitalize transition-colors",
+                      "flex min-w-0 w-full items-center justify-center gap-1 overflow-hidden rounded-xl border px-1.5 py-2 text-[11px] font-semibold capitalize transition-colors sm:px-2 sm:text-xs",
                       sentiment === s ? SENTIMENT_STYLES[s] : "border-line bg-white/[0.02] text-muted hover:text-fg",
                     )}
                   >
@@ -341,7 +341,7 @@ export function CommunityView({
             </div>
           </div>
 
-          <label className="mt-3 block">
+          <label className="mt-3 block w-full min-w-0">
             <span className="mb-1.5 block text-[11px] font-semibold tracking-wider text-faint uppercase">Your post</span>
             <textarea
               value={body}
@@ -349,7 +349,7 @@ export function CommunityView({
               rows={3}
               maxLength={480}
               placeholder="Share a thesis, a level you're watching or a lesson you learned…"
-              className="w-full resize-y rounded-xl border border-line bg-ink/70 px-3.5 py-3 text-sm leading-relaxed text-fg placeholder:text-faint focus:border-mint/40 focus:outline-none"
+              className="block w-full min-w-0 max-w-full resize-y rounded-xl border border-line bg-ink/70 px-3.5 py-3 text-sm leading-relaxed text-fg placeholder:text-faint focus:border-mint/40 focus:outline-none"
             />
           </label>
 
@@ -365,7 +365,7 @@ export function CommunityView({
                 </span>
               )}
             </div>
-            <button type="submit" className="btn btn-primary !px-5 !py-2.5">
+            <button type="submit" className="btn btn-primary w-full !px-5 !py-2.5 sm:w-auto">
               <IconSparkles className="h-4 w-4" />
               Post idea
             </button>
@@ -373,7 +373,7 @@ export function CommunityView({
         </form>
 
         {/* Feed */}
-        <div ref={feedRef} className="scroll-mt-24">
+        <div ref={feedRef} className="w-full max-w-full min-w-0 scroll-mt-24">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="no-scrollbar flex gap-1.5 overflow-x-auto" role="tablist" aria-label="Feed filter">
               {TABS.map((t) => (
@@ -410,12 +410,12 @@ export function CommunityView({
             </div>
           </div>
 
-          <div className="mt-4 space-y-4">
+          <div className="mt-4 w-full max-w-full min-w-0 space-y-4">
             {visible.map((p) => {
               const av = avatarFor(p.author);
               const market = p.symbol ? marketBySymbol[p.symbol] : undefined;
               return (
-                <article key={p.id} className="card card-hover p-5 sm:p-6">
+                <article key={p.id} className="card card-hover w-full max-w-full min-w-0 overflow-hidden break-words p-4 sm:p-6">
                   <div className="flex items-start gap-3">
                     <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 bg-gradient-to-br text-xs font-bold", av.gradient)}>
                       {av.initials}
@@ -446,7 +446,7 @@ export function CommunityView({
                           {SENTIMENT_ARROW[p.sentiment]} {p.sentiment}
                         </span>
                         {p.id.startsWith("seed-") && (
-                          <span className="inline-flex items-center rounded-full border border-bronze/30 bg-bronze/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-bronze-2">
+                          <span className="inline-flex max-w-full items-center rounded-full border border-bronze/30 bg-bronze/10 px-2.5 py-1 text-center text-[10px] leading-snug font-semibold tracking-[0.06em] text-bronze-2 uppercase whitespace-normal break-words sm:tracking-[0.1em]">
                             Illustrative example — not live sentiment
                           </span>
                         )}
@@ -454,7 +454,7 @@ export function CommunityView({
                     </div>
                   </div>
 
-                  <p className="mt-3.5 break-words text-sm leading-relaxed text-fg/85 whitespace-pre-wrap">{p.body}</p>
+                  <p className="mt-3.5 max-w-full break-words text-sm leading-relaxed text-fg/85 whitespace-pre-wrap [overflow-wrap:anywhere]">{p.body}</p>
 
                   <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-white/[0.05] pt-3.5 text-xs text-muted">
                     <button
@@ -495,8 +495,8 @@ export function CommunityView({
       </div>
 
       {/* ============================ SIDEBAR ============================ */}
-      <aside className="space-y-5 lg:col-span-4">
-        <div className="card p-5 sm:p-6 lg:sticky lg:top-24">
+      <aside className="w-full max-w-full min-w-0 space-y-5 lg:col-span-4">
+        <div className="card w-full max-w-full min-w-0 overflow-hidden p-4 sm:p-6 lg:sticky lg:top-24">
           <div className="flex items-center justify-between">
             <div>
               <p className="label">Engine radar</p>
@@ -534,7 +534,7 @@ export function CommunityView({
           </Link>
         </div>
 
-        <div className="card p-5 sm:p-6">
+        <div className="card w-full max-w-full min-w-0 overflow-hidden p-4 sm:p-6">
           <p className="label">House rules</p>
           <h2 className="mt-1 font-display text-lg font-semibold text-white">Good ideas, shared honestly</h2>
           <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-muted">
@@ -550,7 +550,7 @@ export function CommunityView({
               </li>
             ))}
           </ul>
-          <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-line bg-white/[0.02] px-3 py-1.5 text-[10px] font-medium text-faint" title="Posts and likes in this community preview are stored locally in your browser for this demo only.">
+          <p className="mt-4 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-line bg-white/[0.02] px-3 py-1.5 text-[10px] leading-snug font-medium text-faint" title="Posts and likes in this community preview are stored locally in your browser for this demo only.">
             <span className="h-1.5 w-1.5 rounded-full bg-muted" aria-hidden="true" />
             Local demo storage · browser only
           </p>

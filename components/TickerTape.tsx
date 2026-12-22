@@ -45,7 +45,7 @@ export function TickerTape({ quotes }: { quotes: Quote[] }) {
   if (!live.length) return null;
 
   return (
-    <div className="relative z-40 border-b border-line bg-ink-2/95" aria-label="Market ticker">
+    <div className="relative z-40 w-full max-w-full overflow-hidden border-b border-line bg-ink-2/95" aria-label="Market ticker">
       {/* Slim, separate summary rail so the marquee always runs full-width. */}
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] px-4 py-1.5 sm:px-6">
         <FeedModeLegend items={live.map((q) => ({ dataMode: q.dataMode, market: q.market }))} />
@@ -53,7 +53,7 @@ export function TickerTape({ quotes }: { quotes: Quote[] }) {
           <span className="text-[10px] font-medium text-faint">Updated {formatUpdatedTime(updatedAt)}</span>
         )}
       </div>
-      <div className="relative w-full overflow-hidden py-0.5" title="BVS market feed">
+      <div className="relative w-full max-w-full overflow-hidden py-0.5" title="BVS market feed">
         <div className="flex w-max animate-marquee">
           <TapeGroup quotes={live} />
           <TapeGroup quotes={live} clone />

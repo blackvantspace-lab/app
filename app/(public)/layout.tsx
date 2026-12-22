@@ -10,7 +10,7 @@ export default async function PublicLayout({ children }: { children: React.React
     <>
       <Navbar isAuthenticated={!!user} />
       <TickerTape quotes={quotes} />
-      <main id="main-content" className="min-w-0">
+      <main id="main-content" className="min-w-0 w-full max-w-full overflow-x-clip">
         {children}
       </main>
       <Footer />
