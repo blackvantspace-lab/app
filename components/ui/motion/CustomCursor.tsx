@@ -30,9 +30,8 @@ export function CustomCursor() {
       ry += (my - ry) * 0.18;
       dot.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%) scale(${active ? 0.7 : 1})`;
       ring.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%) scale(${active ? 1.6 : 1})`;
-      const o = visible ? "1" : "0";
-      dot.style.opacity = o;
-      ring.style.opacity = visible ? "0.75" : "0";
+      dot.style.opacity = visible ? "0.55" : "0";
+      ring.style.opacity = visible ? "0.32" : "0";
       raf = requestAnimationFrame(render);
     };
 
@@ -60,8 +59,8 @@ export function CustomCursor() {
         visible = false;
         return;
       }
-      ring.style.width = interactive ? "44px" : "32px";
-      ring.style.height = interactive ? "44px" : "32px";
+      ring.style.width = interactive ? "28px" : "20px";
+      ring.style.height = interactive ? "28px" : "20px";
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -87,13 +86,13 @@ export function CustomCursor() {
       <div
         ref={dotRef}
         aria-hidden="true"
-        className="bv-cursor pointer-events-none fixed left-0 top-0 z-[100] hidden h-1.5 w-1.5 rounded-full bg-mint [will-change:transform,opacity] md:block"
+        className="bv-cursor pointer-events-none fixed left-0 top-0 z-[100] hidden h-1 w-1 rounded-full bg-mint mix-blend-screen [will-change:transform,opacity] md:block"
         style={{ opacity: 0 }}
       />
       <div
         ref={ringRef}
         aria-hidden="true"
-        className="bv-cursor pointer-events-none fixed left-0 top-0 z-[100] hidden h-8 w-8 rounded-full border border-mint/60 [transition:width_180ms_ease,height_180ms_ease] [will-change:transform,opacity] md:block"
+        className="bv-cursor pointer-events-none fixed left-0 top-0 z-[100] hidden h-5 w-5 rounded-full border border-mint/45 mix-blend-screen [transition:width_180ms_ease,height_180ms_ease] [will-change:transform,opacity] md:block"
         style={{ opacity: 0 }}
       />
     </>

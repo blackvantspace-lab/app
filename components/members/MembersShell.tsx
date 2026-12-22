@@ -8,6 +8,28 @@ import { MEMBERS_NAV, NavIcon } from "./MembersNav";
 import { cn } from "@/lib/format";
 import { signOut } from "@/lib/auth/actions";
 
+const PAGE_TITLES: Array<{ prefix: string; label: string }> = [
+  { prefix: "/members/ai-analyst", label: "BVsmart Analysis" },
+  { prefix: "/members/analisis", label: "BVsmart Analysis" },
+  { prefix: "/members/plugin", label: "BVsmart Plug-in" },
+  { prefix: "/members/trading", label: "BVsmart Trading" },
+  { prefix: "/members/screener", label: "Market Screener" },
+  { prefix: "/members/watchlist", label: "Watchlist" },
+  { prefix: "/members/saved", label: "Saved Analysis" },
+  { prefix: "/members/wallet", label: "Wallet & Transfers" },
+  { prefix: "/members/transactions", label: "Transaction History" },
+  { prefix: "/members/affiliate", label: "Affiliate" },
+  { prefix: "/members/profile", label: "Profile & Security" },
+  { prefix: "/members/settings", label: "Settings" },
+  { prefix: "/members/signals", label: "Signals" },
+  { prefix: "/members/admin", label: "Admin" },
+  { prefix: "/members", label: "Overview" },
+];
+
+function memberPageTitle(pathname: string): string {
+  return PAGE_TITLES.find((item) => pathname === item.prefix || pathname.startsWith(`${item.prefix}/`))?.label ?? "Members Area";
+}
+
 function ProfileMenu({
   name,
   email,
@@ -164,7 +186,7 @@ export function MembersShell({
             href={item.href}
             onClick={() => setOpen(false)}
             className={cn(
-              "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200",
+              "group flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200",
               active
                 ? "bg-mint/[0.12] text-white ring-1 ring-inset ring-mint/25"
                 : "text-muted hover:bg-white/[0.05] hover:text-fg",
@@ -187,11 +209,11 @@ export function MembersShell({
 
   const sidebarInner = (
     <div className="flex h-full flex-col">
-      <div className="flex h-16 items-center justify-between gap-2 border-b border-line px-5">
+      <div className="flex h-16 items-center justify-between gap-2 border-b border-line pl-5 pr-14 lg:pr-5">
         <Link href="/" aria-label="BlackVant home" className="shrink-0">
           <BlackVantLogo variant="mark" size={38} />
         </Link>
-        <span className="hidden rounded-full border border-mint/25 bg-mint/10 px-2 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-mint lg:inline-flex">
+        <span className="inline-flex rounded-full border border-mint/25 bg-mint/10 px-2 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-mint">
           MEMBERS AREA
         </span>
       </div>
@@ -214,7 +236,7 @@ export function MembersShell({
         <form action={signOut} className="mt-3">
           <button
             type="submit"
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-muted transition hover:bg-white/[0.05] hover:text-fg"
+            className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-muted transition hover:bg-white/[0.05] hover:text-fg"
           >
             <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
@@ -275,17 +297,11 @@ export function MembersShell({
                   <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
                 </svg>
               </button>
-              <Link href="/" aria-label="BlackVant home" className="flex min-w-0 items-center gap-2">
-                <span className="lg:hidden">
-                  <BlackVantLogo variant="mark" size={30} />
-                </span>
-                <span className="hidden lg:inline-flex">
-                  <BlackVantLogo variant="horizontal" size={150} className="h-auto w-[140px]" />
-                </span>
-              </Link>
-              <span className="hidden rounded-full border border-mint/25 bg-mint/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-mint md:inline-flex">
-                Members Area
-              </span>
+              <div className="min-w-0">
+                <p className="truncate font-display text-base font-semibold text-white">
+                  {memberPageTitle(pathname)}
+                </p>
+              </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <span
