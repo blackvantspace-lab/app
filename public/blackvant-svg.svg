@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>BLACKVANT Minimal Favicon &amp; Navbar Icon</title>
+  <desc>Minimal 2-tone vector circular dragon and BV monogram badge for blackvant.space</desc>
+  
+  <defs>
+    
+    <linearGradient id="bv-cyan-emerald" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="60%" stop-color="#05D9B6" />
+      <stop offset="100%" stop-color="#00E5CC" />
+    </linearGradient>
+    
+    
+    <radialGradient id="bv-bg-grad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#070D0B" />
+      <stop offset="100%" stop-color="#030605" />
+    </radialGradient>
+  </defs>
+
+  
+  <circle cx="64" cy="64" r="62" fill="url(#bv-bg-grad)" />
+  <circle cx="64" cy="64" r="61" fill="none" stroke="#050807" stroke-width="2" />
+  
+  
+  <circle cx="64" cy="64" r="56.5" fill="none" stroke="url(#bv-cyan-emerald)" stroke-width="2" stroke-opacity="0.9" />
+  <circle cx="64" cy="64" r="52" fill="none" stroke="#10B981" stroke-width="0.8" stroke-opacity="0.4" stroke-dasharray="2 3" />
+
+  
+  <g stroke="url(#bv-cyan-emerald)" stroke-width="1.2" fill="none" opacity="0.8">
+    <path d="M 12 64 L 16 64 M 112 64 L 116 64 M 64 12 L 64 16 M 64 112 L 64 116" />
+    <circle cx="16" cy="64" r="1.5" fill="#00E5CC" />
+    <circle cx="112" cy="64" r="1.5" fill="#00E5CC" />
+    <circle cx="64" cy="16" r="1.5" fill="#00E5CC" />
+    <circle cx="64" cy="112" r="1.5" fill="#00E5CC" />
+  </g>
+
+  
+  <g fill="url(#bv-cyan-emerald)">
+    
+    
+    <path d="M 57 20 C 56 16, 62 13, 67 15 C 64 19, 66 22, 69 24 C 64 24, 60 22, 57 20 Z" />
+    
+    <path d="M 68 18 C 72 13, 79 16, 81 22 C 77 24, 75 25, 73 28 C 72 25, 69 21, 68 18 Z" />
+    
+    <path d="M 55 24 C 52 21, 51 24, 49 26 C 51 27, 54 27, 55 24 Z" />
+    
+    
+    <path d="M 72 26 
+             C 75 25, 79 26, 81 29 
+             C 83 31, 85 30, 88 32 
+             C 90 33, 91 35, 92 37 
+             C 89 38, 87 37, 85 37 
+             C 83 39, 81 40, 78 40 
+             C 77 41, 75 42, 77 44 
+             C 79 45, 82 44, 84 45 
+             C 81 47, 78 47, 76 46 
+             C 73 45, 71 43, 69 41 
+             C 66 38, 64 36, 63 33 
+             C 63 30, 67 28, 72 26 Z" />
+             
+    
+    <polygon points="76,32 79,31 77,34" fill="#050807" />
+
+    
+    <path d="M 49 29 C 45 32, 42 36, 42 41 C 40 44, 40 47, 42 50 C 44 47, 45 44, 48 42 C 45 48, 47 52, 49 55 C 51 51, 51 47, 53 45 Z" />
+
+    
+    <path d="M 64 31 
+             C 57 32, 51 35, 47 41 
+             C 43 47, 43 54, 47 60 
+             C 51 66, 56 68, 62 70 
+             C 71 73, 83 75, 88 80 
+             C 94 85, 96 93, 94 99 
+             C 92 105, 85 111, 74 113 
+             C 65 114, 55 112, 48 106 
+             C 45 103, 44 100, 43 97 
+             C 44 100, 47 103, 51 105 
+             C 56 108, 65 109, 72 108 
+             C 81 106, 88 101, 89 95 
+             C 90 90, 87 85, 81 81 
+             C 74 77, 63 75, 57 73 
+             C 48 70, 42 63, 38 54 
+             C 35 44, 38 34, 46 27 
+             C 51 23, 58 20, 65 20 
+             C 65 22, 65 24, 65 26 
+             C 60 25, 54 27, 49 31 
+             C 54 30, 59 31, 64 31 Z" />
+
+    
+    <path d="M 43 97 C 42 90, 44 85, 47 80 C 47 85, 45 91, 46 95 C 43 97, 44 95, 43 97 Z" />
+    <path d="M 52 105 C 47 104, 43 100, 42 96 C 41 93, 40 90, 41 87 C 39 91, 39 96, 42 101 C 45 105, 50 106, 52 105 Z" />
+    <path d="M 74 113 C 81 112, 87 107, 85 103 C 82 106, 78 108, 74 108 C 73 110, 74 112, 74 113 Z" />
+  </g>
+
+  
+  <g id="monogram-bv" fill="#FFFFFF">
+    
+    <path d="M 46 66 L 56 66 
+             C 60 66, 63 67.5, 63 70.5 
+             C 63 72.5, 61.5 73.8, 59 74.2 
+             C 62.5 74.5, 64.5 76, 64.5 79.5 
+             C 64.5 83, 61 84.5, 56 84.5 
+             L 46 84.5 Z 
+             M 50 69.5 L 50 73.5 L 55 73.5 
+             C 57.5 73.5, 59 72.5, 59 71.5 
+             C 59 70.2, 57.5 69.5, 55 69.5 Z 
+             M 50 76.8 L 50 81 L 55.5 81 
+             C 58.5 81, 60.5 80, 60.5 78.8 
+             C 60.5 77.5, 58.5 76.8, 55.5 76.8 Z" />
+    
+    
+    <path d="M 67 66 L 72.5 66 L 77.5 78.5 L 82.5 66 L 88 66 L 80.5 84.5 L 74.5 84.5 Z" />
+  </g>
+</svg>
