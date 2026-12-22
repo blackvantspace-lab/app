@@ -2,23 +2,27 @@ import { formatPct, formatPrice, MARKET_LABEL, SIGNAL_LABELS } from "./format";
 import { findInstruments } from "./instruments";
 import { getAllAnalyses } from "./providers";
 import type { Analysis } from "./types";
+import { aiChat } from "./ai/provider";
 
 /**
- * BlackVant AI Analyst.
+ * BlackVant AI Analyst — marketed white-label as "BVsmart AI".
  *
- * - If OPENAI_API_KEY is configured, the question is answered by an
- *   OpenAI-compatible LLM using fresh engine output as ground-truth context.
+ * - If an AI key/model is configured (see lib/ai/provider.ts), the question
+ *   is answered by that LLM using fresh engine output as ground-truth
+ *   context. Auth header selection (x-goog-api-key vs Bearer) lives there.
  * - Otherwise a built-in rules-based analyst composes the answer directly
  *   from the BlackVant engine, so the feature works with zero API keys.
  */
 
-const SYSTEM_PROMPT = `You are BlackVant AI Analyst, a concise, objective markets analyst for a fintech platform covering forex, crypto and stocks.
+const SYSTEM_PROMPT = `You are BVsmart AI, a concise, objective markets analyst for a fintech platform covering forex, crypto and stocks.
 Rules:
 - Use ONLY the market context provided. Never invent prices, indicators or news.
 - Be balanced, factual and readable. Use short sections and bullet points.
+- Always answer in the same language the user wrote in (if the user writes in Malay/Bahasa Melayu, answer in Malay).
 - Always mention that signals are technical/algorithmic and not financial advice.
 - Keep answers under 260 words unless the user asks for more depth.
-- Do not use markdown tables; plain text bullets are best.`;
+- Do not use markdown tables; plain text bullets are best.
+- Never name or reference any underlying AI vendor or model; you are BVsmart AI.`;
 
 function fmt(price: number, a: Analysis): string {
   return formatPrice(price, a.decimals, a.prefix);
@@ -95,36 +99,21 @@ function localReply(message: string, all: Analysis[], mentioned: Analysis[]): st
   return parts.join("\n\n");
 }
 
-async function llmReply(message: string, context: string): Promise<string | null> {
-  const key = process.env.OPENAI_API_KEY;
-  if (!key) return null;
-  const base = (process.env.AI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
-  const model = process.env.AI_MODEL || "gpt-4o-mini";
-  try {
-    const res = await fetch(`${base}/chat/completions`, {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-      signal: AbortSignal.timeout(20_000),
-      body: JSON.stringify({
-        model,
-        temperature: 0.4,
-        max_tokens: 700,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: `MARKET CONTEXT (from the BlackVant engine):\n${context}\n\nUser question: ${message}` },
-        ],
-      }),
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-    const text = data.choices?.[0]?.message?.content?.trim();
-    return text || null;
-  } catch {
-    return null;
-  }
+/**
+ * Fresh engine ground-truth for a user message, plus the rules-engine answer
+ * to that message (used as the zero-key fallback and "Rules Engine Preview").
+ */
+export interface AiContextBundle {
+  /** Engine context handed to the LLM. */
+  context: string;
+  /** Rules-engine answer for the same message. */
+  rulesReply: string;
+  /** Engine data mode ("demo" = simulated, "delayed" = REST polling). */
+  dataMode: string;
+  source: string;
 }
 
-export async function answerQuestion(message: string): Promise<{ reply: string; engine: "llm" | "rules" }> {
+export async function buildContextBundle(message: string): Promise<AiContextBundle> {
   const all = await getAllAnalyses("1D");
   const found = findInstruments(message);
   const symbols = new Set(found.map((i) => i.symbol));
@@ -139,7 +128,22 @@ export async function answerQuestion(message: string): Promise<{ reply: string; 
   }
   context += `\n\nNote: market data mode is "${all[0]?.dataMode ?? "demo"}" from source "${all[0]?.source ?? "Indicative"}" (demo = simulated data, delayed = REST polling).`;
 
-  const llm = await llmReply(message, context);
-  if (llm) return { reply: llm, engine: "llm" };
-  return { reply: localReply(message, all, mentioned), engine: "rules" };
+  return {
+    context,
+    rulesReply: localReply(message, all, mentioned),
+    dataMode: all[0]?.dataMode ?? "demo",
+    source: all[0]?.source ?? "Indicative",
+  };
+}
+
+/**
+ * Ask the configured LLM (see lib/ai/provider.ts for endpoint/header logic).
+ * Throws `AiProviderError` on any provider failure — the caller is
+ * responsible for refunding the charge when this throws.
+ */
+export async function llmReply(message: string, context: string): Promise<string> {
+  return aiChat(
+    SYSTEM_PROMPT,
+    `MARKET CONTEXT (from the BlackVant engine):\n${context}\n\nUser question: ${message}`,
+  );
 }

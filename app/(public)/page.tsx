@@ -449,7 +449,7 @@ export default async function HomePage() {
               {[
                 "Answers quote the exact signal, score and confidence — not vibes.",
                 "Explains which factors agree and where the risks sit.",
-                "Powered by our deterministic rules engine, or connect your own OpenAI-compatible AI key for custom analysis.",
+                "Powered by the deterministic 7-factor engine, with BVsmart AI conversational answers for members.",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-3">
                   <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-mint/10 text-mint">

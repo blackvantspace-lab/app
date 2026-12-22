@@ -1,8 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/format";
 import { IconArrow, IconSparkles } from "./Icons";
+
+interface InsufficientInfo {
+  cost: number;
+  balance: number;
+  cta: { label: string; href: string };
+}
 
 interface Message {
   id: number;
@@ -10,6 +17,8 @@ interface Message {
   content: string;
   engine?: "llm" | "rules";
   error?: boolean;
+  notice?: string;
+  insufficient?: InsufficientInfo;
 }
 
 const SUGGESTIONS = [
@@ -22,7 +31,7 @@ const SUGGESTIONS = [
 ];
 
 const GREETING =
-  "Hi — I'm the BlackVant AI Analyst.\n\nAsk me about any instrument in the universe (forex, crypto or stocks) and I'll answer using the engine's latest output: signal, score, confidence, the factors behind it and key levels.\n\nTry one of the suggestions below, or ask in your own words.";
+  "Hi — I'm BVsmart AI, BlackVant's markets analyst.\n\nAsk me about any instrument in the universe (forex, crypto or stocks) and I'll answer using the engine's latest output: signal, score, confidence, the factors behind it and key levels.\n\nTry one of the suggestions below, or ask in your own words.";
 
 function renderInline(text: string, keyPrefix: string) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean);
@@ -98,6 +107,7 @@ export function AiChat() {
   const [messages, setMessages] = useState<Message[]>([{ id: 0, role: "assistant", content: GREETING }]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [configNotice, setConfigNotice] = useState<string | null>(null);
   const nextId = useRef(1);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -107,23 +117,68 @@ export function AiChat() {
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
+  // Surface the deployment status up-front (e.g. "AI not configured — Rules Engine Preview").
+  useEffect(() => {
+    fetch("/api/ai", { cache: "no-store" })
+      .then((r) => (r.ok ? (r.json() as Promise<{ configured?: boolean }>) : Promise.resolve(null)))
+      .then((d) => {
+        if (d?.configured === false) setConfigNotice("AI not configured — Rules Engine Preview");
+      })
+      .catch(() => {});
+  }, []);
+
   async function send(text: string) {
     const trimmed = text.trim();
     if (!trimmed || loading) return;
     setInput("");
     setMessages((prev) => [...prev, { id: nextId.current++, role: "user", content: trimmed }]);
     setLoading(true);
+    // Stable per-message id: makes server-side debit/refund idempotent if the
+    // user's request is retried (network blip, response lost).
+    const requestId = crypto.randomUUID();
     try {
       const res = await fetch("/api/ai", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ message: trimmed }),
+        body: JSON.stringify({ message: trimmed, requestId }),
       });
-      const data = (await res.json()) as { reply?: string; engine?: "llm" | "rules"; error?: string };
+      const data = (await res.json()) as {
+        reply?: string;
+        engine?: "llm" | "rules";
+        error?: string;
+        code?: string;
+        message?: string;
+        notice?: string;
+        cost?: number;
+        balance?: number;
+        cta?: InsufficientInfo["cta"];
+      };
+      if (res.status === 402 && data.code === "INSUFFICIENT_CREDITS") {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: nextId.current++,
+            role: "assistant",
+            content: data.message || data.error || "Not enough BVcredit for this message.",
+            insufficient: {
+              cost: data.cost ?? 5,
+              balance: data.balance ?? 0,
+              cta: data.cta ?? { label: "Transfer from Main Wallet", href: "/members/wallet" },
+            },
+          },
+        ]);
+        return;
+      }
       if (!res.ok || !data.reply) throw new Error(data.error || `Request failed (${res.status})`);
       setMessages((prev) => [
         ...prev,
-        { id: nextId.current++, role: "assistant", content: data.reply as string, engine: data.engine ?? "rules" },
+        {
+          id: nextId.current++,
+          role: "assistant",
+          content: data.reply as string,
+          engine: data.engine ?? "rules",
+          notice: data.notice,
+        },
       ]);
     } catch {
       setMessages((prev) => [
@@ -149,7 +204,7 @@ export function AiChat() {
           <IconSparkles className="h-4.5 w-4.5" />
         </span>
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-white">BlackVant AI Analyst</p>
+          <p className="text-sm font-semibold text-white">BVsmart AI</p>
           <p className="truncate text-[11px] text-faint">Grounded in the 7-factor engine · 1D timeframe</p>
         </div>
         <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-[11px] text-muted">
@@ -157,6 +212,13 @@ export function AiChat() {
           Online
         </span>
       </div>
+
+      {configNotice && (
+        <div className="flex items-center justify-center gap-2 border-b border-line bg-white/[0.03] px-4 py-2 text-[11px] text-muted">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber" aria-hidden="true" />
+          {configNotice}
+        </div>
+      )}
 
       {/* messages */}
       <div ref={listRef} className="no-scrollbar max-h-[560px] min-h-[340px] space-y-4 overflow-y-auto p-4 sm:p-5" aria-live="polite">
@@ -175,14 +237,34 @@ export function AiChat() {
             >
               <div className="mb-2 flex items-center gap-2">
                 <IconSparkles className="h-3.5 w-3.5 text-mint" />
-                <span className="text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">BlackVant AI</span>
+                <span className="text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">BVsmart AI</span>
                 {m.engine && (
                   <span className="rounded-full border border-line px-2 py-0.5 text-[10px] text-faint">
-                    {m.engine === "llm" ? "LLM + engine data" : "Rules engine"}
+                    {m.engine === "llm" ? "AI + engine data" : "Rules engine"}
                   </span>
                 )}
               </div>
-              <AnswerText text={m.content} />
+              {m.insufficient ? (
+                <div className="space-y-3">
+                  <p className="text-sm leading-relaxed text-fg/85">{m.content}</p>
+                  <p className="text-xs text-faint">
+                    Message cost <span className="font-semibold text-fg">{m.insufficient.cost} BVcredit</span> · Wallet
+                    balance <span className="font-semibold text-fg">{m.insufficient.balance} BVcredit</span>
+                  </p>
+                  <Link
+                    href={m.insufficient.cta.href}
+                    className="btn btn-primary inline-flex w-fit items-center gap-2 !h-9 !px-4 !py-0 text-xs font-semibold"
+                  >
+                    {m.insufficient.cta.label}
+                    <IconArrow className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              ) : (
+                <AnswerText text={m.content} />
+              )}
+              {m.notice && !m.insufficient && (
+                <p className="mt-2 border-t border-line pt-2 text-[11px] leading-relaxed text-faint">{m.notice}</p>
+              )}
             </div>
           ),
         )}

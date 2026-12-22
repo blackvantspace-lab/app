@@ -94,9 +94,9 @@ export default function AiPage() {
             <div className="card p-5 sm:p-6">
               <p className="label">How it&apos;s powered</p>
               <p className="mt-3 text-sm leading-relaxed text-muted">
-                Powered by our deterministic rules engine, or connect your own OpenAI-compatible AI key for custom
-                analysis. Every answer stays grounded in the engine&apos;s latest signal, score, confidence, indicators
-                and risk levels.
+                Powered by the deterministic 7-factor engine, with BVsmart AI conversational answers. Every
+                answer stays grounded in the engine&apos;s latest signal, score, confidence, indicators and risk
+                levels.
               </p>
               <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-line bg-white/[0.02] px-3.5 py-3 text-xs leading-relaxed text-faint">
                 <IconShield className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
