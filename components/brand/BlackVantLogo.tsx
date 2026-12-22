@@ -9,6 +9,7 @@ type BlackVantLogoProps = {
   size?: number;
   showSubtitle?: boolean;
   className?: string;
+  imageClassName?: string;
   priority?: boolean;
 };
 
@@ -53,6 +54,7 @@ export function BlackVantLogo({
   size,
   showSubtitle = true,
   className,
+  imageClassName,
   priority = false,
 }: BlackVantLogoProps) {
   if (variant === "mark") {
@@ -82,7 +84,10 @@ export function BlackVantLogo({
           height={HORIZONTAL_HEIGHT}
           priority={priority}
           draggable={false}
-          className="h-[34px] w-auto max-w-[215px] select-none object-contain object-left mix-blend-screen sm:h-[38px] lg:h-[40px]"
+          className={cn(
+            "w-auto max-w-[215px] select-none object-contain object-left mix-blend-screen",
+            imageClassName ?? "h-[34px] sm:h-[38px] lg:h-[40px]",
+          )}
         />
       </span>
     );
