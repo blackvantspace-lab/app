@@ -51,7 +51,7 @@ export function PasswordInput({
           disabled={disabled}
           aria-label={label}
           className={cn(
-            "w-full rounded-xl border border-line-strong bg-white/[0.03] px-4 py-3 pr-11 text-sm text-fg placeholder:text-faint outline-none transition focus:border-mint/50 focus:ring-2 focus:ring-mint/15 disabled:opacity-60",
+            "box-border block w-full min-w-0 max-w-full rounded-xl border border-line-strong bg-white/[0.03] px-4 py-3 pr-12 text-base text-fg placeholder:text-faint outline-none transition focus:border-mint/50 focus:ring-2 focus:ring-mint/15 disabled:opacity-60 sm:text-sm",
             className,
           )}
         />
@@ -62,7 +62,7 @@ export function PasswordInput({
           aria-pressed={show}
           aria-controls={inputId}
           disabled={disabled}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-faint transition-colors duration-150 hover:text-mint focus:outline-none focus-visible:ring-2 focus-visible:ring-mint/40 disabled:opacity-50"
+          className="absolute right-1 top-1/2 flex h-11 w-11 min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-lg p-0 text-faint transition-colors duration-150 hover:text-mint focus:outline-none focus-visible:ring-2 focus-visible:ring-mint/40 disabled:opacity-50"
         >
           {show ? (
             // Eye-off icon (password visible -> click to hide)

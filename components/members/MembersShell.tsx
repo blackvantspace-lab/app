@@ -259,7 +259,7 @@ export function MembersShell({
         type="button"
         onClick={() => setOpen(false)}
         aria-label="Close members menu"
-        className="ml-auto flex h-10 w-10 min-w-[40px] shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-300 transition hover:text-white"
+        className="ml-auto flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-300 transition hover:text-white"
       >
         <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" aria-hidden="true">
           <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -331,8 +331,8 @@ export function MembersShell({
           </div>
         </header>
 
-        <div id="main-content" tabIndex={-1} className="min-w-0 flex-1 overflow-y-auto px-4 py-6 lg:px-6">
-          <div className="mx-auto max-w-7xl">{children}</div>
+        <div id="main-content" tabIndex={-1} className="w-full max-w-full min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-6 lg:px-6">
+          <div className="mx-auto w-full max-w-7xl min-w-0">{children}</div>
         </div>
       </div>
     </div>

@@ -19,7 +19,7 @@ export default async function SavedAnalysisPage() {
     .limit(50);
 
   return (
-    <div className="space-y-6">
+    <div className="w-full max-w-full min-w-0 space-y-6">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Saved Analysis" }]} />
       <div>
         <p className="eyebrow">Members Area</p>
@@ -31,8 +31,8 @@ export default async function SavedAnalysisPage() {
 
       <SaveAnalysisForm />
 
-      <div className="card p-6">
-        <div className="flex items-center justify-between gap-4">
+      <div className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="label">Your saved items</p>
             <h2 className="mt-2 font-display text-xl font-semibold text-white">Analysis snapshots</h2>
@@ -43,7 +43,7 @@ export default async function SavedAnalysisPage() {
         </div>
 
         {(items ?? []).length === 0 ? (
-          <div className="mt-6 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-8 text-center">
+          <div className="mt-6 w-full max-w-full break-words rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-center sm:p-8">
             <p className="text-sm font-medium text-fg">No saved analysis yet</p>
             <p className="mt-2 text-sm text-muted">Save a snapshot above to keep track of a setup or idea.</p>
           </div>
@@ -54,7 +54,7 @@ export default async function SavedAnalysisPage() {
                 ? ((item.payload as { notes?: string }).notes as string)
                 : null;
               return (
-                <div key={item.id} className="rounded-xl border border-line bg-white/[0.02] p-4">
+                <div key={item.id} className="w-full max-w-full min-w-0 break-words rounded-xl border border-line bg-white/[0.02] p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -75,7 +75,7 @@ export default async function SavedAnalysisPage() {
                     </div>
                     <form action={deleteSavedAnalysis}>
                       <input type="hidden" name="id" value={item.id} />
-                      <button type="submit" className="rounded-lg px-2 py-1 text-xs text-muted hover:bg-white/[0.04] hover:text-bear">
+                      <button type="submit" className="inline-flex min-h-[40px] items-center rounded-lg px-3 py-1.5 text-xs text-muted hover:bg-white/[0.04] hover:text-bear">
                         Delete
                       </button>
                     </form>

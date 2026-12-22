@@ -58,8 +58,18 @@ export function ConfirmSubmitButton({
             className="absolute inset-0"
             onClick={() => setOpen(false)}
           />
-          <div className="relative max-h-[85vh] w-full max-w-sm overflow-y-auto rounded-2xl border border-line bg-[#0d1117] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl">
-            <h2 id="confirm-dialog-title" className="font-display text-lg font-semibold text-white">
+          <div className="relative max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-2xl border border-line bg-[#0d1117] p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:p-5">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close confirmation dialog"
+              className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-white/[0.03] text-muted transition hover:bg-white/[0.06] hover:text-fg"
+            >
+              <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" aria-hidden="true">
+                <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+            </button>
+            <h2 id="confirm-dialog-title" className="pr-12 font-display text-lg font-semibold text-white">
               {title}
             </h2>
             <p id="confirm-dialog-description" className="mt-2 text-sm leading-relaxed text-muted">

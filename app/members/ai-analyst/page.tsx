@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "BVsmart Analysis" };
 
 export default function MembersAiAnalystPage() {
   return (
-    <div className="space-y-5">
+    <div className="w-full max-w-full min-w-0 space-y-5">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "BVsmart Analysis" }]} />
       <div>
         <p className="eyebrow">BVsmart Analysis</p>

@@ -28,7 +28,7 @@ export default async function MembersScreenerPage() {
   }));
 
   return (
-    <div className="space-y-5">
+    <div className="w-full max-w-full min-w-0 space-y-5">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Market Screener" }]} />
       <div>
         <p className="eyebrow">Members Area</p>

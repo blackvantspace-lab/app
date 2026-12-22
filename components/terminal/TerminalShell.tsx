@@ -196,9 +196,9 @@ export function TerminalShell({
   ];
 
   return (
-    <div className="min-h-screen bg-ink-2 text-fg">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-ink-2 text-fg">
       <header ref={headerRef} className="sticky top-0 z-50 border-b border-line bg-ink">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5 lg:flex-nowrap">
+        <div className="flex w-full max-w-full min-w-0 flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5 lg:flex-nowrap">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <button
               type="button"
@@ -242,7 +242,9 @@ export function TerminalShell({
               <span className="inline-flex flex-wrap items-center gap-1.5">
                 <DataModeBadge mode={dataMode} compact />
                 {updatedAt ? (
-                  <span className="text-[10px] font-medium text-faint">Updated {formatUpdatedTime(updatedAt)}</span>
+                  <span className="hidden text-[10px] font-medium text-faint sm:inline">
+                    Updated {formatUpdatedTime(updatedAt)}
+                  </span>
                 ) : null}
               </span>
             ) : (
@@ -250,7 +252,7 @@ export function TerminalShell({
             )}
           </div>
 
-          <div className="order-3 flex w-full items-center gap-2 overflow-x-auto pb-0.5 lg:order-none lg:w-auto lg:overflow-visible lg:pb-0">
+          <div className="order-3 flex w-full max-w-full min-w-0 items-center gap-2 overflow-x-auto pb-0.5 lg:order-none lg:w-auto lg:overflow-visible lg:pb-0">
             <label className="sr-only" htmlFor="terminal-symbol">
               Symbol
             </label>
@@ -334,10 +336,10 @@ export function TerminalShell({
             role="dialog"
             aria-modal="true"
             aria-label="Terminal menu"
-            className="absolute inset-y-0 left-0 flex w-[min(290px,88vw)] flex-col overflow-y-auto border-r border-line bg-[#07090b] pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl"
+            className="absolute inset-y-0 left-0 flex h-[100dvh] w-[min(290px,88vw)] flex-col overflow-hidden border-r border-line bg-[#07090b] pb-[env(safe-area-inset-bottom)] shadow-2xl"
           >
-            <div className="flex h-16 items-center justify-between border-b border-line px-5">
-              <BlackVantLogo variant="horizontal" />
+            <div className="flex h-16 items-center justify-between gap-2 border-b border-line px-4">
+              <BlackVantLogo variant="horizontal" showSubtitle={false} wordmarkClassName="text-sm" />
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
@@ -349,7 +351,7 @@ export function TerminalShell({
                 </svg>
               </button>
             </div>
-            <nav className="flex flex-1 flex-col gap-1 p-3" aria-label="Terminal mobile navigation">
+            <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-3" aria-label="Terminal mobile navigation">
               <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-faint">
                 {isAuthenticated ? "Members Area" : "Public Demo"}
               </p>
@@ -382,7 +384,7 @@ export function TerminalShell({
               )}
             </nav>
             {isAuthenticated && (
-              <div className="border-t border-line p-4">
+              <div className="shrink-0 border-t border-line p-4">
                 <form action={signOut}>
                   <button
                     type="submit"
@@ -401,7 +403,7 @@ export function TerminalShell({
           </aside>
       </div>
 
-      <main id="main-content" className="min-w-0">
+      <main id="main-content" className="min-w-0 w-full max-w-full overflow-x-hidden">
         {children}
       </main>
     </div>

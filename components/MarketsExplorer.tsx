@@ -148,7 +148,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
         </div>
 
         <p className="px-4 pt-3 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
-        <div className="overflow-x-auto">
+        <div className="w-full max-w-full overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse text-left">
             <thead>
               <tr className="border-b border-line text-[10px] font-semibold tracking-[0.16em] text-faint uppercase">
@@ -213,7 +213,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
                       <SignalBadge signal={row.brief.signal} />
                     </td>
                     <td className="py-3 pr-4 text-right sm:pr-5">
-                      <Link href={`/markets/${q.symbol}`} aria-label={`Analyse ${q.symbol}`} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-faint transition-colors hover:bg-white/[0.04] group-hover:text-mint">
+                      <Link href={`/markets/${q.symbol}`} aria-label={`Analyse ${q.symbol}`} className="inline-flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-md text-faint transition-colors hover:bg-white/[0.04] group-hover:text-mint">
                         <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden="true"><path d="M5 3l5 5-5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
                       </Link>
                     </td>

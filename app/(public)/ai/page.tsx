@@ -51,11 +51,11 @@ const CAPABILITIES = [
 
 export default function AiPage() {
   return (
-    <div className="relative overflow-x-clip">
+    <div className="relative w-full max-w-full overflow-x-clip">
       <div className="absolute inset-x-0 top-0 -z-10 h-[440px] bg-grid mask-fade-b opacity-60" aria-hidden="true" />
       <div className="absolute left-1/2 top-[-240px] -z-10 h-[480px] w-[min(900px,100vw)] -translate-x-1/2 rounded-full bg-violet/[0.11] blur-[130px]" aria-hidden="true" />
 
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <div className="mx-auto w-full max-w-7xl min-w-0 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "AI Analyst" }]} />
         <div className="max-w-3xl">
           <span className="eyebrow">AI Analyst</span>

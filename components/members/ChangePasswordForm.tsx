@@ -30,7 +30,7 @@ export function ChangePasswordForm() {
         minLength={8}
         className="w-full"
       />
-      <button type="submit" disabled={pending} className="btn btn-primary !py-3 disabled:opacity-60">
+      <button type="submit" disabled={pending} className="btn btn-primary w-full !py-3 disabled:opacity-60 sm:w-auto">
         {pending ? "Saving…" : "Update password"}
       </button>
     </form>

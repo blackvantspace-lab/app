@@ -129,13 +129,13 @@ export function AnalysisView({ initial, related }: { initial: Analysis; related:
       </nav>
 
       {/* Header */}
-      <div className="mt-5 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <div className="flex items-center gap-4">
+      <div className="mt-5 flex w-full min-w-0 flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
+          <div className="flex min-w-0 items-center gap-4">
             <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-mint/20 bg-mint/[0.07] font-display text-lg font-bold text-mint">
               {a.symbol.slice(0, 2)}
             </span>
-            <div>
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">{a.symbol}</h1>
                 <span className="rounded-md border border-line bg-white/[0.03] px-2 py-0.5 text-[10px] font-semibold tracking-wider text-muted uppercase">
@@ -306,8 +306,8 @@ export function AnalysisView({ initial, related }: { initial: Analysis; related:
       {/* Reasons + indicators */}
       <div className="mt-5 grid gap-5 lg:grid-cols-12">
         <section className="card p-5 sm:p-6 lg:col-span-7" aria-label="Reasoning">
-          <div className="flex items-center justify-between gap-3">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
               <p className="label">Explainability</p>
               <h2 className="mt-1.5 font-display text-xl font-semibold text-white">Why the engine thinks this</h2>
             </div>
@@ -318,11 +318,11 @@ export function AnalysisView({ initial, related }: { initial: Analysis; related:
           <ul className="mt-5 divide-y divide-white/[0.05]">
             {a.reasons.map((r) => (
               <li key={r.label} className="flex flex-col gap-2 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:gap-4">
-                <div className="flex w-44 shrink-0 items-center justify-between gap-2 sm:justify-start">
+                <div className="flex w-full shrink-0 items-center justify-between gap-2 sm:w-44 sm:justify-start">
                   <span className="text-sm font-semibold text-fg">{r.label}</span>
                   <BiasPill bias={r.bias}>{r.bias}</BiasPill>
                 </div>
-                <p className="text-sm leading-relaxed text-muted">{r.detail}</p>
+                <p className="min-w-0 break-words text-sm leading-relaxed text-muted">{r.detail}</p>
               </li>
             ))}
           </ul>
@@ -348,7 +348,7 @@ export function AnalysisView({ initial, related }: { initial: Analysis; related:
               </div>
             ))}
           </div>
-          <div className="mt-4 flex items-center gap-4 text-[11px] text-faint">
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-faint">
             <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-mint" /> Bullish</span>
             <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-muted/60" /> Neutral</span>
             <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-bear" /> Bearish</span>
@@ -373,7 +373,7 @@ export function AnalysisView({ initial, related }: { initial: Analysis; related:
               <Link
                 key={r.symbol}
                 href={`/markets/${r.symbol}`}
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-white/[0.02] px-3.5 py-2 text-xs transition-colors hover:border-mint/30 hover:bg-mint/[0.05]"
+                className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-line bg-white/[0.02] px-3.5 py-2 text-xs transition-colors hover:border-mint/30 hover:bg-mint/[0.05]"
               >
                 <span className="font-semibold text-fg">{r.symbol}</span>
                 <span className="text-faint">{r.name}</span>

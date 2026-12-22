@@ -19,7 +19,7 @@ export default async function MemberAnalisisPage() {
   const balance = Number(wallet?.balance_credits ?? 0);
 
   return (
-    <div className="space-y-6">
+    <div className="w-full max-w-full min-w-0 space-y-6">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "BVsmart Analysis" }]} />
       <div>
         <div className="flex flex-wrap items-center gap-2">
@@ -34,8 +34,8 @@ export default async function MemberAnalisisPage() {
           and saved analysis, with no subscription required.
         </p>
       </div>
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="card p-5">
+      <div className="grid w-full max-w-full min-w-0 gap-4 md:grid-cols-3">
+        <div className="card w-full max-w-full min-w-0 overflow-hidden p-4 sm:p-5">
           <p className="label">BVsmart Analysis Wallet</p>
           <p className="mt-3 font-display text-3xl font-bold text-mint">
             {balance.toLocaleString()} <span className="text-base text-muted">BVcredit</span>
@@ -45,14 +45,14 @@ export default async function MemberAnalisisPage() {
             Transfer from Main Wallet →
           </Link>
         </div>
-        <div className="card p-5 md:col-span-2">
+        <div className="card w-full max-w-full min-w-0 overflow-hidden p-4 sm:p-5 md:col-span-2">
           <p className="label">PAYG features</p>
           <ul className="mt-3 space-y-2 text-sm text-muted">
-            <li className="flex justify-between gap-4"><span>AI Analyst message</span><span className="font-semibold text-fg">5 BVcredit</span></li>
-            <li className="flex justify-between gap-4"><span>Screener Export</span><span className="font-semibold text-fg">10 BVcredit</span></li>
-            <li className="flex justify-between gap-4"><span>Save Analysis</span><span className="font-semibold text-fg">2 BVcredit</span></li>
+            <li className="flex flex-wrap justify-between gap-2"><span>AI Analyst message</span><span className="font-semibold text-fg">5 BVcredit</span></li>
+            <li className="flex flex-wrap justify-between gap-2"><span>Screener Export</span><span className="font-semibold text-fg">10 BVcredit</span></li>
+            <li className="flex flex-wrap justify-between gap-2"><span>Save Analysis</span><span className="font-semibold text-fg">2 BVcredit</span></li>
           </ul>
-          <Link href="/members/ai-analyst" className="btn btn-primary mt-5 min-h-[44px] !py-2.5">
+          <Link href="/members/ai-analyst" className="btn btn-primary mt-5 min-h-[44px] w-full !py-2.5 sm:w-auto">
             Open AI Analyst
           </Link>
           <p className="mt-4 text-xs leading-relaxed text-faint">

@@ -37,7 +37,7 @@ export default async function WalletPage() {
   const currency = mainWallet?.currency ?? "USD";
 
   return (
-    <div className="space-y-6">
+    <div className="w-full max-w-full min-w-0 space-y-6">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Wallet & Transfers" }]} />
       <div>
         <p className="eyebrow">Members Area</p>
@@ -48,11 +48,11 @@ export default async function WalletPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid w-full max-w-full min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {WALLET_DEFS.map((wallet) => {
           const bal = balances.get(wallet.key) ?? 0;
           return (
-            <SpotlightCard key={wallet.key} className="card p-5">
+            <SpotlightCard key={wallet.key} className="card w-full max-w-full min-w-0 overflow-hidden p-4 sm:p-5">
               <p className="label">{wallet.name}</p>
               <p className="mt-3 font-display text-2xl font-bold text-white">
                 {bal.toLocaleString()} <span className="text-sm font-medium text-muted">BVcredit</span>
@@ -79,8 +79,8 @@ export default async function WalletPage() {
         })}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <SpotlightCard className="card border-mint/15 bg-gradient-to-b from-mint/[0.07] to-transparent p-6 lg:col-span-1">
+      <div className="grid w-full max-w-full min-w-0 gap-6 lg:grid-cols-3">
+        <SpotlightCard className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl border-mint/15 bg-gradient-to-b from-mint/[0.07] to-transparent p-4 sm:p-6 lg:col-span-1">
           <p className="label text-mint">Main Wallet balance</p>
           <p className="mt-3 font-display text-4xl font-bold tracking-tight text-white">
             {balance.toFixed(2)} <span className="text-lg font-medium text-muted">BVcredit</span>
@@ -102,9 +102,9 @@ export default async function WalletPage() {
           </div>
         </SpotlightCard>
 
-        <div className="card p-6 lg:col-span-2">
-          <div className="flex items-center justify-between gap-4">
-            <div>
+        <div className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6 lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
               <p className="label">Top-up orders</p>
               <h2 className="mt-2 font-display text-xl font-semibold text-white">Recent top-ups</h2>
             </div>
@@ -114,13 +114,13 @@ export default async function WalletPage() {
           </div>
 
           {(orders ?? []).length === 0 ? (
-            <div className="mt-6 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-8 text-center">
+            <div className="mt-6 w-full max-w-full whitespace-normal break-words rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-center sm:p-8">
               <p className="text-sm font-medium text-fg">No top-ups yet</p>
               <p className="mt-2 text-sm text-muted">Your top-up history will appear here once payments are enabled.</p>
             </div>
           ) : (
             <><p className="mt-5 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
-            <div className="mt-2 overflow-x-auto sm:mt-5">
+            <div className="mt-2 w-full max-w-full overflow-x-auto sm:mt-5">
               <table className="w-full min-w-[520px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
@@ -134,7 +134,7 @@ export default async function WalletPage() {
                 <tbody className="divide-y divide-line">
                   {(orders ?? []).map((o) => (
                     <tr key={o.id}>
-                      <td className="py-3 pr-4 text-muted">{new Date(o.created_at).toLocaleString()}</td>
+                      <td className="py-3 pr-4 break-words text-muted">{new Date(o.created_at).toLocaleString()}</td>
                       <td className="py-3 pr-4 text-fg">
                         {Number(o.usd_amount ?? o.amount_money ?? 0).toFixed(2)} {o.currency}
                       </td>

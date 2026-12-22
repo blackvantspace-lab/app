@@ -15,7 +15,7 @@ import {
 } from "@/lib/admin/actions";
 
 const inputCls =
-  "w-full rounded-xl border border-line-strong bg-white/[0.03] px-3 py-2 text-xs text-fg placeholder:text-faint outline-none transition focus:border-mint/50 focus:ring-2 focus:ring-mint/15";
+  "box-border block w-full min-w-0 max-w-full rounded-xl border border-line-strong bg-white/[0.03] px-3 py-2 text-base text-fg placeholder:text-faint outline-none transition focus:border-mint/50 focus:ring-2 focus:ring-mint/15 sm:text-xs";
 
 export function TopupDecisionForms({ orderId }: { orderId: number }) {
   const [approveState, approveAction, approvePending] = useActionState<AdminActionState, FormData>(
@@ -42,12 +42,12 @@ export function TopupDecisionForms({ orderId }: { orderId: number }) {
             {approvePending ? "Approving…" : "Approve"}
           </ConfirmSubmitButton>
         </form>
-        <form action={rejectAction} className="flex items-center gap-2">
+        <form action={rejectAction} className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <input type="hidden" name="orderId" value={orderId} />
           <input
             name="note"
             placeholder="Reason (optional)"
-            className="w-36 rounded-lg border border-line-strong bg-white/[0.03] px-2 py-1.5 text-xs text-fg placeholder:text-faint outline-none focus:border-mint/50"
+            className="box-border w-full min-w-0 max-w-full rounded-lg border border-line-strong bg-white/[0.03] px-2 py-1.5 text-base text-fg placeholder:text-faint outline-none focus:border-mint/50 sm:w-36 sm:text-xs"
           />
           <ConfirmSubmitButton
             title="Reject top-up?"
@@ -75,7 +75,7 @@ export function ManagedWithdrawalDecisionForm({ withdrawalId }: { withdrawalId: 
     <div className="space-y-2">
       <form action={action} className="flex flex-wrap items-center gap-2">
         <input type="hidden" name="withdrawalId" value={withdrawalId} />
-        <input name="ref" placeholder="Ref / txid (optional)" className={`${inputCls} w-40`} />
+        <input name="ref" placeholder="Ref / txid (optional)" className={`${inputCls} sm:w-40`} />
         <ConfirmSubmitButton
           name="decision"
           value="paid"
@@ -114,7 +114,7 @@ export function WithdrawalRequestDecisionForm({ requestId }: { requestId: number
     <div className="space-y-2">
       <form action={action} className="flex flex-wrap items-center gap-2">
         <input type="hidden" name="requestId" value={requestId} />
-        <input name="ref" placeholder="Ref / txid (optional)" className={`${inputCls} w-40`} />
+        <input name="ref" placeholder="Ref / txid (optional)" className={`${inputCls} sm:w-40`} />
         <ConfirmSubmitButton
           name="decision"
           value="paid"
@@ -153,7 +153,7 @@ export function ManagedPnlForm() {
     <form action={action} className="space-y-3">
       <FormAlert error={state.error} message={state.message} />
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block">
+        <label className="block w-full min-w-0">
           <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
             Member email
           </span>
@@ -165,13 +165,13 @@ export function ManagedPnlForm() {
             className={inputCls}
           />
         </label>
-        <label className="block">
+        <label className="block w-full min-w-0">
           <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
             Period label
           </span>
           <input name="periodLabel" placeholder="Dec 2026" className={inputCls} />
         </label>
-        <label className="block">
+        <label className="block w-full min-w-0">
           <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
             Gross PnL (USD)
           </span>
@@ -184,7 +184,7 @@ export function ManagedPnlForm() {
             className={inputCls}
           />
         </label>
-        <label className="block">
+        <label className="block w-full min-w-0">
           <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
             Platform share %
           </span>
@@ -240,7 +240,7 @@ export function AffiliateSettingsForm({
           { name: "tradingPct", label: "Trading fee %", value: settings.trading_fee_commission_pct },
           { name: "aiPct", label: "AI usage %", value: settings.ai_usage_commission_pct },
         ].map((f) => (
-          <label key={f.name} className="block">
+          <label key={f.name} className="block w-full min-w-0">
             <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
               {f.label}
             </span>
@@ -256,7 +256,7 @@ export function AffiliateSettingsForm({
             />
           </label>
         ))}
-        <label className="block">
+        <label className="block w-full min-w-0">
           <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
             Cookie days
           </span>
@@ -272,7 +272,7 @@ export function AffiliateSettingsForm({
         </label>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="inline-flex items-center gap-2 text-xs text-muted">
+        <label className="inline-flex min-h-[40px] items-center gap-2 text-xs text-muted">
           <input
             type="checkbox"
             name="active"

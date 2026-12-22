@@ -24,7 +24,7 @@ export default async function TransactionsPage() {
     .limit(50);
 
   return (
-    <div className="space-y-6">
+    <div className="w-full max-w-full min-w-0 space-y-6">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Transaction History" }]} />
       <div>
         <p className="eyebrow">Members Area</p>
@@ -34,8 +34,8 @@ export default async function TransactionsPage() {
         </p>
       </div>
 
-      <div className="card p-6">
-        <div className="flex items-center justify-between gap-4">
+      <div className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="label">Ledger</p>
             <h2 className="mt-2 font-display text-xl font-semibold text-white">Credit movements</h2>
@@ -46,11 +46,11 @@ export default async function TransactionsPage() {
         </div>
 
         {error ? (
-          <div className="mt-5 rounded-xl border border-bear/30 bg-bear/10 px-4 py-3 text-sm text-[#ff9aaa]">
+          <div className="mt-5 w-full max-w-full break-words rounded-xl border border-bear/30 bg-bear/10 px-4 py-3 text-sm text-[#ff9aaa]">
             Could not load transactions: {error.message}
           </div>
         ) : (ledger ?? []).length === 0 ? (
-          <div className="mt-6 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-8 text-center">
+          <div className="mt-6 w-full max-w-full whitespace-normal break-words rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-center sm:p-8">
             <p className="text-sm font-medium text-fg">No transactions yet</p>
             <p className="mt-2 text-sm text-muted">
               When you top up BVcredit or use paid features, entries will show here.
@@ -61,7 +61,7 @@ export default async function TransactionsPage() {
           </div>
         ) : (
           <><p className="mt-5 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
-          <div className="mt-2 overflow-x-auto sm:mt-5">
+          <div className="mt-2 w-full max-w-full overflow-x-auto sm:mt-5">
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
@@ -84,7 +84,7 @@ export default async function TransactionsPage() {
                           {row.kind}
                         </span>
                       </td>
-                      <td className="py-3 pr-4 text-muted">
+                      <td className="max-w-[220px] break-words py-3 pr-4 text-muted">
                         {row.note || (row.ref_type ? `${row.ref_type}${row.ref_id ? ` #${row.ref_id}` : ""}` : "—")}
                       </td>
                       <td className={`py-3 pr-4 font-medium ${positive ? "text-mint" : "text-[#ff9aaa]"}`}>

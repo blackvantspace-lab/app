@@ -19,7 +19,7 @@ export default async function MemberPluginPage() {
   const balance = Number(wallet?.balance_credits ?? 0);
 
   return (
-    <div className="space-y-6">
+    <div className="w-full max-w-full min-w-0 space-y-6">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "BVsmart Plug-in" }]} />
       <div>
         <div className="flex flex-wrap items-center gap-2">
@@ -35,8 +35,8 @@ export default async function MemberPluginPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="card p-5">
+      <div className="grid w-full max-w-full min-w-0 gap-4 lg:grid-cols-3">
+        <div className="card w-full max-w-full min-w-0 overflow-hidden p-4 sm:p-5">
           <p className="label">BVsmart Plug-in Wallet</p>
           <p className="mt-3 font-display text-3xl font-bold text-mint">
             {balance.toLocaleString()} <span className="text-base text-muted">BVcredit</span>
@@ -46,7 +46,7 @@ export default async function MemberPluginPage() {
             Transfer from Main Wallet →
           </Link>
         </div>
-        <div className="card p-5 lg:col-span-2">
+        <div className="card w-full max-w-full min-w-0 overflow-hidden p-4 sm:p-5 lg:col-span-2">
           <p className="label">Fee example</p>
           <h2 className="mt-2 font-display text-lg font-semibold text-white">30% profit share on net profit</h2>
           <p className="mt-3 rounded-xl border border-mint/20 bg-mint/[0.06] p-4 text-sm leading-relaxed text-fg">
@@ -59,7 +59,7 @@ export default async function MemberPluginPage() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.04] p-5 text-xs leading-relaxed text-muted">
+      <div className="w-full max-w-full min-w-0 break-words rounded-2xl border border-amber-400/20 bg-amber-400/[0.04] p-4 text-xs leading-relaxed text-muted sm:p-5">
         <p className="font-medium text-fg">Eligibility &amp; risk notice</p>
         <p className="mt-1">{BVSMART_COMPLIANCE_NOTE}</p>
         <p className="mt-2"><span className="font-semibold text-fg">Disclaimer:</span> {DISCLAIMER_TEXT}</p>

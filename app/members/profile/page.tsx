@@ -17,7 +17,7 @@ export default async function ProfilePage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="w-full max-w-full min-w-0 space-y-6">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Profile & Security" }]} />
       <div>
         <p className="eyebrow">Members Area</p>
@@ -27,43 +27,43 @@ export default async function ProfilePage() {
         </p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="card p-6">
+      <div className="grid w-full max-w-full min-w-0 gap-6 lg:grid-cols-2">
+        <div className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
           <p className="label">Profile</p>
           <h2 className="mt-2 font-display text-xl font-semibold text-white">Personal details</h2>
           <p className="mt-2 text-sm text-muted">This name is shown in your Members Area.</p>
-          <div className="mt-6">
+          <div className="mt-6 w-full min-w-0">
             <ProfileForm initialName={name === user.email?.split("@")[0] ? "" : name} />
           </div>
         </div>
 
-        <div className="space-y-6">
-          <div className="card p-6">
+        <div className="w-full min-w-0 space-y-6">
+          <div className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
             <p className="label">Account</p>
             <h2 className="mt-2 font-display text-xl font-semibold text-white">Account information</h2>
             <dl className="mt-5 space-y-3 text-sm">
-              <div className="flex items-center justify-between gap-4 border-t border-line pt-3">
-                <dt className="text-muted">Email</dt>
-                <dd className="font-medium text-fg">{user.email}</dd>
+              <div className="flex flex-col gap-1 border-t border-line pt-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                <dt className="shrink-0 text-muted">Email</dt>
+                <dd className="min-w-0 break-all font-medium text-fg sm:text-right">{user.email}</dd>
               </div>
-              <div className="flex items-center justify-between gap-4 border-t border-line pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
                 <dt className="text-muted">Member since</dt>
                 <dd className="font-medium text-fg">{memberSince}</dd>
               </div>
-              <div className="flex items-center justify-between gap-4 border-t border-line pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
                 <dt className="text-muted">Email verified</dt>
                 <dd className={user.email_confirmed_at ? "font-medium text-mint" : "font-medium text-amber"}>
                   {user.email_confirmed_at ? "Verified" : "Pending"}
                 </dd>
               </div>
-              <div className="flex items-center justify-between gap-4 border-t border-line pt-3">
-                <dt className="text-muted">User ID</dt>
-                <dd className="font-mono text-xs text-faint">{user.id}</dd>
+              <div className="flex flex-col gap-1 border-t border-line pt-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                <dt className="shrink-0 text-muted">User ID</dt>
+                <dd className="min-w-0 break-all font-mono text-xs text-faint sm:text-right">{user.id}</dd>
               </div>
             </dl>
           </div>
 
-          <div className="card p-6">
+          <div className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
             <p className="label">Security</p>
             <h2 className="mt-2 font-display text-xl font-semibold text-white">Password</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">

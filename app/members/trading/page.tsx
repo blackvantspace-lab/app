@@ -26,7 +26,7 @@ export default async function MemberTradingPage() {
   const balance = Number(wallet?.balance_credits ?? 0);
 
   return (
-    <div className="space-y-6">
+    <div className="w-full max-w-full min-w-0 space-y-6">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "BVsmart Trading" }]} />
       <div>
         <div className="flex flex-wrap items-center gap-2">
@@ -42,8 +42,8 @@ export default async function MemberTradingPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="card p-5">
+      <div className="grid w-full max-w-full min-w-0 gap-4 md:grid-cols-3">
+        <div className="card w-full max-w-full min-w-0 overflow-hidden p-4 sm:p-5">
           <p className="label">BVsmart Trading Wallet</p>
           <p className="mt-3 font-display text-3xl font-bold text-mint">
             {balance.toLocaleString()} <span className="text-base text-muted">BVcredit</span>
@@ -53,24 +53,24 @@ export default async function MemberTradingPage() {
             Transfer from Main Wallet →
           </Link>
         </div>
-        <div className="card p-5">
+        <div className="card w-full max-w-full min-w-0 overflow-hidden p-4 sm:p-5">
           <p className="label">Managed account</p>
           <dl className="mt-3 space-y-2 text-sm">
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">Principal</dt>
+            <div className="flex flex-wrap justify-between gap-2">
+              <dt className="shrink-0 text-muted">Principal</dt>
               <dd className="font-medium text-fg">{Number(account?.principal_credits ?? 0).toLocaleString()} BVcredit</dd>
             </div>
-            <div className="flex justify-between gap-4">
+            <div className="flex flex-wrap justify-between gap-2">
               <dt className="text-muted">Profit share</dt>
               <dd className="font-medium text-fg">{Number(account?.platform_share_pct ?? 30)}%</dd>
             </div>
-            <div className="flex justify-between gap-4">
+            <div className="flex flex-wrap justify-between gap-2">
               <dt className="text-muted">Status</dt>
               <dd className="font-medium text-mint capitalize">{String(account?.status ?? "active")}</dd>
             </div>
           </dl>
         </div>
-        <div className="card p-5">
+        <div className="card w-full max-w-full min-w-0 overflow-hidden p-4 sm:p-5">
           <p className="label">How it works</p>
           <p className="mt-3 text-sm leading-relaxed text-muted">
             Profit share is set by an administrator and applied to net managed PnL. Performance history and withdrawals
@@ -79,7 +79,7 @@ export default async function MemberTradingPage() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.04] p-5 text-xs leading-relaxed text-muted">
+      <div className="w-full max-w-full min-w-0 break-words rounded-2xl border border-amber-400/20 bg-amber-400/[0.04] p-4 text-xs leading-relaxed text-muted sm:p-5">
         <p className="font-medium text-fg">Eligibility &amp; risk notice</p>
         <p className="mt-1">{BVSMART_COMPLIANCE_NOTE}</p>
         <p className="mt-2"><span className="font-semibold text-fg">Disclaimer:</span> {DISCLAIMER_TEXT}</p>

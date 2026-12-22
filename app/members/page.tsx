@@ -140,14 +140,14 @@ export default async function MembersDashboardPage() {
   const completedCount = checklist.filter((item) => item.done).length;
 
   return (
-    <div className="space-y-6">
+    <div className="w-full max-w-full min-w-0 space-y-6">
       {/* Welcome hero */}
-      <div className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-panel via-panel to-mint/[0.06] p-6 sm:p-8">
+      <div className="relative w-full max-w-full min-w-0 overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-panel via-panel to-mint/[0.06] p-4 sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-mint/10 blur-3xl" />
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="min-w-0">
             <p className="eyebrow">Members Area</p>
-            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h1 className="mt-3 break-words font-display text-2xl font-bold tracking-tight text-white sm:text-4xl">
               Welcome back, <span className="text-gradient">{firstName}</span>.
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
@@ -185,13 +185,13 @@ export default async function MembersDashboardPage() {
             Manage wallets →
           </Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid w-full max-w-full min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {WALLET_DEFS.map((wallet) => {
             const balance = balances.get(wallet.key) ?? 0;
             return (
               <SpotlightCard
                 key={wallet.key}
-                className={`card flex min-h-[200px] flex-col justify-between !rounded-2xl p-5 ${
+                className={`card flex w-full max-w-full min-w-0 flex-col justify-between overflow-hidden !rounded-2xl p-4 sm:p-5 ${
                   wallet.primary
                     ? "!border-mint/35 bg-gradient-to-b from-mint/[0.08] to-transparent shadow-[0_0_40px_-24px_rgba(0, 229, 204,0.6)]"
                     : ""
@@ -233,8 +233,8 @@ export default async function MembersDashboardPage() {
       </section>
 
       {/* Recent transactions + quick actions */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="card p-5 sm:p-6" aria-labelledby="recent-transactions-heading">
+      <div className="grid w-full max-w-full min-w-0 gap-6 lg:grid-cols-2">
+        <section className="card w-full max-w-full min-w-0 overflow-hidden p-4 sm:p-6" aria-labelledby="recent-transactions-heading">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="label">Wallet activity</p>
@@ -248,7 +248,7 @@ export default async function MembersDashboardPage() {
           </div>
 
           {transactions.length === 0 ? (
-            <div className="mt-5 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-6 text-center">
+            <div className="mt-5 w-full max-w-full whitespace-normal break-words rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-center sm:p-6">
               <p className="text-sm text-muted">
                 No transactions yet. Transfer BVcredit from your Main Wallet or request a top-up.
               </p>
@@ -288,7 +288,7 @@ export default async function MembersDashboardPage() {
           )}
         </section>
 
-        <section className="card p-5 sm:p-6" aria-labelledby="quick-actions-heading">
+        <section className="card w-full max-w-full min-w-0 overflow-hidden p-4 sm:p-6" aria-labelledby="quick-actions-heading">
           <div>
             <p className="label">Shortcuts</p>
             <h2 id="quick-actions-heading" className="mt-2 font-display text-xl font-semibold text-white">
@@ -329,8 +329,8 @@ export default async function MembersDashboardPage() {
       </div>
 
       {/* Getting started + member profile */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="card p-5 sm:p-6" aria-labelledby="getting-started-heading">
+      <div className="grid w-full max-w-full min-w-0 gap-6 lg:grid-cols-2">
+        <section className="card w-full max-w-full min-w-0 overflow-hidden p-4 sm:p-6" aria-labelledby="getting-started-heading">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="label">Getting started</p>
@@ -375,7 +375,7 @@ export default async function MembersDashboardPage() {
           </ol>
         </section>
 
-        <section className="card p-5 sm:p-6" aria-labelledby="member-profile-heading">
+        <section className="card w-full max-w-full min-w-0 overflow-hidden p-4 sm:p-6" aria-labelledby="member-profile-heading">
           <p className="label">Member Profile</p>
           <h2 id="member-profile-heading" className="mt-2 font-display text-xl font-semibold text-white">
             Your account
@@ -386,22 +386,22 @@ export default async function MembersDashboardPage() {
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-white">{name}</p>
-              <p className="truncate text-sm text-muted">{user.email}</p>
+              <p className="break-all text-sm text-muted">{user.email}</p>
             </div>
           </div>
           <dl className="mt-5 space-y-3 text-sm">
-            <div className="flex items-center justify-between gap-4 border-t border-line pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
               <dt className="text-muted">Plan</dt>
               <dd className="font-medium text-fg">PAYG</dd>
             </div>
-            <div className="flex items-center justify-between gap-4 border-t border-line pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
               <dt className="text-muted">Status</dt>
               <dd className="inline-flex items-center gap-2 font-medium text-mint">
                 <span className="h-1.5 w-1.5 rounded-full bg-mint" />
                 {emailVerified ? "Active" : "Pending"}
               </dd>
             </div>
-            <div className="flex items-center justify-between gap-4 border-t border-line pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
               <dt className="text-muted">Member since</dt>
               <dd className="font-medium text-fg">{memberSince}</dd>
             </div>

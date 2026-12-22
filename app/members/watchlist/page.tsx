@@ -18,7 +18,7 @@ export default async function WatchlistPage() {
     .order("created_at", { ascending: false });
 
   return (
-    <div className="space-y-6">
+    <div className="w-full max-w-full min-w-0 space-y-6">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Watchlist" }]} />
       <div>
         <p className="eyebrow">Members Area</p>
@@ -30,8 +30,8 @@ export default async function WatchlistPage() {
 
       <WatchlistManager />
 
-      <div className="card p-6">
-        <div className="flex items-center justify-between gap-4">
+      <div className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="label">Your symbols</p>
             <h2 className="mt-2 font-display text-xl font-semibold text-white">Saved watchlist</h2>
@@ -42,13 +42,13 @@ export default async function WatchlistPage() {
         </div>
 
         {(items ?? []).length === 0 ? (
-          <div className="mt-6 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-8 text-center">
+          <div className="mt-6 w-full max-w-full break-words rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-center sm:p-8">
             <p className="text-sm font-medium text-fg">No symbols yet</p>
             <p className="mt-2 text-sm text-muted">Add a symbol above to start building your watchlist.</p>
           </div>
         ) : (
           <><p className="mt-5 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
-          <div className="mt-2 overflow-x-auto sm:mt-5">
+          <div className="mt-2 w-full max-w-full overflow-x-auto sm:mt-5">
             <table className="w-full min-w-[560px] text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
@@ -68,16 +68,16 @@ export default async function WatchlistPage() {
                       </Link>
                     </td>
                     <td className="py-3 pr-4 text-muted capitalize">{item.market ?? "—"}</td>
-                    <td className="py-3 pr-4 text-muted">{item.notes ?? "—"}</td>
+                    <td className="max-w-[200px] break-words py-3 pr-4 text-muted">{item.notes ?? "—"}</td>
                     <td className="py-3 pr-4 text-faint whitespace-nowrap">{new Date(item.created_at).toLocaleDateString()}</td>
                     <td className="py-3">
                       <div className="flex items-center gap-3">
-                        <Link href={`/markets/${encodeURIComponent(item.symbol)}`} className="text-xs font-medium text-mint hover:underline">
+                        <Link href={`/markets/${encodeURIComponent(item.symbol)}`} className="inline-flex min-h-[40px] items-center px-1 text-xs font-medium text-mint hover:underline">
                           Open
                         </Link>
                         <form action={removeFromWatchlist}>
                           <input type="hidden" name="id" value={item.id} />
-                          <button type="submit" className="text-xs text-muted hover:text-bear">Remove</button>
+                          <button type="submit" className="inline-flex min-h-[40px] items-center px-1 text-xs text-muted hover:text-bear">Remove</button>
                         </form>
                       </div>
                     </td>

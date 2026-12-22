@@ -260,7 +260,7 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
         </div>
 
         <p className="px-4 pt-3 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
-        <div className="overflow-x-auto">
+        <div className="w-full max-w-full overflow-x-auto">
           <table className="w-full min-w-[860px] border-collapse text-left">
             <thead>
               <tr className="border-b border-line text-[10px] font-semibold tracking-[0.16em] text-faint uppercase">

@@ -40,15 +40,15 @@ export default async function AdminPage() {
 
   if (!admin) {
     return (
-      <div className="space-y-6">
-        <div>
+      <div className="w-full max-w-full min-w-0 space-y-6">
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <p className="eyebrow">Members Area</p>
             <span className="rounded-full border border-bronze/35 bg-bronze/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-bronze-2">Admin</span>
           </div>
           <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Admin</h1>
         </div>
-        <div className="card border-amber-400/30 bg-amber-400/[0.06] p-6">
+        <div className="card w-full max-w-full min-w-0 overflow-hidden border-amber-400/30 bg-amber-400/[0.06] p-4 sm:p-6">
           <p className="label text-amber-200">Configuration required</p>
           <h2 className="mt-2 font-display text-xl font-semibold text-white">
             SUPABASE_SERVICE_ROLE_KEY is not set
@@ -178,7 +178,7 @@ export default async function AdminPage() {
     .slice(0, 10);
 
   return (
-    <div className="space-y-6">
+    <div className="w-full max-w-full min-w-0 space-y-6">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Admin" }]} />
       <div>
         <div className="flex flex-wrap items-center gap-2">
@@ -192,37 +192,37 @@ export default async function AdminPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid w-full max-w-full min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
           { label: "Pending top-ups", value: topupRows.length },
           { label: "Main withdrawals", value: withdrawalRequestRows.length },
           { label: "Managed withdrawals", value: managedWithdrawalRows.length },
           { label: "Managed accounts", value: accountRows.length },
         ].map((s) => (
-          <div key={s.label} className="card p-5">
+          <div key={s.label} className="card w-full max-w-full min-w-0 overflow-hidden p-4 sm:p-5">
             <p className="label">{s.label}</p>
             <p className="mt-2 font-display text-3xl font-bold text-white">{s.value}</p>
           </div>
         ))}
       </div>
 
-      <section className="card p-6">
-        <div className="flex items-center justify-between gap-4">
-          <div>
+      <section className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
             <p className="label">Top-up orders</p>
             <h2 className="mt-2 font-display text-xl font-semibold text-white">Pending verification</h2>
           </div>
-          <span className="rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-xs text-faint">
+          <span className="shrink-0 rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-xs text-faint">
             {topupRows.length} record(s)
           </span>
         </div>
         {topupRows.length === 0 ? (
-          <p className="mt-5 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-6 text-center text-sm text-muted">
+          <p className="mt-5 w-full max-w-full whitespace-normal break-words rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-center text-sm text-muted sm:p-6">
             No top-ups awaiting verification.
           </p>
         ) : (
           <><p className="mt-5 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
-          <div className="mt-2 overflow-x-auto sm:mt-5">
+          <div className="mt-2 w-full max-w-full overflow-x-auto sm:mt-5">
             <table className="w-full min-w-[900px] text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
@@ -279,12 +279,12 @@ export default async function AdminPage() {
         )}
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-2">
-        <section className="card p-6">
+      <div className="grid w-full max-w-full min-w-0 gap-6 xl:grid-cols-2">
+        <section className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
           <p className="label">Main wallet</p>
           <h2 className="mt-2 font-display text-xl font-semibold text-white">Withdrawal requests</h2>
           {withdrawalRequestRows.length === 0 ? (
-            <p className="mt-5 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-6 text-center text-sm text-muted">
+            <p className="mt-5 w-full max-w-full whitespace-normal break-words rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-center text-sm text-muted sm:p-6">
               No withdrawal requests.
             </p>
           ) : (
@@ -311,11 +311,11 @@ export default async function AdminPage() {
           )}
         </section>
 
-        <section className="card p-6">
+        <section className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
           <p className="label">Managed trading</p>
           <h2 className="mt-2 font-display text-xl font-semibold text-white">Managed withdrawals</h2>
           {managedWithdrawalRows.length === 0 ? (
-            <p className="mt-5 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-6 text-center text-sm text-muted">
+            <p className="mt-5 w-full max-w-full whitespace-normal break-words rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-center text-sm text-muted sm:p-6">
               No managed withdrawals.
             </p>
           ) : (
@@ -341,20 +341,20 @@ export default async function AdminPage() {
         </section>
       </div>
 
-      <section className="card p-6">
+      <section className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
         <p className="label">Managed trading</p>
         <h2 className="mt-2 font-display text-xl font-semibold text-white">Add managed PnL entry</h2>
         <p className="mt-2 max-w-2xl text-sm text-muted">
           Net PnL (after platform share) is credited to or debited from the Trading wallet and recorded in the
           ledger as <code>trading_pnl</code>.
         </p>
-        <div className="mt-5 max-w-2xl">
+        <div className="mt-5 w-full min-w-0 max-w-2xl">
           <ManagedPnlForm />
         </div>
 
         {pnlRows.length > 0 && (
           <><p className="mt-6 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
-          <div className="mt-2 overflow-x-auto sm:mt-6">
+          <div className="mt-2 w-full max-w-full overflow-x-auto sm:mt-6">
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
@@ -392,17 +392,17 @@ export default async function AdminPage() {
         )}
       </section>
 
-      <section className="card p-6">
+      <section className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <p className="label">Affiliate</p>
             <h2 className="mt-2 font-display text-xl font-semibold text-white">Affiliate Settings</h2>
           </div>
-          <span className="rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-xs text-faint">
+          <span className="shrink-0 rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-xs text-faint">
             {referralRows.length} referral(s) · {affiliateCommissionRows.length} commission(s)
           </span>
         </div>
-        <div className="mt-5 max-w-4xl">
+        <div className="mt-5 w-full min-w-0 max-w-4xl">
           <AffiliateSettingsForm settings={affiliateSettingsValues} />
         </div>
 
@@ -437,12 +437,12 @@ export default async function AdminPage() {
         <div className="mt-7">
           <p className="label">Top Affiliates</p>
           {topAffiliates.length === 0 ? (
-            <p className="mt-4 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-6 text-center text-sm text-muted">
+            <p className="mt-4 w-full max-w-full whitespace-normal break-words rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-center text-sm text-muted sm:p-6">
               No affiliates with referrals or commissions yet.
             </p>
           ) : (
             <><p className="mt-4 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
-            <div className="mt-2 overflow-x-auto sm:mt-4">
+            <div className="mt-2 w-full max-w-full overflow-x-auto sm:mt-4">
               <table className="w-full min-w-[760px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
@@ -478,16 +478,16 @@ export default async function AdminPage() {
         </div>
       </section>
 
-      <section className="card p-6">
+      <section className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
         <p className="label">Security</p>
         <h2 className="mt-2 font-display text-xl font-semibold text-white">Admin audit log</h2>
         {auditRows.length === 0 ? (
-          <p className="mt-5 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-6 text-center text-sm text-muted">
+          <p className="mt-5 w-full max-w-full whitespace-normal break-words rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-center text-sm text-muted sm:p-6">
             No audit records yet.
           </p>
         ) : (
           <><p className="mt-5 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
-          <div className="mt-2 overflow-x-auto sm:mt-5">
+          <div className="mt-2 w-full max-w-full overflow-x-auto sm:mt-5">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">

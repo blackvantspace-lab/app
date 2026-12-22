@@ -59,11 +59,11 @@ export default function AboutPage() {
   };
 
   return (
-    <div className="relative overflow-x-clip">
+    <div className="relative w-full max-w-full overflow-x-clip">
       <div className="absolute inset-x-0 top-0 -z-10 h-[460px] bg-grid mask-fade-b opacity-60" aria-hidden="true" />
       <div className="absolute left-1/2 top-[-240px] -z-10 h-[480px] w-[min(900px,100vw)] -translate-x-1/2 rounded-full bg-mint/[0.08] blur-[120px]" aria-hidden="true" />
 
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <div className="mx-auto w-full max-w-7xl min-w-0 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "About" }]} />
 
         <header className="grid items-center gap-8 lg:grid-cols-12">

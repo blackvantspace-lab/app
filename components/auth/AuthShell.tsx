@@ -15,15 +15,15 @@ export function AuthShell({
   footer: React.ReactNode;
 }) {
   return (
-    <div className="relative min-h-[calc(100vh-6rem)] overflow-hidden">
+    <div className="relative w-full max-w-full min-h-[calc(100vh-6rem)] overflow-x-clip">
       <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.35]" />
-      <div className="pointer-events-none absolute left-1/2 top-[-10%] h-[520px] w-[820px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0, 229, 204,0.16),transparent_65%)] blur-2xl" />
-      <div className="relative mx-auto flex max-w-7xl justify-center px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-        <div className="w-full max-w-md">
+      <div className="pointer-events-none absolute left-1/2 top-[-10%] h-[520px] w-[min(820px,100vw)] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0, 229, 204,0.16),transparent_65%)] blur-2xl" />
+      <div className="relative mx-auto flex w-full max-w-7xl min-w-0 justify-center px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-20">
+        <div className="w-full min-w-0 max-w-md">
           <div className="mb-8 flex justify-center">
             <BlackVantLogo variant="full" />
           </div>
-          <div className="card p-6 sm:p-8">
+          <div className="card w-full max-w-full min-w-0 break-words p-4 sm:p-8">
             <p className="eyebrow">{eyebrow}</p>
             <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
               {title}
@@ -78,7 +78,7 @@ export function Field({
         autoComplete={autoComplete}
         placeholder={placeholder}
         required={required}
-        className="w-full rounded-xl border border-line-strong bg-white/[0.03] px-4 py-3 text-sm text-fg placeholder:text-faint outline-none transition focus:border-mint/50 focus:ring-2 focus:ring-mint/15"
+        className="box-border block w-full min-w-0 max-w-full rounded-xl border border-line-strong bg-white/[0.03] px-4 py-3 text-base text-fg placeholder:text-faint outline-none transition focus:border-mint/50 focus:ring-2 focus:ring-mint/15 sm:text-sm"
       />
     </label>
   );
@@ -87,14 +87,14 @@ export function Field({
 export function FormAlert({ error, message }: { error?: string; message?: string }) {
   if (error) {
     return (
-      <div role="alert" className="rounded-xl border border-bear/30 bg-bear/10 px-4 py-3 text-sm text-[#ff9aaa]">
+      <div role="alert" className="w-full max-w-full break-words rounded-xl border border-bear/30 bg-bear/10 px-4 py-3 text-sm text-[#ff9aaa]">
         {error}
       </div>
     );
   }
   if (message) {
     return (
-      <div role="status" className="rounded-xl border border-mint/25 bg-mint/10 px-4 py-3 text-sm text-mint">
+      <div role="status" className="w-full max-w-full break-words rounded-xl border border-mint/25 bg-mint/10 px-4 py-3 text-sm text-mint">
         {message}
       </div>
     );

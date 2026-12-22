@@ -162,14 +162,14 @@ export function AiChat() {
       <div ref={listRef} className="no-scrollbar max-h-[560px] min-h-[340px] space-y-4 overflow-y-auto p-4 sm:p-5" aria-live="polite">
         {messages.map((m) =>
           m.role === "user" ? (
-            <div key={m.id} className="animate-fade-in ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-md bg-mint px-4 py-2.5 text-sm font-medium text-ink">
+            <div key={m.id} className="animate-fade-in ml-auto w-fit max-w-[88%] break-words rounded-2xl rounded-br-md bg-mint px-4 py-2.5 text-sm font-medium text-ink [overflow-wrap:anywhere]">
               {m.content}
             </div>
           ) : (
             <div
               key={m.id}
               className={cn(
-                "animate-fade-in max-w-[95%] rounded-2xl rounded-bl-md border px-4 py-3.5 sm:max-w-[90%]",
+                "animate-fade-in max-w-[95%] break-words rounded-2xl rounded-bl-md border px-4 py-3.5 [overflow-wrap:anywhere] sm:max-w-[90%]",
                 m.error ? "border-bear/30 bg-bear/[0.07]" : "border-line bg-white/[0.025]",
               )}
             >

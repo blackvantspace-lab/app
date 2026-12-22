@@ -1,6 +1,6 @@
 export default function MembersLoading() {
   return (
-    <div className="space-y-6" role="status" aria-live="polite" aria-label="Loading member workspace">
+    <div className="w-full max-w-full min-w-0 space-y-6" role="status" aria-live="polite" aria-label="Loading member workspace">
       <div className="card p-6 sm:p-8">
         <div className="h-3 w-28 animate-pulse rounded bg-white/10" />
         <div className="mt-4 h-8 w-64 max-w-full animate-pulse rounded bg-white/10" />

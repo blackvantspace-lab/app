@@ -15,11 +15,11 @@ export function LegalPage({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative overflow-x-clip">
+    <div className="relative w-full max-w-full overflow-x-clip">
       <div className="absolute inset-x-0 top-0 -z-10 h-[400px] bg-grid mask-fade-b opacity-50" aria-hidden="true" />
       <div className="absolute left-1/2 top-[-240px] -z-10 h-[460px] w-[min(900px,100vw)] -translate-x-1/2 rounded-full bg-mint/[0.07] blur-[120px]" aria-hidden="true" />
 
-      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <div className="mx-auto w-full max-w-5xl min-w-0 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: title }]} />
         <header className="max-w-3xl">
           <span className="eyebrow">{eyebrow}</span>
@@ -30,7 +30,7 @@ export function LegalPage({
           {updated && <p className="mt-3 text-xs text-faint">Last updated: {updated}</p>}
         </header>
 
-        <div className="card mt-8 space-y-8 p-5 text-sm leading-relaxed text-muted sm:p-8">{children}</div>
+        <div className="card mt-8 space-y-8 overflow-hidden break-words p-4 text-sm leading-relaxed text-muted sm:p-8">{children}</div>
 
         <p className="mt-6 text-xs leading-relaxed text-faint">
           Questions about this page? Contact{" "}

@@ -172,11 +172,11 @@ export default async function HomePage() {
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 -z-10 bg-grid mask-fade-b opacity-70" aria-hidden="true" />
         <div
-          className="absolute left-1/2 top-[-260px] -z-10 h-[640px] w-[1100px] -translate-x-1/2 rounded-full bg-mint/[0.12] blur-[140px]"
+          className="absolute left-1/2 top-[-260px] -z-10 h-[640px] w-[min(1100px,100vw)] -translate-x-1/2 rounded-full bg-mint/[0.12] blur-[140px]"
           aria-hidden="true"
         />
-        <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:pb-24 lg:pt-20">
-          <div className="animate-fade-up lg:col-span-6">
+        <div className="mx-auto grid w-full max-w-7xl min-w-0 items-center gap-14 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:pb-24 lg:pt-20">
+          <div className="min-w-0 animate-fade-up lg:col-span-6">
             <span className="inline-flex items-center gap-2 rounded-full border border-mint/25 bg-mint/[0.07] px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.16em] text-mint uppercase">
               <span className="h-1.5 w-1.5 rounded-full bg-mint animate-pulse-dot" />
               AI fintech terminal · Forex · Crypto · Stocks
@@ -216,7 +216,7 @@ export default async function HomePage() {
             </ul>
           </div>
 
-          <ScrollReveal className="animate-fade-up lg:col-span-6" delay={120}>
+          <ScrollReveal className="min-w-0 animate-fade-up lg:col-span-6" delay={120}>
             <TiltCard max={4}>
               <HeroDashboard quotes={heroQuotes} featured={featured} spark={btcRow.spark} />
             </TiltCard>
@@ -225,7 +225,7 @@ export default async function HomePage() {
 
         {/* stats strip */}
         <div className="border-y border-line bg-ink-2/60">
-          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 py-6 sm:px-6 lg:grid-cols-4 lg:px-8">
+          <div className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-3 px-4 py-6 sm:px-6 lg:grid-cols-4 lg:px-8">
             {STATS.map((s, i) => (
               <ScrollReveal key={s.label} delay={i * 70}>
                 <SpotlightCard className="card h-full px-5 py-6 sm:px-6">
@@ -251,7 +251,7 @@ export default async function HomePage() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-4 md:grid-cols-6">
+        <div className="mt-12 grid w-full min-w-0 gap-4 md:grid-cols-6">
           {/* AI signal engine */}
           <article className="card card-hover relative overflow-hidden p-6 md:col-span-4 sm:p-8">
             <div className="absolute -right-20 -top-20 h-56 w-56 rounded-full bg-mint/10 blur-3xl" aria-hidden="true" />
@@ -434,7 +434,7 @@ export default async function HomePage() {
 
       {/* ============================== AI ANALYST ============================== */}
       <section id="ai-analyst" className="relative scroll-mt-24 overflow-hidden border-y border-line bg-ink-2/50">
-        <div className="absolute right-[-200px] top-[-120px] -z-10 h-[480px] w-[480px] rounded-full bg-violet/10 blur-[120px]" aria-hidden="true" />
+        <div className="absolute right-[-200px] top-[-120px] -z-10 h-[480px] w-[min(480px,100vw)] rounded-full bg-violet/10 blur-[120px]" aria-hidden="true" />
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 sm:py-24 lg:grid-cols-2 lg:px-8">
           <div>
             <span className="eyebrow">AI Analyst</span>
@@ -627,7 +627,7 @@ export default async function HomePage() {
       <section className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-3xl border border-mint/20 bg-gradient-to-br from-[#0d1117] via-[#07090b] to-[#030405] px-6 py-14 text-center sm:px-12 sm:py-20">
           <div className="absolute inset-0 bg-grid opacity-50" aria-hidden="true" />
-          <div className="absolute left-1/2 top-0 h-64 w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-mint/[0.18] blur-[100px]" aria-hidden="true" />
+          <div className="absolute left-1/2 top-0 h-64 w-[min(600px,100vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-mint/[0.18] blur-[100px]" aria-hidden="true" />
           <div className="relative mx-auto max-w-2xl">
             <div className="mb-6 flex justify-center">
               <BlackVantLogo variant="horizontal" />

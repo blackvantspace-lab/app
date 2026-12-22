@@ -4,7 +4,7 @@ import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 
 const COLUMN_HEADING = "text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-300/80";
 const FOOTER_LINK =
-  "inline-flex min-h-[34px] items-center text-sm text-slate-400 transition-colors hover:text-white focus-visible:text-mint";
+  "inline-flex min-h-[40px] items-center text-sm text-slate-400 transition-colors hover:text-white focus-visible:text-mint";
 
 export function Footer() {
   return (
@@ -66,14 +66,14 @@ export function Footer() {
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-[11px] text-slate-500">
           <p>&copy; {new Date().getFullYear()} BlackVant Space</p>
-          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <a href="mailto:support@blackvant.space" className="transition-colors hover:text-white">Support</a>
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-2 gap-y-0">
+            <a href="mailto:support@blackvant.space" className="inline-flex min-h-[36px] items-center transition-colors hover:text-white">Support</a>
             <span aria-hidden="true">·</span>
-            <Link href="/privacy" className="transition-colors hover:text-white">Privacy</Link>
+            <Link href="/privacy" className="inline-flex min-h-[36px] items-center transition-colors hover:text-white">Privacy</Link>
             <span aria-hidden="true">·</span>
-            <Link href="/terms" className="transition-colors hover:text-white">Terms</Link>
+            <Link href="/terms" className="inline-flex min-h-[36px] items-center transition-colors hover:text-white">Terms</Link>
             <span aria-hidden="true">·</span>
-            <Link href="/risk-disclosure" className="transition-colors hover:text-white">Risk</Link>
+            <Link href="/risk-disclosure" className="inline-flex min-h-[36px] items-center transition-colors hover:text-white">Risk</Link>
           </nav>
         </div>
       </div>

@@ -29,11 +29,11 @@ export default async function TerminalPage() {
   const ranked = [...analyses].sort((a, b) => Math.abs(b.score) - Math.abs(a.score)).slice(0, 8);
 
   return (
-    <div className="relative overflow-x-clip">
+    <div className="relative w-full max-w-full overflow-x-clip">
       <div className="absolute inset-x-0 top-0 -z-10 h-[440px] bg-grid mask-fade-b opacity-60" aria-hidden="true" />
       <div className="absolute left-1/2 top-[-240px] -z-10 h-[480px] w-[min(900px,100vw)] -translate-x-1/2 rounded-full bg-[#00E5CC]/[0.08] blur-[130px]" aria-hidden="true" />
 
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <div className="mx-auto w-full max-w-7xl min-w-0 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Terminal" }]} />
 
         <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -57,9 +57,9 @@ export default async function TerminalPage() {
           </div>
         </header>
 
-        <section aria-label="Top signals" className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section aria-label="Top signals" className="mt-10 grid w-full min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {ranked.map((a) => (
-            <Link key={a.symbol} href={`/markets/${a.symbol}`} className="card card-hover block p-5">
+            <Link key={a.symbol} href={`/markets/${a.symbol}`} className="card card-hover block w-full max-w-full min-w-0 overflow-hidden p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-display text-lg font-bold text-white">{a.symbol}</p>
