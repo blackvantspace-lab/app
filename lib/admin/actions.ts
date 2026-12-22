@@ -605,3 +605,101 @@ export async function adjustAffiliateCommissionAction(
   revalidatePath("/members/affiliate");
   return { message: `Manual commission of ${commissionCredits} BVcredit added.` };
 }
+
+/**
+ * Credit Member Wallet Server Action.
+ *
+ * - Semakan requireAdmin() (role='admin' atau email dalam ADMIN_EMAILS).
+ * - Mencari user_id berdasarkan email (case-insensitive) menggunakan
+ *   supabase.auth.admin.listUsers() (atau lookup email ↔ id).
+ * - Memanggil RPC credit_wallet(p_user_id, p_wallet_type, p_amount, ...)
+ *   dengan entry_type='adjustment', idempotency_key='admin_credit:<uuid>'.
+ * - merekodkan ke admin_audit_log (admin_id, action='credit_member_wallet',
+ *   target_type='user', target_id=user_id, payload jsonb {email, wallet_type, amount, note}).
+ * - revalidate /members/admin dan papan strike kejayaan.
+ */
+export async function creditMemberWalletAction(
+  _prev: { error?: string; message?: string },
+  formData: FormData,
+): Promise<{ error?: string; message?: string }> {
+  const ctx = await requireAdminForAction();
+  if ("error" in ctx) return { error: ctx.error };
+  const { user, admin } = ctx;
+
+  const targetEmail = String(formData.get("targetEmail") ?? "").trim().toLowerCase();
+  const targetWallet = String(formData.get("targetWallet") ?? "").trim();
+  const amountRaw = formData.get("amount");
+  const note = String(formData.get("note") ?? "").trim() || null;
+
+  if (!targetEmail) return { error: "Member email is required." };
+  if (!targetWallet) return { error: "Target wallet type is required." };
+  if (!amountRaw || typeof amountRaw !== "string") return { error: "Amount is required." };
+  const amount = Number(amountRaw);
+  if (!Number.isInteger(amount) || amount < 1) return { error: "Amount must be a positive integer (BVcredit)." };
+
+  // Wallet type mapping (must match public.wallet_type enum values).
+  const walletMap: Record<string, string> = {
+    main: "main",
+    analisis: "analisis",
+    plugin: "plugin",
+    trading: "trading",
+  };
+  const walletType = walletMap[targetWallet];
+  if (!walletType) return { error: `Invalid wallet type: "${targetWallet}". Allowed: main, analisis, plugin, trading.` };
+
+  // Cari user_id berdasarkan email (case-insensitive).
+  let targetUser: { id: string; email?: string } | null = null;
+  let page = 1;
+  const perPage = 1000;
+  while (true) {
+    const { data: listed, error: listErr } = await admin.auth.admin.listUsers({
+      page,
+      perPage,
+    });
+    if (listErr) return { error: `Failed to list users: ${listErr.message}` };
+    const users = listed?.users ?? [];
+    const found = users.find(
+      (u: { id: string; email?: string | null }) => (u.email ?? "").toLowerCase() === targetEmail,
+    );
+    if (found) {
+      targetUser = { id: found.id, email: found.email };
+      break;
+    }
+    if (users.length < perPage) break;
+    page++;
+  }
+  if (!targetUser) return { error: `Member email "${targetEmail}" not found.` };
+
+  const idempotencyKey = `admin_credit:${crypto.randomUUID()}`;
+
+  // Panggil RPC credit_wallet (service_role hanya).
+  const { error: creditErr } = await admin.rpc("credit_wallet", {
+    p_user_id: targetUser.id,
+    p_wallet_type: walletType,
+    p_amount: amount,
+    p_entry_type: "adjustment",
+    p_idempotency_key: idempotencyKey,
+    p_ref_type: "admin_manual",
+    p_ref_id: String(targetUser.id),
+  });
+  if (creditErr) return { error: `Failed to credit wallet: ${creditErr.message}` };
+
+  // Rekod audit log.
+  await admin.from("admin_audit_log").insert({
+    admin_id: user.id,
+    action: "credit_member_wallet",
+    target_type: "user",
+    target_id: targetUser.id,
+    payload: JSON.stringify({
+      email: targetUser.email,
+      wallet_type: walletType,
+      amount,
+      note,
+    }),
+  });
+
+  revalidateAdmin();
+  return {
+    message: `Credited ${amount} BVcredit to ${targetWallet} wallet for ${targetUser.email ?? targetUser.id}.`,
+  };
+}
