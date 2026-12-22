@@ -11,7 +11,8 @@ export type NavIconName =
   | "history"
   | "profile"
   | "settings"
-  | "affiliate";
+  | "affiliate"
+  | "terminal";
 
 export type MembersNavItem = {
   href: string;
@@ -23,6 +24,7 @@ export type MembersNavItem = {
 
 export const MEMBERS_NAV: MembersNavItem[] = [
   { href: "/members", label: "Overview", icon: "dashboard" },
+  { href: "/terminal", label: "Terminal", icon: "terminal" },
   { href: "/members/ai-analyst", label: "BVsmart Analysis", icon: "ai" },
   { href: "/members/screener", label: "Market Screener", icon: "screener" },
   { href: "/members/watchlist", label: "Watchlist", icon: "watchlist" },
@@ -57,6 +59,7 @@ export const ICONS: Record<NavIconName, ComponentType<IconProps>> = {
   profile: (p) => <I {...p}><path d="M20 21a8 8 0 0 0-16 0" /><circle cx="12" cy="8" r="4" /></I>,
   settings: (p) => <I {...p}><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 1-2.1-.08l-.15-.09a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.2a2 2 0 0 1-1 1.72l-.15.1a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2.1-.08l.15.08a2 2 0 0 1 1 1.74V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 1 2.1.08l.15.09a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.2a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2.1.08l-.15-.09a2 2 0 0 1-1-1.74V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></I>,
   affiliate: (p) => <I {...p}><circle cx="6" cy="12" r="3" /><circle cx="18" cy="6" r="3" /><circle cx="18" cy="18" r="3" /><path d="M8.6 10.7l6.8-3.4M8.6 13.3l6.8 3.4" /></I>,
+  terminal: (p) => <I {...p}><path d="M7 3v3M7 15v3M17 5v2M17 14v4" /><rect x="5" y="6" width="4" height="9" rx="1" /><rect x="15" y="7" width="4" height="7" rx="1" /></I>,
 };
 
 export function NavIcon({ name, className }: { name: NavIconName; className?: string }) {

@@ -78,11 +78,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
   }, []);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  const terminalHref = isAuthenticated
-    ? "/members"
-    : refCode
-      ? `/register?ref=${encodeURIComponent(refCode)}`
-      : "/login?next=/members";
+  const terminalHref = refCode ? `/terminal?ref=${encodeURIComponent(refCode)}` : "/terminal";
   const marketsActive = pathname.startsWith("/markets");
 
   return (

@@ -42,7 +42,7 @@ function ActionCard({
   cta,
 }: {
   href: string;
-  icon: "ai" | "screener" | "wallet" | "affiliate";
+  icon: "ai" | "screener" | "wallet" | "affiliate" | "terminal";
   title: string;
   description: string;
   cta: string;
@@ -146,7 +146,10 @@ export default async function MembersDashboardPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/members/ai-analyst" className="btn btn-primary min-h-[44px] !py-2.5">
+            <Link href="/terminal" className="btn btn-primary min-h-[44px] !py-2.5">
+              Open Terminal →
+            </Link>
+            <Link href="/members/ai-analyst" className="btn btn-ghost min-h-[44px] !py-2.5">
               Open BVsmart Analysis
             </Link>
             <Link href="/members/wallet" className="btn btn-ghost min-h-[44px] !py-2.5">
@@ -246,6 +249,7 @@ export default async function MembersDashboardPage() {
               </h2>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
+              <ActionCard href="/terminal" icon="terminal" title="Terminal" description="Open the chart workspace with live-style market monitoring and signal context." cta="Open Terminal" />
               <ActionCard href="/members/ai-analyst" icon="ai" title="BVsmart Analysis" description="Ask the BlackVant engine about any instrument, setup or market condition." cta="Open AI Analyst" />
               <ActionCard href="/members/screener" icon="screener" title="Market Screener" description="Scan forex, crypto and stocks for the strongest signals across the engine." cta="Open screener" />
               <ActionCard href="/members/wallet" icon="wallet" title="Wallet & Transfers" description="Manage all four BVcredit wallets, top-ups and transfers in one place." cta="Open wallets" />
