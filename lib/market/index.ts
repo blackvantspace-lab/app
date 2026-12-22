@@ -77,8 +77,8 @@ export async function getQuote(symbol: string) {
       if (selection.provider === "Binance") return await getBinanceQuote(inst);
       if (selection.provider === "TwelveData") return await getTwelveQuote(inst);
       if (selection.provider === "Finnhub") return await getFinnhubQuote(inst);
-    } catch {
-      // Fall back to demo data when a provider is unavailable, rate-limited or errors.
+    } catch (err) {
+      console.warn("[market:quote] fallback demo", inst.symbol, selection.provider, err instanceof Error ? err.message : String(err));
     }
     return demoQuoteFor(inst);
   });
@@ -101,8 +101,8 @@ export async function getQuotes(symbols?: string[]) {
         result.set(quote.symbol, quote);
         CACHE.set(`quote:${quote.symbol}`, { expires: Date.now() + CRYPTO_TTL_MS, value: quote });
       }
-    } catch {
-      // fall through to per-symbol fallback
+    } catch (err) {
+      console.warn("[market:quotes] binance fallback demo", err instanceof Error ? err.message : String(err));
     }
   }
 
@@ -165,8 +165,8 @@ export async function getHistory(symbol: string, timeframeInput?: string | null,
           updatedAt: Date.now(),
         };
       }
-    } catch {
-      // Fall back to demo data when a provider is unavailable, rate-limited or errors.
+    } catch (err) {
+      console.warn("[market:history] fallback demo", inst.symbol, selection.provider, err instanceof Error ? err.message : String(err));
     }
     return {
       symbol: inst.symbol,

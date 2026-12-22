@@ -13,11 +13,11 @@ const PAIRS: Record<string, string> = {
 const INTERVALS: Record<Timeframe, string> = { "1H": "1h", "4H": "4h", "1D": "1d" };
 
 function restBase(): string {
-  return process.env.BINANCE_REST_BASE || process.env.BINANCE_BASE_URL || "https://api.binance.com";
+  return process.env.BINANCE_REST_BASE || process.env.BINANCE_BASE_URL || "https://data-api.binance.vision";
 }
 
 export function binanceWsBase(): string {
-  return process.env.NEXT_PUBLIC_BINANCE_WS_BASE || process.env.BINANCE_WS_BASE || "wss://stream.binance.com:9443";
+  return process.env.NEXT_PUBLIC_BINANCE_WS_BASE || process.env.BINANCE_WS_BASE || "wss://data-stream.binance.vision";
 }
 
 export function isBinanceSupported(symbol: string): boolean {
