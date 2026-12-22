@@ -3,12 +3,17 @@ import { DISCLAIMER_TEXT } from "@/lib/seo";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
 
+const COLUMN_HEADING = "text-[11px] font-semibold uppercase tracking-[0.16em] text-[#94a3b8]";
+const FOOTER_LINK =
+  "inline-flex min-h-[44px] items-center text-sm text-muted transition-colors hover:text-mint focus-visible:text-mint";
+
 export function Footer() {
   return (
     <footer className="relative mt-24 border-t border-line bg-ink-2/60">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-12">
-          <div className="sm:col-span-2 md:col-span-4">
+        <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2 md:gap-8 lg:grid-cols-12 lg:gap-10">
+          {/* Brand */}
+          <div className="order-1 md:order-1 md:col-span-2 lg:col-span-4">
             <Link href="/" aria-label="BlackVant home" className="inline-flex">
               <BlackVantLogo variant="full" size={148} className="h-auto" />
             </Link>
@@ -25,32 +30,68 @@ export function Footer() {
             </div>
           </div>
 
-          <nav className="md:col-span-2" aria-label="Platform">
-            <p className="label">Platform</p>
-            <ul className="mt-4 space-y-2.5 text-sm text-muted">
-              <li><Link href="/markets" className="transition-colors hover:text-mint">Markets</Link></li>
-              <li><Link href="/screener" className="transition-colors hover:text-mint">Screener</Link></li>
-              <li><Link href="/ai" className="transition-colors hover:text-mint">AI Analyst</Link></li>
-              <li><Link href="/terminal" className="transition-colors hover:text-mint">Terminal</Link></li>
-              <li><Link href="/pricing" className="transition-colors hover:text-mint">Pricing</Link></li>
-              <li><Link href="/community" className="transition-colors hover:text-mint">Community</Link></li>
-              <li><Link href="/register" className="transition-colors hover:text-mint">Create account</Link></li>
+          {/* Support */}
+          <nav className="order-2 md:order-5 md:col-span-1 lg:order-5 lg:col-span-2" aria-label="Support">
+            <p className={COLUMN_HEADING}>SUPPORT</p>
+            <ul className="mt-3 text-sm text-muted">
+              <li>
+                <a href="mailto:support@blackvant.space" className={FOOTER_LINK}>
+                  Contact Support
+                </a>
+              </li>
+            </ul>
+
+            <div className="mt-3 w-full min-w-0 rounded-xl border border-line bg-white/[0.02] p-3 lg:p-2">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-faint">Email</p>
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                <a
+                  href="mailto:support@blackvant.space"
+                  className="whitespace-nowrap text-[11px] font-medium text-fg transition-colors hover:text-mint focus-visible:text-mint sm:text-xs lg:text-[9px] xl:text-[10px]"
+                >
+                  support@blackvant.space
+                </a>
+                <CopyEmailButton email="support@blackvant.space" />
+              </div>
+            </div>
+
+            <ul className="mt-1 text-sm text-muted">
+              <li>
+                <a href="#risk-disclaimer" className={FOOTER_LINK}>
+                  Risk Disclaimer
+                </a>
+              </li>
             </ul>
           </nav>
 
-          <nav className="md:col-span-2" aria-label="Market categories">
-            <p className="label">Markets</p>
-            <ul className="mt-4 space-y-2.5 text-sm text-muted">
-              <li><Link href="/markets?market=forex" className="transition-colors hover:text-mint">Forex</Link></li>
-              <li><Link href="/markets?market=crypto" className="transition-colors hover:text-mint">Crypto</Link></li>
-              <li><Link href="/markets?market=stocks" className="transition-colors hover:text-mint">Stocks</Link></li>
-              <li><Link href="/screener" className="transition-colors hover:text-mint">Signal screener</Link></li>
+          {/* Platform */}
+          <nav className="order-3 md:order-2 md:col-span-1 lg:order-2 lg:col-span-2" aria-label="Platform">
+            <p className={COLUMN_HEADING}>PLATFORM</p>
+            <ul className="mt-3 text-sm text-muted">
+              <li><Link href="/markets" className={FOOTER_LINK}>Markets</Link></li>
+              <li><Link href="/screener" className={FOOTER_LINK}>Screener</Link></li>
+              <li><Link href="/ai" className={FOOTER_LINK}>AI Analyst</Link></li>
+              <li><Link href="/terminal" className={FOOTER_LINK}>Terminal</Link></li>
+              <li><Link href="/pricing" className={FOOTER_LINK}>Pricing</Link></li>
+              <li><Link href="/community" className={FOOTER_LINK}>Community</Link></li>
+              <li><Link href="/register" className={FOOTER_LINK}>Create account</Link></li>
             </ul>
           </nav>
 
-          <div className="md:col-span-2">
-            <p className="label">Developers</p>
-            <ul className="mt-4 space-y-2.5 text-sm text-muted">
+          {/* Markets */}
+          <nav className="order-4 md:order-3 md:col-span-1 lg:order-3 lg:col-span-2" aria-label="Market categories">
+            <p className={COLUMN_HEADING}>MARKETS</p>
+            <ul className="mt-3 text-sm text-muted">
+              <li><Link href="/markets?market=forex" className={FOOTER_LINK}>Forex</Link></li>
+              <li><Link href="/markets?market=crypto" className={FOOTER_LINK}>Crypto</Link></li>
+              <li><Link href="/markets?market=stocks" className={FOOTER_LINK}>Stocks</Link></li>
+              <li><Link href="/screener" className={FOOTER_LINK}>Signal screener</Link></li>
+            </ul>
+          </nav>
+
+          {/* Developers */}
+          <div className="order-5 md:order-4 md:col-span-1 lg:order-4 lg:col-span-2">
+            <p className={COLUMN_HEADING}>DEVELOPERS</p>
+            <ul className="mt-3 space-y-2.5 text-sm text-muted">
               <li><code className="num break-all text-xs text-fg/80">GET /api/market</code></li>
               <li><code className="num break-all text-xs text-fg/80">GET /api/analyze?symbol=BTCUSD</code></li>
               <li><code className="num break-all text-xs text-fg/80">POST /api/ai</code></li>
@@ -60,33 +101,6 @@ export function Footer() {
             </p>
           </div>
 
-          <nav className="md:col-span-2" aria-label="Support">
-            <p className="label">Support</p>
-            <ul className="mt-4 space-y-2.5 text-sm text-muted">
-              <li>
-                <a href="mailto:support@blackvant.space" className="transition-colors hover:text-mint focus-visible:text-mint">
-                  Contact Support
-                </a>
-              </li>
-              <li>
-                <a href="#risk-disclaimer" className="transition-colors hover:text-mint focus-visible:text-mint">
-                  Risk Disclaimer
-                </a>
-              </li>
-            </ul>
-            <div className="mt-4 rounded-xl border border-line bg-white/[0.02] p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-faint">Email</p>
-              <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                <a
-                  href="mailto:support@blackvant.space"
-                  className="break-all text-sm font-medium text-fg transition-colors hover:text-mint focus-visible:text-mint"
-                >
-                  support@blackvant.space
-                </a>
-                <CopyEmailButton email="support@blackvant.space" />
-              </div>
-            </div>
-          </nav>
         </div>
 
         <div id="risk-disclaimer" className="mt-12 scroll-mt-24 rounded-2xl border border-line bg-white/[0.02] p-5">

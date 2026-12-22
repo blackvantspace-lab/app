@@ -41,7 +41,7 @@ export function CopyEmailButton({ email }: { email: string }) {
         type="button"
         onClick={copy}
         aria-label={`Copy ${email}`}
-        className="rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-[10px] font-semibold text-muted transition hover:border-mint/30 hover:text-mint focus-visible:border-mint/40 focus-visible:text-mint"
+        className="shrink-0 rounded-full border border-line bg-white/[0.03] px-1.5 py-0.5 text-[9px] font-semibold text-muted transition hover:border-mint/30 hover:text-mint focus-visible:border-mint/40 focus-visible:text-mint"
       >
         {copied ? "Copied!" : "Copy"}
       </button>
