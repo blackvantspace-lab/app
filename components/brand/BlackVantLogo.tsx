@@ -7,6 +7,8 @@ type BlackVantLogoProps = {
   variant?: BlackVantLogoVariant;
   /** Emblem diameter in CSS pixels for mark/full variants. */
   size?: number;
+  /** Compact horizontal lockup for constrained rails (e.g. members sidebar). */
+  compact?: boolean;
   showSubtitle?: boolean;
   className?: string;
   wordmarkClassName?: string;
@@ -42,6 +44,7 @@ function EmblemImage({
 export function BlackVantLogo({
   variant = "horizontal",
   size,
+  compact = false,
   showSubtitle = true,
   className,
   wordmarkClassName,
@@ -65,17 +68,27 @@ export function BlackVantLogo({
       <span
         role="img"
         aria-label="BlackVant — AI Market Intelligence"
-        className={cn("inline-flex min-w-0 max-w-full items-center gap-2.5 sm:gap-3", className)}
+        className={cn(
+          "inline-flex min-w-0 max-w-full items-center",
+          compact ? "gap-2" : "gap-2.5 sm:gap-3",
+          className,
+        )}
       >
         <EmblemImage
-          size={36}
+          size={compact ? 28 : 36}
           priority={priority}
-          className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9"
+          className={
+            compact
+              ? "h-7 w-7 shrink-0 object-contain"
+              : "h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9"
+          }
         />
         <span aria-hidden="true" className="flex min-w-0 flex-col justify-center">
           <span
             className={cn(
-              "whitespace-nowrap font-display text-sm leading-none font-bold tracking-[0.18em] text-white uppercase sm:text-base",
+              compact
+                ? "whitespace-nowrap font-display text-[13px] leading-none font-bold tracking-[0.16em] text-white uppercase"
+                : "whitespace-nowrap font-display text-sm leading-none font-bold tracking-[0.18em] text-white uppercase sm:text-base",
               wordmarkClassName,
             )}
           >

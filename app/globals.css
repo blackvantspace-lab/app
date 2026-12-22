@@ -328,6 +328,16 @@
   html {
     scroll-behavior: auto;
   }
+  /* Custom cursor is fully disabled for reduced motion */
+  .bv-cursor {
+    display: none !important;
+  }
+  html.bv-cursor-on,
+  html.bv-cursor-on body,
+  html.bv-cursor-on a,
+  html.bv-cursor-on button {
+    cursor: auto !important;
+  }
 }
 
 /* Custom cursor (desktop only; enabled by JS when pointer:fine + no reduced motion) */

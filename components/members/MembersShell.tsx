@@ -210,10 +210,10 @@ export function MembersShell({
 
   const brandHeaderLeft = (
     <>
-      <Link href="/" aria-label="BlackVant home" className="flex min-w-0 shrink-0 items-center overflow-hidden">
-        <BlackVantLogo variant="horizontal" showSubtitle={false} wordmarkClassName="text-sm" />
+      <Link href="/" aria-label="BlackVant home" className="flex min-w-0 items-center overflow-hidden">
+        <BlackVantLogo variant="horizontal" compact showSubtitle={false} />
       </Link>
-      <span className="hidden shrink-0 items-center rounded-full border border-mint/25 bg-mint/10 px-1.5 py-0.5 text-[9px] leading-none font-semibold tracking-[0.1em] whitespace-nowrap text-mint min-[420px]:inline-flex">
+      <span className="hidden shrink-0 items-center whitespace-nowrap rounded-full border border-mint/25 bg-mint/10 px-1.5 py-0.5 text-[9px] font-semibold leading-none tracking-[0.1em] text-mint min-[420px]:inline-flex">
         MEMBERS AREA
       </span>
     </>
@@ -247,13 +247,13 @@ export function MembersShell({
   );
 
   const sidebarHeader = (
-    <div className="flex h-16 shrink-0 items-center justify-between gap-2 overflow-hidden border-b border-white/10 px-4">
+    <div className="flex h-16 shrink-0 items-center justify-between gap-2 overflow-hidden border-b border-white/10 px-3">
       {brandHeaderLeft}
     </div>
   );
 
   const drawerHeader = (
-    <div className="flex h-16 shrink-0 items-center justify-between gap-2 overflow-hidden border-b border-white/10 px-4">
+    <div className="flex h-16 shrink-0 items-center justify-between gap-2 overflow-hidden border-b border-white/10 px-3">
       <div className="flex min-w-0 items-center gap-2 overflow-hidden">{brandHeaderLeft}</div>
       <button
         type="button"
@@ -299,7 +299,7 @@ export function MembersShell({
       )}
 
       <div className="flex h-[100dvh] min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-line bg-[#030405] px-4 lg:px-6">
+        <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#030405] px-4 lg:px-6">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"

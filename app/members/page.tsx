@@ -201,15 +201,16 @@ export default async function MembersDashboardPage() {
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <p className="label max-w-[165px] leading-snug">{wallet.name}</p>
                     <div className="flex shrink-0 flex-wrap justify-end gap-1">
-                      {wallet.primary && (
+                      {wallet.primary ? (
                         <span className="rounded-full border border-mint/35 bg-mint/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-mint">
                           PRIMARY
                         </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-mint/20 bg-mint/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-mint">
+                          <span className="h-1.5 w-1.5 rounded-full bg-mint" />
+                          ACTIVE
+                        </span>
                       )}
-                      <span className="inline-flex items-center gap-1 rounded-full border border-mint/20 bg-mint/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-mint">
-                        <span className="h-1.5 w-1.5 rounded-full bg-mint" />
-                        ACTIVE
-                      </span>
                     </div>
                   </div>
                   <p className="mt-4 font-display text-2xl font-bold tracking-tight text-white">
@@ -234,7 +235,7 @@ export default async function MembersDashboardPage() {
 
       {/* Recent transactions + quick actions */}
       <div className="grid w-full max-w-full min-w-0 gap-6 lg:grid-cols-2">
-        <section className="card w-full max-w-full min-w-0 overflow-hidden p-4 sm:p-6" aria-labelledby="recent-transactions-heading">
+        <section className="card flex h-full w-full max-w-full min-w-0 flex-col overflow-hidden p-4 sm:p-6" aria-labelledby="recent-transactions-heading">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="label">Wallet activity</p>
@@ -248,7 +249,7 @@ export default async function MembersDashboardPage() {
           </div>
 
           {transactions.length === 0 ? (
-            <div className="mt-5 w-full max-w-full whitespace-normal break-words rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-center sm:p-6">
+            <div className="mt-5 flex w-full max-w-full flex-1 flex-col items-center justify-center whitespace-normal break-words rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-center sm:p-6">
               <p className="text-sm text-muted">
                 No transactions yet. Transfer BVcredit from your Main Wallet or request a top-up.
               </p>
@@ -257,7 +258,7 @@ export default async function MembersDashboardPage() {
               </Link>
             </div>
           ) : (
-            <ul className="mt-5 divide-y divide-line">
+            <ul className="mt-5 flex-1 divide-y divide-line">
               {transactions.map((tx) => {
                 const amount = Number(tx.amount_credits ?? 0);
                 const positive = amount >= 0;
@@ -288,7 +289,7 @@ export default async function MembersDashboardPage() {
           )}
         </section>
 
-        <section className="card w-full max-w-full min-w-0 overflow-hidden p-4 sm:p-6" aria-labelledby="quick-actions-heading">
+        <section className="card flex h-full w-full max-w-full min-w-0 flex-col overflow-hidden p-4 sm:p-6" aria-labelledby="quick-actions-heading">
           <div>
             <p className="label">Shortcuts</p>
             <h2 id="quick-actions-heading" className="mt-2 font-display text-xl font-semibold text-white">
@@ -321,7 +322,7 @@ export default async function MembersDashboardPage() {
               Invite &amp; Earn (Affiliate)
             </Link>
           </div>
-          <p className="mt-4 text-xs leading-relaxed text-faint">
+          <p className="mt-auto pt-4 text-xs leading-relaxed text-faint">
             BVsmart Analysis uses BVcredit from your BVsmart Analysis Wallet. Transfer from Main Wallet before your
             first AI Analyst message.
           </p>

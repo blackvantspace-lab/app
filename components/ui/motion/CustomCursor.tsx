@@ -30,7 +30,7 @@ export function CustomCursor() {
       ry += (my - ry) * 0.18;
       dot.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%) scale(${active ? 0.7 : 1})`;
       ring.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%) scale(${active ? 1.6 : 1})`;
-      dot.style.opacity = visible ? "0.55" : "0";
+      dot.style.opacity = visible ? "0.5" : "0";
       ring.style.opacity = visible ? "0.32" : "0";
       raf = requestAnimationFrame(render);
     };
@@ -86,7 +86,7 @@ export function CustomCursor() {
       <div
         ref={dotRef}
         aria-hidden="true"
-        className="bv-cursor pointer-events-none fixed left-0 top-0 z-[100] hidden h-1 w-1 rounded-full bg-mint mix-blend-screen [will-change:transform,opacity] md:block"
+        className="bv-cursor pointer-events-none fixed left-0 top-0 z-[100] hidden h-1.5 w-1.5 rounded-full bg-mint mix-blend-screen shadow-[0_0_10px_2px_rgba(0,229,204,0.25)] transition-opacity duration-150 [will-change:transform,opacity] md:block"
         style={{ opacity: 0 }}
       />
       <div
