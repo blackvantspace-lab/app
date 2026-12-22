@@ -6,6 +6,10 @@ export const FINNHUB_PROVIDER = "Finnhub" as const;
 const RESOLUTION: Record<Timeframe, string> = { "1H": "60", "4H": "240", "1D": "D" };
 const CACHE = new Map<string, { expires: number; value: unknown }>();
 const FINNHUB_TTL_MS = 120_000;
+const UNSUPPORTED_TTL_MS = 10 * 60_000;
+// Remember endpoints/symbols the current plan rejects with 403 so one unsupported
+// asset class (for example FX candles on the free plan) does not poison other markets.
+const UNSUPPORTED = new Map<string, number>();
 
 const FOREX_FINNHUB_MAP: Record<string, string> = {
   EURUSD: "OANDA:EUR_USD",
@@ -35,11 +39,25 @@ export function isFinnhubSupported(inst: Pick<Instrument, "symbol" | "market">):
   return false;
 }
 
+function finnhubSymbols(inst: Instrument): string[] {
+  if (inst.market === "stocks") return [inst.symbol.toUpperCase()];
+  if (inst.market === "crypto") {
+    const mapped = CRYPTO_FINNHUB_MAP[inst.symbol.toUpperCase()];
+    return mapped ? [mapped] : [];
+  }
+  if (inst.market === "forex") {
+    const primary = FOREX_FINNHUB_MAP[inst.symbol.toUpperCase()];
+    if (!primary) return [];
+    const alt = primary.startsWith("OANDA:")
+      ? primary.replace("OANDA:", "FX:")
+      : primary.replace("FX:", "OANDA:");
+    return [primary, alt];
+  }
+  return [];
+}
+
 function finnhubSymbol(inst: Instrument): string | null {
-  if (inst.market === "stocks") return inst.symbol.toUpperCase();
-  if (inst.market === "crypto") return CRYPTO_FINNHUB_MAP[inst.symbol.toUpperCase()] ?? null;
-  if (inst.market === "forex") return FOREX_FINNHUB_MAP[inst.symbol.toUpperCase()] ?? null;
-  return null;
+  return finnhubSymbols(inst)[0] ?? null;
 }
 
 function roundTo(value: number, decimals: number): number {
@@ -70,18 +88,46 @@ interface FinnhubCandles {
 async function fetchFinnhubSeries(inst: Instrument, tf: Timeframe, limit: number): Promise<Candle[]> {
   const key = process.env.FINNHUB_API_KEY;
   if (!key) throw new Error("FINNHUB_API_KEY missing");
-  const symbol = finnhubSymbol(inst);
-  if (!symbol) throw new Error(`Finnhub unsupported symbol: ${inst.symbol}`);
+  const symbols = finnhubSymbols(inst);
+  if (!symbols.length) throw new Error(`Finnhub unsupported symbol: ${inst.symbol}`);
 
   const step = tf === "1D" ? 86_400 : tf === "4H" ? 4 * 3_600 : 3_600;
   const to = Math.floor(Date.now() / 1000);
   const from = to - step * Math.max(60, Math.min(limit, 500));
   const path =
     inst.market === "stocks" ? "stock" : inst.market === "crypto" ? "crypto" : "forex";
-  const url = `https://finnhub.io/api/v1/${path}/candle?symbol=${encodeURIComponent(symbol)}&resolution=${RESOLUTION[tf]}&from=${from}&to=${to}&token=${encodeURIComponent(key)}`;
-  const data = await fetchJson<FinnhubCandles>(url);
-  if (data.s !== "ok" || !data.t || !data.c || data.c.length < 20) {
-    throw new Error(`Finnhub candle unavailable: ${data.s ?? "unknown"}`);
+  const capabilityKey = `${path}:${inst.market}`;
+  const unsupportedUntil = UNSUPPORTED.get(capabilityKey) ?? 0;
+  if (unsupportedUntil > Date.now()) throw new Error("Finnhub HTTP 403 (endpoint unsupported on this plan)");
+  if (unsupportedUntil && unsupportedUntil <= Date.now()) UNSUPPORTED.delete(capabilityKey);
+
+  let data: FinnhubCandles | null = null;
+  const failures: string[] = [];
+  let saw403 = false;
+  let saw429 = false;
+  for (const symbol of symbols) {
+    try {
+      const url = `https://finnhub.io/api/v1/${path}/candle?symbol=${encodeURIComponent(symbol)}&resolution=${RESOLUTION[tf]}&from=${from}&to=${to}&token=${encodeURIComponent(key)}`;
+      const candidate = await fetchJson<FinnhubCandles>(url);
+      if (candidate.s === "ok" && candidate.t && candidate.c && candidate.c.length >= 20) {
+        data = candidate;
+        break;
+      }
+      failures.push(candidate.s ?? "empty");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "error";
+      if (/\b403\b/.test(message)) saw403 = true;
+      if (/\b429\b/.test(message)) saw429 = true;
+      failures.push(message);
+    }
+  }
+  if (!data || !data.t || !data.c) {
+    if (saw429) throw new Error("Finnhub HTTP 429");
+    if (saw403) {
+      UNSUPPORTED.set(capabilityKey, Date.now() + UNSUPPORTED_TTL_MS);
+      throw new Error("Finnhub HTTP 403 (endpoint unsupported on this plan)");
+    }
+    throw new Error(`Finnhub candle unavailable (${failures.join("; ")})`);
   }
   const candles = data.t
     .map((t, i) => ({
@@ -137,25 +183,31 @@ export async function getFinnhubQuote(inst: Instrument): Promise<Quote> {
   const hit = CACHE.get(cacheKey);
   if (hit && hit.expires > Date.now()) return hit.value as Quote;
 
-  const symbol = finnhubSymbol(inst);
-  if (!symbol) throw new Error(`Finnhub unsupported symbol: ${inst.symbol}`);
+  const symbols = finnhubSymbols(inst);
+  if (!symbols.length) throw new Error(`Finnhub unsupported symbol: ${inst.symbol}`);
 
   let price = 0;
   let prevClose = 0;
   let high = 0;
   let low = 0;
   let changePct = 0;
-  try {
-    const q = await fetchJson<FinnhubQuoteResponse>(
-      `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(symbol)}&token=${encodeURIComponent(key)}`,
-    );
-    price = Number(q.c) || 0;
-    prevClose = Number(q.pc) || price;
-    high = Number(q.h) || price;
-    low = Number(q.l) || price;
-    changePct = Number(q.dp ?? 0);
-  } catch {
-    price = 0;
+  for (const symbol of symbols) {
+    try {
+      const q = await fetchJson<FinnhubQuoteResponse>(
+        `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(symbol)}&token=${encodeURIComponent(key)}`,
+      );
+      const candidatePrice = Number(q.c) || 0;
+      if (candidatePrice > 0) {
+        price = candidatePrice;
+        prevClose = Number(q.pc) || candidatePrice;
+        high = Number(q.h) || candidatePrice;
+        low = Number(q.l) || candidatePrice;
+        changePct = Number(q.dp ?? 0);
+        break;
+      }
+    } catch {
+      // try the next symbol variant; history fallback handles forex/crypto if quote is unsupported
+    }
   }
 
   if (price <= 0) {

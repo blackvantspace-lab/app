@@ -5,13 +5,16 @@ export const TWELVEDATA_PROVIDER = "TwelveData" as const;
 
 const INTERVALS = { "1H": "1h", "4H": "4h", "1D": "1day" } as const;
 const CACHE = new Map<string, { expires: number; value: unknown }>();
+const INFLIGHT = new Map<string, Promise<Candle[]>>();
 const REQUEST_TIMES: number[] = [];
 const WINDOW_MS = 60_000;
-// Leave headroom below the free-tier 8 credits/minute limit.
-const MAX_PER_MINUTE = Number(process.env.TWELVEDATA_RATE_LIMIT_PER_MIN ?? 6) || 6;
+// The free tier allows 8 credits/minute. Keep a conservative per-instance budget so
+// server-rendered pages and API routes across function instances never exhaust it.
+const MAX_PER_MINUTE = Number(process.env.TWELVEDATA_RATE_LIMIT_PER_MIN ?? 2) || 2;
 const TWELVE_TTL_MS = 120_000;
 const TWELVE_SERIES_SIZE = 260;
 const TWELVE_REVALIDATE_SECONDS = 120;
+const STALE_GRACE_MS = 30_000;
 
 export function getTwelveDataKey(): string | undefined {
   // Server-only env; never read through NEXT_PUBLIC_* and never expose to client components.
@@ -59,7 +62,7 @@ interface TwelveSeries {
 async function fetchTwelveSeries(inst: Instrument, tf: keyof typeof INTERVALS): Promise<Candle[]> {
   const key = getTwelveDataKey();
   if (!key) throw new Error("TWELVEDATA_API_KEY missing");
-  if (!allowRequest()) throw new Error("TwelveData rate limit budget reached");
+  if (!allowRequest()) throw new Error("TwelveData local budget reached");
 
   const symbol = toTwelveDataSymbol(inst);
   const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${INTERVALS[tf]}&outputsize=${TWELVE_SERIES_SIZE}&timezone=UTC&apikey=${encodeURIComponent(key)}`;
@@ -109,8 +112,23 @@ export async function getTwelveHistory(inst: Instrument, tf: keyof typeof INTERV
   if (hit && hit.expires > Date.now()) {
     candles = hit.value as Candle[];
   } else {
-    candles = await getCachedTwelveSeries(inst, tf);
-    CACHE.set(cacheKey, { expires: Date.now() + TWELVE_TTL_MS, value: candles });
+    try {
+      const flightKey = `${inst.symbol}:${tf}`;
+      let pending = INFLIGHT.get(flightKey);
+      if (!pending) {
+        pending = getCachedTwelveSeries(inst, tf).finally(() => INFLIGHT.delete(flightKey));
+        INFLIGHT.set(flightKey, pending);
+      }
+      candles = await pending;
+      CACHE.set(cacheKey, { expires: Date.now() + TWELVE_TTL_MS, value: candles });
+    } catch (error) {
+      // Serve the last known delayed series briefly instead of dropping straight to demo.
+      if (hit) {
+        CACHE.set(cacheKey, { expires: Date.now() + STALE_GRACE_MS, value: hit.value });
+        return (hit.value as Candle[]).slice(-Math.max(20, Math.min(limit, TWELVE_SERIES_SIZE)));
+      }
+      throw error;
+    }
   }
   const safeLimit = Math.max(20, Math.min(limit, TWELVE_SERIES_SIZE));
   return candles.slice(-safeLimit);

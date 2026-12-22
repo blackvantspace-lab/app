@@ -6,6 +6,7 @@ import { getTwelveHistory, getTwelveQuote, hasTwelveDataKey } from "./providers/
 import { getFinnhubHistory, getFinnhubQuote, hasFinnhubKey, isFinnhubSupported } from "./providers/finnhub";
 
 export type ProviderName = "Binance" | "TwelveData" | "Finnhub" | "Demo";
+type Operation = "quote" | "history";
 
 // Failover order per asset class. Unconfigured providers are skipped at runtime.
 export const PROVIDER_CHAINS: Record<"crypto" | "forex" | "stocks", ProviderName[]> = {
@@ -17,13 +18,13 @@ export const PROVIDER_CHAINS: Record<"crypto" | "forex" | "stocks", ProviderName
 type CooldownState = { until: number; reason: string };
 type CacheEntry = { expires: number; value: unknown };
 type RouterGlobals = {
-  __bvProviderCooldowns?: Map<ProviderName, CooldownState>;
+  __bvProviderCooldowns?: Map<string, CooldownState>;
   __bvRouterQuoteCache?: Map<string, CacheEntry>;
   __bvRouterHistoryCache?: Map<string, CacheEntry>;
 };
 
 const globals = globalThis as unknown as RouterGlobals;
-const COOLDOWNS = globals.__bvProviderCooldowns ?? new Map<ProviderName, CooldownState>();
+const COOLDOWNS = globals.__bvProviderCooldowns ?? new Map<string, CooldownState>();
 const QUOTE_CACHE = globals.__bvRouterQuoteCache ?? new Map<string, CacheEntry>();
 const HISTORY_CACHE = globals.__bvRouterHistoryCache ?? new Map<string, CacheEntry>();
 globals.__bvProviderCooldowns = COOLDOWNS;
@@ -52,25 +53,44 @@ function providerApplies(provider: ProviderName, inst: Instrument): boolean {
   return false;
 }
 
-export function isProviderCoolingDown(provider: ProviderName): boolean {
-  const entry = COOLDOWNS.get(provider);
-  if (!entry) return false;
+function cooldownKey(provider: ProviderName, market?: string, operation?: Operation): string {
+  return market && operation ? `${provider}:${operation}:${market}` : provider;
+}
+
+function activeCooldown(key: string): CooldownState | null {
+  const entry = COOLDOWNS.get(key);
+  if (!entry) return null;
   if (entry.until <= Date.now()) {
-    COOLDOWNS.delete(provider);
-    return false;
+    COOLDOWNS.delete(key);
+    return null;
   }
-  return true;
+  return entry;
+}
+
+/**
+ * A provider is cooled down either globally (rate limit, quota, auth, network)
+ * or for a specific operation + asset class (403 plan/symbol restriction).
+ */
+export function isProviderCoolingDown(provider: ProviderName, market?: string, operation: Operation = "quote"): boolean {
+  if (activeCooldown(cooldownKey(provider))) return true;
+  if (market && activeCooldown(cooldownKey(provider, market, operation))) return true;
+  return false;
 }
 
 export function getProviderCooldownRemaining(provider: ProviderName): number {
-  const entry = COOLDOWNS.get(provider);
+  const entry = activeCooldown(cooldownKey(provider));
   if (!entry) return 0;
   return Math.max(0, entry.until - Date.now());
 }
 
 export function clearProviderCooldown(provider?: ProviderName): void {
-  if (provider) COOLDOWNS.delete(provider);
-  else COOLDOWNS.clear();
+  if (!provider) {
+    COOLDOWNS.clear();
+    return;
+  }
+  for (const key of Array.from(COOLDOWNS.keys())) {
+    if (key === provider || key.startsWith(`${provider}:`)) COOLDOWNS.delete(key);
+  }
 }
 
 function errorText(error: unknown): string {
@@ -78,29 +98,50 @@ function errorText(error: unknown): string {
   return String(error);
 }
 
-function markProviderFailure(provider: ProviderName, error: unknown): void {
+function sanitizeLogText(text: string): string {
+  return text
+    .replace(/apikey=[^&\s"']+/gi, "apikey=***")
+    .replace(/token=[^&\s"']+/gi, "token=***")
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer ***")
+    .slice(0, 180);
+}
+
+function markProviderFailure(provider: ProviderName, error: unknown, inst: Instrument, operation: Operation): void {
   const text = errorText(error);
+  const safeText = sanitizeLogText(text);
+  // The local per-instance budget is only a self-throttle; do not cool down the real provider for it.
+  if (/local budget|rate limit budget reached/i.test(text)) {
+    console.warn(`[market-router] ${provider} local budget reached; trying next provider for ${inst.symbol}`);
+    return;
+  }
   let cooldown = 0;
-  let reason = "rate_limit";
+  let reason = "provider_error";
+  let scoped = false;
   if (/quota|daily|per day|credits? (exceeded|limit|used)|limit.*day|monthly|plan limit/i.test(text)) {
     cooldown = DAILY_QUOTA_COOLDOWN_MS;
     reason = "daily_quota";
-  } else if (/\b429\b|rate.?limit|too many requests|budget reached/i.test(text)) {
+  } else if (/\b429\b|rate.?limit|too many requests/i.test(text)) {
     cooldown = RATE_LIMIT_COOLDOWN_MS;
     reason = "rate_limit";
-  } else if (/\b403\b|\b451\b|\b5\d\d\b|timeout|timed out|abort|network|fetch failed|unavailable/i.test(text)) {
-    cooldown = RATE_LIMIT_COOLDOWN_MS;
-    reason = "upstream_unavailable";
   } else if (/\b401\b|invalid api key|unauthori[sz]ed/i.test(text)) {
     cooldown = AUTH_COOLDOWN_MS;
     reason = "auth_error";
+  } else if (/\b403\b|\b451\b/.test(text)) {
+    cooldown = RATE_LIMIT_COOLDOWN_MS;
+    reason = "forbidden";
+    scoped = true;
+  } else if (/\b5\d\d\b|timeout|timed out|abort|network|fetch failed|unavailable/i.test(text)) {
+    cooldown = RATE_LIMIT_COOLDOWN_MS;
+    reason = "upstream_unavailable";
   }
   if (cooldown > 0) {
-    COOLDOWNS.set(provider, { until: Date.now() + cooldown, reason });
-    // Never include URLs, request params or API keys in logs.
-    console.warn(`[market-router] ${provider} cooldown ${Math.round(cooldown / 1000)}s (${reason})`);
+    const key = scoped ? cooldownKey(provider, inst.market, operation) : cooldownKey(provider);
+    COOLDOWNS.set(key, { until: Date.now() + cooldown, reason });
+    console.warn(
+      `[market-router] ${provider} failed for ${operation}/${inst.market}: ${safeText} -> cooldown ${Math.round(cooldown / 1000)}s (${reason})`,
+    );
   } else {
-    console.warn(`[market-router] ${provider} failed (${text.split(" ").slice(0, 2).join(" ")})`);
+    console.warn(`[market-router] ${provider} failed for ${operation}/${inst.market}: ${safeText}`);
   }
 }
 
@@ -117,7 +158,7 @@ function modeForProvider(provider: ProviderName): "live" | "delayed" | "demo" {
 
 export function resolveProviderSelection(inst: Instrument): ProviderSelection {
   const chain = activeChain(inst);
-  const available = chain.find((p) => p === "Demo" || !isProviderCoolingDown(p)) ?? "Demo";
+  const available = chain.find((p) => p === "Demo" || !isProviderCoolingDown(p, inst.market, "quote")) ?? "Demo";
   return { provider: available, mode: modeForProvider(available) };
 }
 
@@ -149,7 +190,7 @@ export async function getRouterQuote(inst: Instrument): Promise<Quote> {
 
   const chain = activeChain(inst);
   for (const provider of chain) {
-    if (provider !== "Demo" && isProviderCoolingDown(provider)) continue;
+    if (provider !== "Demo" && isProviderCoolingDown(provider, inst.market, "quote")) continue;
     try {
       let quote: Quote;
       if (provider === "Binance") quote = await getBinanceQuote(inst);
@@ -161,7 +202,7 @@ export async function getRouterQuote(inst: Instrument): Promise<Quote> {
       return quote;
     } catch (error) {
       if (provider === "Demo") break;
-      markProviderFailure(provider, error);
+      markProviderFailure(provider, error, inst, "quote");
     }
   }
 
@@ -196,12 +237,21 @@ export async function getRouterQuotes(insts: Instrument[]): Promise<Quote[]> {
         QUOTE_CACHE.set(quote.symbol, { expires: Date.now() + LIVE_CACHE_MS, value: quote });
       }
     } catch (error) {
-      markProviderFailure("Binance", error);
+      const first = binanceEligible[0];
+      if (first) markProviderFailure("Binance", error, first, "quote");
     }
   }
 
+  const remaining = missing.filter((inst) => !results.has(inst.symbol));
+  // Fetch forex first in request order so limited Twelve Data credits go to FX majors
+  // before stocks (stocks fail over to Finnhub quotes). This also keeps ordering deterministic.
+  const forex = remaining.filter((inst) => inst.market === "forex");
+  for (const inst of forex) {
+    results.set(inst.symbol, await getRouterQuote(inst));
+  }
+  const rest = remaining.filter((inst) => inst.market !== "forex");
   await Promise.all(
-    missing.map(async (inst) => {
+    rest.map(async (inst) => {
       if (results.has(inst.symbol)) return;
       results.set(inst.symbol, await getRouterQuote(inst));
     }),
@@ -222,7 +272,7 @@ export async function getRouterHistory(
 
   const chain = activeChain(inst);
   for (const provider of chain) {
-    if (provider !== "Demo" && isProviderCoolingDown(provider)) continue;
+    if (provider !== "Demo" && isProviderCoolingDown(provider, inst.market, "history")) continue;
     try {
       let candles: Candle[];
       if (provider === "Binance") candles = await getBinanceHistory(inst, timeframe, safeLimit);
@@ -244,7 +294,7 @@ export async function getRouterHistory(
       return result;
     } catch (error) {
       if (provider === "Demo") break;
-      markProviderFailure(provider, error);
+      markProviderFailure(provider, error, inst, "history");
     }
   }
 
