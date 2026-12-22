@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { DISCLAIMER_TEXT } from "@/lib/seo";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
+import { CopyEmailButton } from "@/components/CopyEmailButton";
 
 export function Footer() {
   return (
     <footer className="relative mt-24 border-t border-line bg-ink-2/60">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-12">
-          <div className="sm:col-span-2 md:col-span-5">
+          <div className="sm:col-span-2 md:col-span-4">
             <Link href="/" aria-label="BlackVant home" className="inline-flex">
               <BlackVantLogo variant="full" size={148} className="h-auto" />
             </Link>
@@ -47,7 +48,7 @@ export function Footer() {
             </ul>
           </nav>
 
-          <div className="md:col-span-3">
+          <div className="md:col-span-2">
             <p className="label">Developers</p>
             <ul className="mt-4 space-y-2.5 text-sm text-muted">
               <li><code className="num break-all text-xs text-fg/80">GET /api/market</code></li>
@@ -58,9 +59,37 @@ export function Footer() {
               Swap demo data for live feeds with env keys &mdash; see the README.
             </p>
           </div>
+
+          <nav className="md:col-span-2" aria-label="Support">
+            <p className="label">Support</p>
+            <ul className="mt-4 space-y-2.5 text-sm text-muted">
+              <li>
+                <a href="mailto:support@blackvant.space" className="transition-colors hover:text-mint focus-visible:text-mint">
+                  Contact Support
+                </a>
+              </li>
+              <li>
+                <a href="#risk-disclaimer" className="transition-colors hover:text-mint focus-visible:text-mint">
+                  Risk Disclaimer
+                </a>
+              </li>
+            </ul>
+            <div className="mt-4 rounded-xl border border-line bg-white/[0.02] p-3">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-faint">Email</p>
+              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                <a
+                  href="mailto:support@blackvant.space"
+                  className="break-all text-sm font-medium text-fg transition-colors hover:text-mint focus-visible:text-mint"
+                >
+                  support@blackvant.space
+                </a>
+                <CopyEmailButton email="support@blackvant.space" />
+              </div>
+            </div>
+          </nav>
         </div>
 
-        <div className="mt-12 rounded-2xl border border-line bg-white/[0.02] p-5">
+        <div id="risk-disclaimer" className="mt-12 scroll-mt-24 rounded-2xl border border-line bg-white/[0.02] p-5">
           <p className="text-xs leading-relaxed text-faint">
             <span className="font-semibold text-muted">Risk disclaimer.</span> {DISCLAIMER_TEXT}{" "}
             BlackVant provides technical and algorithmic market analysis for information and education only. Nothing

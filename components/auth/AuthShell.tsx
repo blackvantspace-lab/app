@@ -37,6 +37,15 @@ export function AuthShell({
               ← Back to BlackVant
             </Link>
           </p>
+          <p className="mt-3 text-center text-xs text-muted">
+            Need help? Contact{" "}
+            <a
+              href="mailto:support@blackvant.space"
+              className="font-medium text-mint transition-colors hover:underline focus-visible:underline"
+            >
+              support@blackvant.space
+            </a>
+          </p>
         </div>
       </div>
     </div>

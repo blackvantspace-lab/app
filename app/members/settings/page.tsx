@@ -71,6 +71,27 @@ export default async function SettingsPage() {
           <p className="mt-5 inline-flex rounded-full border border-line bg-white/[0.03] px-3 py-1 text-xs text-faint">More settings coming soon</p>
         </div>
       </div>
+
+      <div className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div>
+          <p className="label">Support</p>
+          <a
+            href="mailto:support@blackvant.space"
+            className="mt-2 inline-block text-sm font-semibold text-mint transition-colors hover:underline focus-visible:underline"
+          >
+            Need help? Contact Support
+          </a>
+          <p className="mt-1 text-xs text-muted">
+            Email us at{" "}
+            <a href="mailto:support@blackvant.space" className="text-fg transition-colors hover:text-mint focus-visible:text-mint">
+              support@blackvant.space
+            </a>
+          </p>
+        </div>
+        <p className="rounded-full border border-line bg-white/[0.02] px-3 py-1 text-xs text-faint">
+          Replies within 1–2 business days
+        </p>
+      </div>
     </div>
   );
 }
