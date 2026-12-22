@@ -385,7 +385,8 @@ export function buildAnalysis(
   instrument: Instrument,
   timeframe: Timeframe,
   candles: Candle[],
-  source: "demo" | "live",
+  dataMode: import("./types").DataMode,
+  provider: string,
 ): Analysis {
   const engine = runEngine(candles, instrument.decimals);
   const chartCandles = candles.slice(-CHART_BARS);
@@ -403,7 +404,9 @@ export function buildAnalysis(
     changePct: Number(changePct.toFixed(2)),
     decimals: instrument.decimals,
     prefix: instrument.prefix,
-    source,
+    source: provider,
+    dataMode,
+    provider,
     generatedAt: Date.now(),
     signal: engine.signal,
     score: engine.score,

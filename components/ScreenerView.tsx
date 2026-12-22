@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { cn, formatPct, formatPrice, MARKET_LABEL, SIGNAL_LABELS } from "@/lib/format";
-import type { Levels, Market, SignalType, TradePlan } from "@/lib/types";
+import type { DataMode, Levels, Market, SignalType, TradePlan } from "@/lib/types";
+import { DataModeBadge } from "./DataModeBadge";
 import { IconArrow, IconSearch } from "./Icons";
 import { SignalBadge } from "./SignalBadge";
 
@@ -15,7 +16,8 @@ export interface ScreenerItem {
   changePct: number;
   decimals: number;
   prefix: string;
-  source: "demo" | "live";
+  source: string;
+  dataMode: DataMode;
   signal: SignalType;
   score: number;
   confidence: number;
@@ -132,7 +134,7 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
     URL.revokeObjectURL(url);
   }
 
-  const dataSource = items[0]?.source ?? "demo";
+  const modes = (["live", "delayed", "demo"] as DataMode[]).filter((m) => items.some((i) => i.dataMode === m));
 
   return (
     <div>
@@ -362,8 +364,11 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
           <span>
             Showing {visible.length} of {items.length} instruments · sorted by {SORTS.find((s) => s.key === sort)?.label.toLowerCase()}
           </span>
-          <span title={dataSource === "live" ? "Live Data comes from connected market providers." : "Demo Data is simulated for demonstration only."}>
-            {dataSource === "live" ? "Live Data" : "Demo Data (simulated)"} · 1D timeframe · scores from −100 to +100
+          <span className="inline-flex flex-wrap items-center gap-1.5">
+            {modes.map((mode) => (
+              <DataModeBadge key={mode} mode={mode} compact />
+            ))}
+            <span>· 1D timeframe · scores from −100 to +100</span>
           </span>
         </div>
       </div>

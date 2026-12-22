@@ -27,7 +27,7 @@ function fmt(price: number, a: Analysis): string {
 export function analysisToContext(a: Analysis): string {
   const i = a.indicators;
   return [
-    `${a.symbol} (${a.name}, ${MARKET_LABEL[a.market]}) — ${a.timeframe} timeframe — data: ${a.source}`,
+    `${a.symbol} (${a.name}, ${MARKET_LABEL[a.market]}) — ${a.timeframe} timeframe — data: ${a.source} (${a.dataMode})`,
     `Price ${fmt(a.price, a)} (${formatPct(a.changePct)} session) | Signal: ${SIGNAL_LABELS[a.signal]} | Score: ${a.score > 0 ? "+" : ""}${a.score}/100 | Confidence: ${a.confidence}%`,
     `RSI ${i.rsi.toFixed(1)} | MACD ${fmt(i.macd, a)} vs signal ${fmt(i.macdSignal, a)} (hist ${fmt(i.macdHist, a)}) | EMA20 ${fmt(i.ema20, a)} | EMA50 ${fmt(i.ema50, a)} | EMA200 ${fmt(i.ema200, a)} | Stoch %K ${i.stochK.toFixed(1)} / %D ${i.stochD.toFixed(1)} | Bollinger %B ${(i.pctB * 100).toFixed(0)}% | ATR ${fmt(i.atr, a)}`,
     `Levels: support ${fmt(a.levels.support, a)}, resistance ${fmt(a.levels.resistance, a)} | ${a.plan.direction === "long" ? "Long" : "Short"} plan: entry ${fmt(a.plan.entry, a)}, stop ${fmt(a.plan.stopLoss, a)}, TP1 ${fmt(a.plan.takeProfit1, a)}, TP2 ${fmt(a.plan.takeProfit2, a)}`,
@@ -137,7 +137,7 @@ export async function answerQuestion(message: string): Promise<{ reply: string; 
     const sorted = [...all].sort((a, b) => Math.abs(b.score) - Math.abs(a.score)).slice(0, 6);
     context = `${overviewLines(all)}\n\nEngine details for the highest-conviction names:\n\n${sorted.map(analysisToContext).join("\n\n")}`;
   }
-  context += `\n\nNote: market data source is "${all[0]?.source ?? "demo"}" (demo = simulated data).`;
+  context += `\n\nNote: market data mode is "${all[0]?.dataMode ?? "demo"}" from source "${all[0]?.source ?? "Demo"}" (demo = simulated data, delayed = REST polling).`;
 
   const llm = await llmReply(message, context);
   if (llm) return { reply: llm, engine: "llm" };

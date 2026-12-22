@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DISCLAIMER_TEXT } from "@/lib/seo";
+import { DISCLAIMER_TEXT, MARKET_DATA_DISCLAIMER } from "@/lib/seo";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
 
@@ -8,6 +8,8 @@ const FOOTER_LINK =
   "inline-flex min-h-[44px] items-center text-sm text-muted transition-colors hover:text-mint focus-visible:text-mint";
 
 export function Footer() {
+  const hasTwelve = Boolean(process.env.TWELVEDATA_API_KEY || process.env.TWELVE_DATA_API_KEY);
+  const hasFinnhub = Boolean(process.env.FINNHUB_API_KEY);
   return (
     <footer className="relative mt-24 border-t border-line bg-ink-2/60">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
@@ -97,7 +99,8 @@ export function Footer() {
               <li><code className="num break-all text-xs text-fg/80">POST /api/ai</code></li>
             </ul>
             <p className="mt-4 text-xs leading-relaxed text-faint">
-              Swap demo data for live feeds with env keys &mdash; see the README.
+              {hasTwelve ? "Live crypto via Binance · Forex & stocks via Twelve Data" : hasFinnhub ? "Live crypto via Binance · US stocks via Finnhub" : "Live crypto via Binance"}.
+              {" "}Other instruments fall back to delayed or demo data when a provider is unavailable.
             </p>
           </div>
 
@@ -105,7 +108,8 @@ export function Footer() {
 
         <div id="risk-disclaimer" className="mt-12 scroll-mt-24 rounded-2xl border border-line bg-white/[0.02] p-5">
           <p className="text-xs leading-relaxed text-faint">
-            <span className="font-semibold text-muted">Risk disclaimer.</span> {DISCLAIMER_TEXT}{" "}
+            <span className="font-semibold text-muted">Risk disclaimer.</span> {MARKET_DATA_DISCLAIMER}{" "}
+            {DISCLAIMER_TEXT}{" "}
             BlackVant provides technical and algorithmic market analysis for information and education only. Nothing
             on this site is investment, financial, tax or legal advice, or a solicitation to buy or sell any
             instrument. Markets involve substantial risk of loss; past or simulated performance is not indicative of

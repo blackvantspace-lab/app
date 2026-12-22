@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useLiveQuotes } from "@/hooks/useLiveQuotes";
 import { cn, formatPct, formatPrice, MARKET_LABEL } from "@/lib/format";
-import type { Market, MarketRow } from "@/lib/types";
+import type { DataMode, Market, MarketRow } from "@/lib/types";
+import { DataModeBadge } from "./DataModeBadge";
 import { SignalBadge } from "./SignalBadge";
 import { Sparkline } from "./Sparkline";
 
@@ -20,7 +21,7 @@ export function MarketPreview({ rows, limit = 6 }: { rows: MarketRow[]; limit?: 
   const initialQuotes = useMemo(() => rows.map((r) => r.quote), [rows]);
   const { quotes } = useLiveQuotes(initialQuotes, 2800);
   const liveMap = useMemo(() => new Map(quotes.map((q) => [q.symbol, q])), [quotes]);
-  const isLive = rows[0]?.quote.source === "live";
+  const modes = (["live", "delayed", "demo"] as DataMode[]).filter((m) => rows.some((r) => r.quote.dataMode === m));
 
   // On "All markets" show a balanced mix (forex, crypto, stocks) instead of the first N rows.
   const visible = useMemo(() => {
@@ -62,9 +63,11 @@ export function MarketPreview({ rows, limit = 6 }: { rows: MarketRow[]; limit?: 
             </button>
           ))}
         </div>
-        <span className="inline-flex items-center gap-2 text-[11px] text-muted">
-          <span className={`h-1.5 w-1.5 rounded-full animate-pulse-dot ${isLive ? "bg-mint" : "bg-amber"}`} />
-          {isLive ? "Live Data" : "Demo Data"} · 1D signals
+        <span className="inline-flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+          {modes.map((mode) => (
+            <DataModeBadge key={mode} mode={mode} compact />
+          ))}
+          <span>· 1D signals</span>
         </span>
       </div>
 

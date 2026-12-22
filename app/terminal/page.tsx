@@ -4,7 +4,8 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SignalBadge } from "@/components/SignalBadge";
 import { formatPct, formatPrice, SIGNAL_LABELS } from "@/lib/format";
 import { getAllAnalyses } from "@/lib/providers";
-import { DISCLAIMER_TEXT } from "@/lib/seo";
+import { DISCLAIMER_TEXT, MARKET_DATA_DISCLAIMER } from "@/lib/seo";
+import { DataModeBadge } from "@/components/DataModeBadge";
 
 export const dynamic = "force-dynamic";
 
@@ -66,6 +67,9 @@ export default async function TerminalPage() {
                 </div>
                 <SignalBadge signal={a.signal} />
               </div>
+              <div className="mt-2">
+                <DataModeBadge mode={a.dataMode} source={a.source} compact />
+              </div>
               <p className="num mt-4 text-xl font-semibold text-white">
                 {formatPrice(a.price, a.decimals, a.prefix)}
                 <span className={`ml-2 text-xs ${a.changePct >= 0 ? "text-mint" : "text-bear"}`}>
@@ -81,7 +85,7 @@ export default async function TerminalPage() {
         </section>
 
         <p className="mt-6 text-xs leading-relaxed text-faint">
-          {DISCLAIMER_TEXT}
+          {MARKET_DATA_DISCLAIMER} {DISCLAIMER_TEXT}
         </p>
       </div>
     </div>

@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 import { signOut } from "@/lib/auth/actions";
 import { INSTRUMENTS } from "@/lib/instruments";
+import type { DataMode } from "@/lib/types";
+import { DataModeBadge } from "@/components/DataModeBadge";
 import { cn } from "@/lib/format";
 
 const TIMEFRAMES = ["1m", "5m", "15m", "1h", "4h", "1D", "1W"];
@@ -115,6 +117,8 @@ export function TerminalShell({
   email,
   credits,
   isAdmin,
+  initialDataMode,
+  initialSource,
 }: {
   children: React.ReactNode;
   isAuthenticated: boolean;
@@ -122,10 +126,42 @@ export function TerminalShell({
   email: string;
   credits: number;
   isAdmin: boolean;
+  initialDataMode?: DataMode;
+  initialSource?: string;
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [symbol, setSymbol] = useState("BTCUSD");
   const [timeframe, setTimeframe] = useState("1D");
+  const [dataMode, setDataMode] = useState<DataMode | null>(initialDataMode ?? null);
+  const [dataSource, setDataSource] = useState(initialSource ?? "");
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/market/quote?symbols=${encodeURIComponent(symbol)}`, { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) throw new Error("quote request failed");
+        return (await res.json()) as {
+          quote?: { dataMode?: DataMode; source?: string };
+          quotes?: Array<{ dataMode?: DataMode; source?: string }>;
+          dataMode?: DataMode;
+          source?: string;
+        };
+      })
+      .then((data) => {
+        if (cancelled) return;
+        const q = data.quote ?? data.quotes?.[0];
+        setDataMode(q?.dataMode ?? data.dataMode ?? "demo");
+        setDataSource(q?.source ?? data.source ?? "Demo");
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setDataMode("demo");
+        setDataSource("Demo");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [symbol]);
   const headerRef = useRef<HTMLElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
 
@@ -198,6 +234,11 @@ export function TerminalShell({
               <span className={cn("h-1.5 w-1.5 rounded-full", isAuthenticated ? "bg-mint" : "bg-amber")} />
               {isAuthenticated ? "Member Terminal" : "Demo Mode"}
             </span>
+            {dataMode ? (
+              <DataModeBadge mode={dataMode} source={dataSource} compact />
+            ) : (
+              <span className="text-[10px] font-medium text-muted">Checking data…</span>
+            )}
           </div>
 
           <div className="order-3 flex w-full items-center gap-2 overflow-x-auto pb-0.5 lg:order-none lg:w-auto lg:overflow-visible lg:pb-0">

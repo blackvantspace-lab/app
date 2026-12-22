@@ -1,5 +1,7 @@
 export type Market = "forex" | "crypto" | "stocks";
 
+export type DataMode = "live" | "delayed" | "demo";
+
 export type Timeframe = "1H" | "4H" | "1D";
 
 export interface Instrument {
@@ -41,7 +43,9 @@ export interface Quote {
   volume: number;
   decimals: number;
   prefix: string;
-  source: "demo" | "live";
+  source: string;
+  dataMode: DataMode;
+  provider: string;
 }
 
 export type SignalType = "STRONG_BUY" | "BUY" | "NEUTRAL" | "SELL" | "STRONG_SELL";
@@ -103,7 +107,9 @@ export interface Analysis {
   changePct: number;
   decimals: number;
   prefix: string;
-  source: "demo" | "live";
+  source: string;
+  dataMode: DataMode;
+  provider: string;
   generatedAt: number;
   signal: SignalType;
   score: number;

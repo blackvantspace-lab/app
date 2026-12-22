@@ -17,6 +17,7 @@ export default async function MembersScreenerPage() {
     decimals: a.decimals,
     prefix: a.prefix,
     source: a.source,
+    dataMode: a.dataMode,
     signal: a.signal,
     score: a.score,
     confidence: a.confidence,

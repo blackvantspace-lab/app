@@ -1,6 +1,7 @@
 import { TerminalShell } from "@/components/terminal/TerminalShell";
 import { createClient } from "@/lib/supabase/server";
 import { displayName, getProfile, getUser, isAdminUser } from "@/lib/auth/session";
+import { getQuote } from "@/lib/market";
 
 export default async function TerminalLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
@@ -8,6 +9,7 @@ export default async function TerminalLayout({ children }: { children: React.Rea
   let email = "";
   let credits = 0;
   let isAdmin = false;
+  const initialQuote = await getQuote("BTCUSD");
 
   if (user) {
     const profile = await getProfile();
@@ -31,6 +33,8 @@ export default async function TerminalLayout({ children }: { children: React.Rea
       email={email}
       credits={credits}
       isAdmin={isAdmin}
+      initialDataMode={initialQuote?.dataMode ?? "demo"}
+      initialSource={initialQuote?.source ?? "Demo"}
     >
       {children}
     </TerminalShell>

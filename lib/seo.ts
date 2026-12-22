@@ -1,6 +1,9 @@
 export const DISCLAIMER_TEXT =
   "Analytical/educational software only. Not financial advice. Trading involves risk. Demo data may be simulated; live data may be delayed.";
 
+export const MARKET_DATA_DISCLAIMER =
+  "Market data may be live, delayed, or simulated depending on the selected instrument and provider availability. Analytical/educational software only. Not financial advice.";
+
 export const SITE_URL = "https://www.blackvant.space";
 export const SITE_NAME = "BlackVant";
 export const DEFAULT_TITLE = "BlackVant — AI Market Intelligence & Trading Terminal";

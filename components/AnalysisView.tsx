@@ -17,6 +17,7 @@ const CandleChart = dynamic(() => import("./CandleChart").then((m) => m.CandleCh
 });
 import { IconArrow, IconShield, IconSparkles } from "./Icons";
 import { BiasPill, SignalBadge } from "./SignalBadge";
+import { DataModeBadge } from "./DataModeBadge";
 
 interface RelatedItem {
   symbol: string;
@@ -64,6 +65,8 @@ export function AnalysisView({ initial, related }: { initial: Analysis; related:
       decimals: initial.decimals,
       prefix: initial.prefix,
       source: initial.source,
+      dataMode: initial.dataMode,
+      provider: initial.provider,
     };
   }, [initial]);
   const { quotes: liveQuotes, dirs } = useLiveQuotes(useMemo(() => [tickQuote], [tickQuote]), 2300);
@@ -139,15 +142,7 @@ export function AnalysisView({ initial, related }: { initial: Analysis; related:
                 <span className="rounded-md border border-line bg-white/[0.03] px-2 py-0.5 text-[10px] font-semibold tracking-wider text-muted uppercase">
                   {a.market}
                 </span>
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase",
-                    a.source === "live" ? "border-mint/25 bg-mint/10 text-mint" : "border-line bg-white/[0.03] text-muted",
-                  )}
-                >
-                  <span className={cn("h-1.5 w-1.5 rounded-full", a.source === "live" ? "bg-mint" : "bg-amber")} />
-                  {a.source === "live" ? "Live Data" : "Demo Data"}
-                </span>
+                <DataModeBadge mode={a.dataMode} source={a.source} />
               </div>
               <p className="mt-1 text-sm text-muted">{a.name}</p>
             </div>
@@ -303,7 +298,7 @@ export function AnalysisView({ initial, related }: { initial: Analysis; related:
 
           <p className="mt-auto pt-4 text-[11px] leading-relaxed text-faint">
             Levels are ATR-based and illustrative only — not a recommendation. Generated {new Date(a.generatedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC from{" "}
-            {a.source} data.
+            {a.source} ({a.dataMode}) data.
           </p>
         </aside>
       </div>
@@ -392,7 +387,7 @@ export function AnalysisView({ initial, related }: { initial: Analysis; related:
         <IconShield className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
         <p>
           This page is generated automatically from price data by a rules-based technical engine. It is educational
-          information, not investment advice or a solicitation. {a.source === "demo" ? "Prices, candles and signals on this page come from simulated demo data. " : ""}
+          information, not investment advice or a solicitation. {a.dataMode === "demo" ? "Prices, candles and signals on this page come from simulated demo data. " : ""}
           Always do your own research and manage your risk.
         </p>
       </div>

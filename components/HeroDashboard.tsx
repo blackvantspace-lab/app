@@ -5,6 +5,7 @@ import { useLiveQuotes } from "@/hooks/useLiveQuotes";
 import { cn, formatPct, formatPrice, SIGNAL_LABELS } from "@/lib/format";
 import type { Analysis, Quote } from "@/lib/types";
 import { SignalBadge } from "./SignalBadge";
+import { DataModeBadge } from "./DataModeBadge";
 
 type Featured = Pick<
   Analysis,
@@ -69,13 +70,7 @@ export function HeroDashboard({ quotes, featured, spark }: { quotes: Quote[]; fe
             </span>
             <span className="label !text-[10px]">BlackVant terminal</span>
           </div>
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-[10px] font-semibold tracking-wider text-muted uppercase"
-            title={hero.source === "live" ? "Live Data comes from connected market providers." : "Demo Data is simulated for demonstration only."}
-          >
-            <span className={`h-1.5 w-1.5 rounded-full animate-pulse-dot ${hero.source === "live" ? "bg-mint" : "bg-amber"}`} />
-            {hero.source === "live" ? "Live Data" : "Demo Data"}
-          </span>
+          <DataModeBadge mode={hero.dataMode} source={hero.source} />
         </div>
 
         <div className="p-5 sm:p-6">

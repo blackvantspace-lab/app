@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useLiveQuotes } from "@/hooks/useLiveQuotes";
 import { cn, formatPct, formatPrice, MARKET_LABEL } from "@/lib/format";
-import type { Market, MarketRow } from "@/lib/types";
+import type { DataMode, Market, MarketRow } from "@/lib/types";
+import { DataModeBadge } from "./DataModeBadge";
 import { IconSearch } from "./Icons";
 import { SignalBadge } from "./SignalBadge";
 import { Sparkline } from "./Sparkline";
@@ -62,7 +63,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
     return list;
   }, [rows, tab, query, sort, liveMap]);
 
-  const dataSource = rows[0]?.quote.source ?? "demo";
+  const modes = (["live", "delayed", "demo"] as DataMode[]).filter((m) => rows.some((r) => r.quote.dataMode === m));
 
   return (
     <div>
@@ -233,12 +234,11 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
           <span>
             Showing {visible.length} of {rows.length} instruments · 1D signals · RSI(14)
           </span>
-          <span
-            className="inline-flex items-center gap-2"
-            title={dataSource === "live" ? "Live Data comes from connected market providers." : "Demo Data is simulated for demonstration only."}
-          >
-            <span className={`h-1.5 w-1.5 rounded-full animate-pulse-dot ${dataSource === "live" ? "bg-mint" : "bg-amber"}`} />
-            {dataSource === "live" ? "Live Data" : "Demo Data (simulated)"} · {lastUpdate > 0 ? "prices ticking" : "connecting…"}
+          <span className="inline-flex flex-wrap items-center gap-1.5">
+            {modes.map((mode) => (
+              <DataModeBadge key={mode} mode={mode} compact />
+            ))}
+            <span>· {lastUpdate > 0 ? "prices ticking" : "connecting…"}</span>
           </span>
         </div>
       </div>

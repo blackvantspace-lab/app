@@ -61,6 +61,8 @@ export async function GET(request: Request) {
         plan: analysis.plan,
         levels: analysis.levels,
         source: analysis.source,
+        dataMode: analysis.dataMode,
+        provider: analysis.provider,
         generatedAt: analysis.generatedAt,
       });
     }

@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { MARKETS } from "@/lib/instruments";
-import { dataMode, getMarketRows, getQuotes } from "@/lib/providers";
+import { getMarketRows, getQuotes } from "@/lib/providers";
+import { summarizeDataMode } from "@/lib/market";
 import type { Market } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
 /**
  * GET /api/market                 -> all quotes
@@ -23,10 +25,12 @@ export async function GET(request: Request) {
   try {
     if (view === "rows" && !market) {
       const rows = await getMarketRows();
-      return NextResponse.json({ mode: dataMode(), updatedAt: Date.now(), rows });
+      const mode = summarizeDataMode(rows.map((r) => r.quote.dataMode));
+      return NextResponse.json({ mode, updatedAt: Date.now(), rows });
     }
     const quotes = await getQuotes(market);
-    return NextResponse.json({ mode: dataMode(), updatedAt: Date.now(), quotes });
+    const mode = summarizeDataMode(quotes.map((q) => q.dataMode));
+    return NextResponse.json({ mode, updatedAt: Date.now(), quotes });
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to load market data", detail: error instanceof Error ? error.message : "unknown" },

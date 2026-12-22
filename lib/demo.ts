@@ -126,7 +126,9 @@ export function demoQuote(instrument: Instrument): Quote {
     volume: Math.round(last.volume),
     decimals: instrument.decimals,
     prefix: instrument.prefix,
-    source: "demo",
+    source: "Demo",
+    dataMode: "demo",
+    provider: "Demo",
   };
 }
 
