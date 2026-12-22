@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/session";
@@ -52,8 +53,11 @@ export default async function TransactionsPage() {
           <div className="mt-6 rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-8 text-center">
             <p className="text-sm font-medium text-fg">No transactions yet</p>
             <p className="mt-2 text-sm text-muted">
-              When you top up credits or use paid features, entries will show here.
+              When you top up BVcredit or use paid features, entries will show here.
             </p>
+            <Link href="/members/wallet" className="btn btn-primary mt-4 min-h-[44px] !py-2.5">
+              Open Wallet &amp; Transfers
+            </Link>
           </div>
         ) : (
           <><p className="mt-5 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>

@@ -1,12 +1,20 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { useLiveQuotes } from "@/hooks/useLiveQuotes";
 import { cn, formatCompact, formatPct, formatPrice } from "@/lib/format";
 import { TIMEFRAMES } from "@/lib/instruments";
 import type { Analysis, Quote, Timeframe } from "@/lib/types";
-import { CandleChart } from "./CandleChart";
+const CandleChart = dynamic(() => import("./CandleChart").then((m) => m.CandleChart), {
+  ssr: false,
+  loading: () => (
+    <div className="grid h-[320px] place-items-center rounded-xl border border-line bg-white/[0.02] sm:h-[380px]" role="status" aria-label="Loading price chart">
+      <span className="text-xs text-faint">Loading chart…</span>
+    </div>
+  ),
+});
 import { IconArrow, IconShield, IconSparkles } from "./Icons";
 import { BiasPill, SignalBadge } from "./SignalBadge";
 

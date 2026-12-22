@@ -4,6 +4,7 @@ import { displayName, getProfile, requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { NavIcon } from "@/components/members/MembersNav";
 import { SpotlightCard } from "@/components/ui/motion/SpotlightCard";
+import { DISCLAIMER_TEXT } from "@/lib/seo";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -17,7 +18,7 @@ const WALLET_DEFS = [
   {
     key: "analisis",
     name: "BVsmart Analysis Wallet",
-    description: "PAYG credits for AI Analyst messages, screener exports and saved analysis.",
+    description: "PAYG BVcredit for AI Analyst messages, screener exports and saved analysis.",
     href: "/members/ai-analyst",
   },
   {
@@ -94,37 +95,37 @@ export default async function MembersDashboardPage() {
 
   const checklist = [
     {
-      title: "Verify your email",
+      title: "Verify email",
       done: emailVerified,
       description: emailVerified ? "Your email address is verified." : "Confirm your email to secure your account.",
       href: "/members/profile",
       cta: "Review profile",
     },
     {
-      title: "Explore BVsmart Analysis",
+      title: "Transfer BVcredit",
+      done: (balances.get("main") ?? 0) > 0 || (balances.get("analisis") ?? 0) > 0,
+      description: "Move BVcredit from your Main Wallet to the product wallet you want to use.",
+      href: "/members/wallet",
+      cta: "Open wallets",
+    },
+    {
+      title: "Try BVsmart Analysis",
       done: false,
       description: "Open the AI Analyst and see the 7-factor read on any of the 22 instruments.",
       href: "/members/ai-analyst",
       cta: "Open BVsmart Analysis",
     },
     {
-      title: "Transfer BVcredit between wallets",
-      done: (balances.get("main") ?? 0) > 0 || (balances.get("analisis") ?? 0) > 0,
-      description: "Move credits from your Main Wallet to the product wallet you want to use.",
-      href: "/members/wallet",
-      cta: "Open wallets",
+      title: "Explore Terminal",
+      done: false,
+      description: "Open the Terminal to monitor markets, top signals and instrument context.",
+      href: "/terminal",
+      cta: "Open Terminal",
     },
     {
-      title: "Connect a broker (prototype)",
+      title: "Review risk disclaimer",
       done: false,
-      description: "Review the BVsmart Plug-in workflow, demo/live mode and 30% profit-share example.",
-      href: "/members/plugin",
-      cta: "View Plug-in overview",
-    },
-    {
-      title: "Review the disclaimer",
-      done: false,
-      description: "BlackVant is analytical and educational software only — not financial advice.",
+      description: DISCLAIMER_TEXT,
       href: "/pricing",
       cta: "Read disclaimer",
     },
@@ -274,7 +275,7 @@ export default async function MembersDashboardPage() {
             <dl className="mt-5 space-y-3 text-sm">
               <div className="flex items-center justify-between gap-4 border-t border-line pt-3">
                 <dt className="text-muted">Plan</dt>
-                <dd className="font-medium text-fg">Pay-As-You-Go</dd>
+                <dd className="font-medium text-fg">PAYG</dd>
               </div>
               <div className="flex items-center justify-between gap-4 border-t border-line pt-3">
                 <dt className="text-muted">Status</dt>
@@ -295,13 +296,13 @@ export default async function MembersDashboardPage() {
 
           <div className="card border-mint/15 bg-gradient-to-b from-mint/[0.07] to-transparent p-5 sm:p-6">
             <p className="label text-mint">BVcredit</p>
-            <h2 className="mt-2 font-display text-xl font-semibold text-white">How credits work</h2>
+            <h2 className="mt-2 font-display text-xl font-semibold text-white">How BVcredit works</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted">
-              <strong className="text-fg">1 USD = 100 BVcredit.</strong> Top up your Main Wallet, then transfer credits
+              <strong className="text-fg">1 USD = 100 BVcredit.</strong> Top up your Main Wallet, then transfer BVcredit
               to the BVsmart Analysis, Plug-in or Trading wallet when you need them.
             </p>
             <p className="mt-3 text-xs leading-relaxed text-faint">
-              Analytical and educational software only. Not financial advice. Trading involves risk.
+              {DISCLAIMER_TEXT}
             </p>
           </div>
         </div>

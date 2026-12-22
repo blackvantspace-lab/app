@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { AiChat } from "@/components/AiChat";
 import { IconBolt, IconChart, IconChat, IconShield, IconSparkles } from "@/components/Icons";
-import { SITE_URL, breadcrumbJsonLd } from "@/lib/seo";
+import { DISCLAIMER_TEXT, SITE_URL, breadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "AI Market Analyst",
@@ -100,8 +100,7 @@ export default function AiPage() {
               </p>
               <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-line bg-white/[0.02] px-3.5 py-3 text-xs leading-relaxed text-faint">
                 <IconShield className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
-                <span>Answers are technical analysis for education, not financial advice. Demo deployment uses simulated data
-                unless live providers are connected.</span>
+                <span>{DISCLAIMER_TEXT}</span>
               </div>
             </div>
           </aside>

@@ -5,6 +5,7 @@ import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 import { SignalBadge } from "@/components/SignalBadge";
 import { formatPct, formatPrice, SIGNAL_LABELS } from "@/lib/format";
 import { getAllAnalyses } from "@/lib/providers";
+import { DISCLAIMER_TEXT } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -84,8 +85,7 @@ export default async function TerminalPage() {
         </section>
 
         <p className="mt-6 text-xs leading-relaxed text-faint">
-          Analytical and educational software only. Not financial advice. Trading involves risk. Demo Data and Live
-          Data are labelled clearly across the platform.
+          {DISCLAIMER_TEXT}
         </p>
       </div>
     </div>

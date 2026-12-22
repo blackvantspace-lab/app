@@ -78,14 +78,14 @@ export function Field({
 export function FormAlert({ error, message }: { error?: string; message?: string }) {
   if (error) {
     return (
-      <div className="rounded-xl border border-bear/30 bg-bear/10 px-4 py-3 text-sm text-[#ff9aaa]">
+      <div role="alert" className="rounded-xl border border-bear/30 bg-bear/10 px-4 py-3 text-sm text-[#ff9aaa]">
         {error}
       </div>
     );
   }
   if (message) {
     return (
-      <div className="rounded-xl border border-mint/25 bg-mint/10 px-4 py-3 text-sm text-mint">
+      <div role="status" className="rounded-xl border border-mint/25 bg-mint/10 px-4 py-3 text-sm text-mint">
         {message}
       </div>
     );

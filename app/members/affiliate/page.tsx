@@ -40,7 +40,7 @@ type AffiliateSummary = {
 
 const SOURCE_LABELS: Record<string, string> = {
   topup: "Top-up",
-  plugin_fee: "Plugin fee",
+  plugin_fee: "Plug-in fee",
   trading_fee: "Trading fee",
   ai_usage: "AI usage",
   manual: "Manual",
@@ -83,7 +83,7 @@ export default async function AffiliatePage() {
 
   const rates = [
     { label: "Top-up", value: Number(settings?.topup_commission_pct ?? 10) },
-    { label: "Plugin fee", value: Number(settings?.plugin_fee_commission_pct ?? 20) },
+    { label: "Plug-in fee", value: Number(settings?.plugin_fee_commission_pct ?? 20) },
     { label: "Trading fee", value: Number(settings?.trading_fee_commission_pct ?? 20) },
     { label: "AI usage", value: Number(settings?.ai_usage_commission_pct ?? 5) },
   ];

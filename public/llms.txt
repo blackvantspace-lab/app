@@ -13,6 +13,7 @@ Usage unit: BVcredit (1 USD = 100 BVcredit)
 - AI Analyst: https://www.blackvant.space/ai
 - Pricing: https://www.blackvant.space/pricing
 - Community: https://www.blackvant.space/community
+- Terminal: https://www.blackvant.space/terminal
 - Sitemap: https://www.blackvant.space/sitemap.xml
 - Robots: https://www.blackvant.space/robots.txt
 
@@ -37,8 +38,9 @@ Signals are algorithmic and educational, not guarantees or financial advice.
 - BVsmart Analysis: pay-as-you-go market intelligence, screener, saved analysis and AI Analyst.
 - BVsmart Plug-in: broker plug-in prototype with a 30% profit-share fee on net profit.
 - BVsmart Trading: managed-account prototype with an admin-defined profit-share percentage.
-- Demo Data vs Live Data: the interface always labels data as Demo Data or Live Data. The default
-  deployment uses simulated demo data unless live market providers are connected.
+- Data modes: the interface labels data as Demo Data, Live Data (for example Binance crypto feeds)
+  or Delayed data. Demo data is simulated; live data depends on connected providers and delayed
+  REST feeds may lag the market.
 
 ## Member area
 
@@ -48,6 +50,4 @@ Learn more and create an account at https://www.blackvant.space/register
 
 ## Disclaimer
 
-BlackVant is analytical and educational software only. Nothing on BlackVant is financial,
-investment or trading advice. Trading involves substantial risk of loss; past or simulated
-performance is not indicative of future results. Always do your own research.
+Analytical/educational software only. Not financial advice. Trading involves risk. Demo data may be simulated; live data may be delayed. Nothing on BlackVant is financial, investment or trading advice. Trading involves substantial risk of loss; past or simulated performance is not indicative of future results. Always do your own research.

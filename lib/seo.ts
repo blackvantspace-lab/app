@@ -1,3 +1,6 @@
+export const DISCLAIMER_TEXT =
+  "Analytical/educational software only. Not financial advice. Trading involves risk. Demo data may be simulated; live data may be delayed.";
+
 export const SITE_URL = "https://www.blackvant.space";
 export const SITE_NAME = "BlackVant";
 export const DEFAULT_TITLE = "BlackVant — AI Market Intelligence & Trading Terminal";
@@ -60,7 +63,7 @@ export const FAQ_ITEMS = [
   {
     question: "Is BlackVant market data live or demo?",
     answer:
-      "Both modes are supported and always labelled in the interface as Demo Data or Live Data. The default deployment uses simulated demo data unless live market providers are connected through environment variables.",
+      "Data is clearly labelled as Demo Data, Live Data (for example Binance crypto feeds) or Delayed data. Demo Data is simulated; live data depends on connected providers and delayed REST feeds may lag the market.",
   },
   {
     question: "What is BVcredit and how does PAYG pricing work?",

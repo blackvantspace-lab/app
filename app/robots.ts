@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 
-const PRIVATE_PATHS = ["/members", "/members/", "/api", "/api/", "/auth", "/auth/", "/login?", "/register?"];
+const PRIVATE_PATHS = ["/members", "/members/", "/api", "/api/", "/auth", "/auth/", "/login?", "/register?", "/reset-password"];
 
 const AI_CRAWLERS = ["GPTBot", "OAI-SearchBot", "PerplexityBot", "ClaudeBot", "Google-Extended"];
 
@@ -15,7 +15,7 @@ export default function robots(): MetadataRoute.Robots {
       },
       ...AI_CRAWLERS.map((userAgent) => ({
         userAgent,
-        allow: ["/", "/markets", "/screener", "/ai", "/pricing", "/community", "/llms.txt"],
+        allow: ["/", "/markets", "/screener", "/ai", "/pricing", "/terminal", "/community", "/llms.txt"],
         disallow: PRIVATE_PATHS,
       })),
     ],

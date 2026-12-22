@@ -58,7 +58,7 @@ function ProfileMenu({
         </div>
         <div className="hidden min-w-0 sm:block">
           <p className="max-w-[140px] truncate text-xs font-medium text-fg">{name}</p>
-          <p className="text-[10px] text-faint">{credits.toFixed(2)} credits</p>
+          <p className="text-[10px] text-faint">{credits.toFixed(2)} BVcredit</p>
         </div>
         <svg
           viewBox="0 0 16 16"
@@ -84,12 +84,12 @@ function ProfileMenu({
             <p className="mt-0.5 truncate text-xs text-muted">{email}</p>
             <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-mint/20 bg-mint/10 px-2 py-0.5 text-[11px] font-medium text-mint">
               <span className="h-1.5 w-1.5 rounded-full bg-mint" />
-              {credits.toFixed(2)} credits
+              {credits.toFixed(2)} BVcredit
             </p>
           </div>
           <div className="my-1 h-px bg-white/[0.06]" />
           {[
-            { href: "/members/wallet", label: "Wallet" },
+            { href: "/members/wallet", label: "Wallet & Transfers" },
             { href: "/members/transactions", label: "Transactions" },
             { href: "/members/settings", label: "Settings" },
             { href: "/members/profile", label: "Profile & Security" },

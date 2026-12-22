@@ -73,7 +73,7 @@ export async function approveTopupAction(
         Math.round(Number(order.usd_amount ?? order.amount_money ?? 0) * 100),
     ),
   );
-  if (!Number.isFinite(credits) || credits <= 0) return { error: "Invalid credit amount." };
+  if (!Number.isFinite(credits) || credits <= 0) return { error: "Invalid BVcredit amount." };
 
   const { error: creditErr } = await admin.rpc("credit_wallet", {
     p_user_id: order.user_id,
@@ -451,7 +451,7 @@ export async function updateAffiliateSettingsAction(
 
   for (const [label, value] of [
     ["Top-up %", topupPct],
-    ["Plugin fee %", pluginPct],
+    ["Plug-in fee %", pluginPct],
     ["Trading fee %", tradingPct],
     ["AI usage %", aiPct],
   ] as const) {
@@ -540,7 +540,7 @@ export async function adjustAffiliateCommissionAction(
   const note = String(formData.get("note") ?? "").trim() || null;
   if (!affiliateUserId) return { error: "Invalid affiliate." };
   if (!Number.isFinite(baseCredits) || baseCredits <= 0) {
-    return { error: "Base credits must be positive." };
+    return { error: "Base BVcredit must be positive." };
   }
   if (!Number.isFinite(pct) || pct < 0 || pct > 100) {
     return { error: "Percentage must be between 0 and 100." };

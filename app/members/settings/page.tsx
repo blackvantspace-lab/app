@@ -57,7 +57,7 @@ export default async function SettingsPage() {
           <p className="label">Billing</p>
           <h2 className="mt-2 font-display text-xl font-semibold text-white">Wallet & payments</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            BlackVant uses a Pay-As-You-Go credit wallet. Payments are not enabled yet. When enabled, billing controls will appear here.
+            BlackVant uses a PAYG BVcredit wallet. Payments are not enabled yet. When enabled, billing controls will appear here.
           </p>
           <Link href="/members/wallet" className="btn btn-ghost mt-5 !py-2.5">Open wallet & billing</Link>
         </div>

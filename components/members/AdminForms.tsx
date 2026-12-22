@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { FormAlert } from "@/components/auth/AuthShell";
+import { ConfirmSubmitButton } from "@/components/ui/ConfirmSubmitButton";
 import {
   addManagedPnlAction,
   approveTopupAction,
@@ -31,13 +32,15 @@ export function TopupDecisionForms({ orderId }: { orderId: number }) {
       <div className="flex flex-wrap items-center gap-2">
         <form action={approveAction}>
           <input type="hidden" name="orderId" value={orderId} />
-          <button
-            type="submit"
+          <ConfirmSubmitButton
+            title="Approve top-up?"
+            description="This adds BVcredit to the member's Main Wallet and marks the top-up order as paid."
+            confirmLabel="Approve"
             disabled={approvePending}
-            className="btn btn-primary !px-3 !py-1.5 text-xs disabled:opacity-60"
+            className="btn btn-primary min-h-[44px] !px-3 !py-1.5 text-xs disabled:opacity-60"
           >
             {approvePending ? "Approving…" : "Approve"}
-          </button>
+          </ConfirmSubmitButton>
         </form>
         <form action={rejectAction} className="flex items-center gap-2">
           <input type="hidden" name="orderId" value={orderId} />
@@ -46,13 +49,15 @@ export function TopupDecisionForms({ orderId }: { orderId: number }) {
             placeholder="Reason (optional)"
             className="w-36 rounded-lg border border-line-strong bg-white/[0.03] px-2 py-1.5 text-xs text-fg placeholder:text-faint outline-none focus:border-mint/50"
           />
-          <button
-            type="submit"
+          <ConfirmSubmitButton
+            title="Reject top-up?"
+            description="The order will be marked as rejected and no BVcredit will be credited."
+            confirmLabel="Reject"
             disabled={rejectPending}
-            className="btn btn-ghost !px-3 !py-1.5 text-xs text-[#ff9aaa] disabled:opacity-60"
+            className="btn btn-ghost min-h-[44px] !px-3 !py-1.5 text-xs text-[#ff9aaa] disabled:opacity-60"
           >
             {rejectPending ? "Rejecting…" : "Reject"}
-          </button>
+          </ConfirmSubmitButton>
         </form>
       </div>
       <FormAlert error={approveState.error || rejectState.error} message={approveState.message || rejectState.message} />
@@ -71,24 +76,28 @@ export function ManagedWithdrawalDecisionForm({ withdrawalId }: { withdrawalId: 
       <form action={action} className="flex flex-wrap items-center gap-2">
         <input type="hidden" name="withdrawalId" value={withdrawalId} />
         <input name="ref" placeholder="Ref / txid (optional)" className={`${inputCls} w-40`} />
-        <button
-          type="submit"
+        <ConfirmSubmitButton
           name="decision"
           value="paid"
+          title="Mark withdrawal as paid?"
+          description="The member's wallet will be debited and the request marked as paid."
+          confirmLabel="Mark paid"
           disabled={pending}
-          className="btn btn-primary !px-3 !py-1.5 text-xs disabled:opacity-60"
+          className="btn btn-primary min-h-[44px] !px-3 !py-1.5 text-xs disabled:opacity-60"
         >
           Mark paid
-        </button>
-        <button
-          type="submit"
+        </ConfirmSubmitButton>
+        <ConfirmSubmitButton
           name="decision"
           value="rejected"
+          title="Reject withdrawal request?"
+          description="No wallet debit will be made and the request will be marked as rejected."
+          confirmLabel="Reject"
           disabled={pending}
-          className="btn btn-ghost !px-3 !py-1.5 text-xs text-[#ff9aaa] disabled:opacity-60"
+          className="btn btn-ghost min-h-[44px] !px-3 !py-1.5 text-xs text-[#ff9aaa] disabled:opacity-60"
         >
           Reject
-        </button>
+        </ConfirmSubmitButton>
       </form>
       <FormAlert error={state.error} message={state.message} />
     </div>
@@ -106,24 +115,28 @@ export function WithdrawalRequestDecisionForm({ requestId }: { requestId: number
       <form action={action} className="flex flex-wrap items-center gap-2">
         <input type="hidden" name="requestId" value={requestId} />
         <input name="ref" placeholder="Ref / txid (optional)" className={`${inputCls} w-40`} />
-        <button
-          type="submit"
+        <ConfirmSubmitButton
           name="decision"
           value="paid"
+          title="Mark withdrawal as paid?"
+          description="The member's wallet will be debited and the request marked as paid."
+          confirmLabel="Mark paid"
           disabled={pending}
-          className="btn btn-primary !px-3 !py-1.5 text-xs disabled:opacity-60"
+          className="btn btn-primary min-h-[44px] !px-3 !py-1.5 text-xs disabled:opacity-60"
         >
           Mark paid
-        </button>
-        <button
-          type="submit"
+        </ConfirmSubmitButton>
+        <ConfirmSubmitButton
           name="decision"
           value="rejected"
+          title="Reject withdrawal request?"
+          description="No wallet debit will be made and the request will be marked as rejected."
+          confirmLabel="Reject"
           disabled={pending}
-          className="btn btn-ghost !px-3 !py-1.5 text-xs text-[#ff9aaa] disabled:opacity-60"
+          className="btn btn-ghost min-h-[44px] !px-3 !py-1.5 text-xs text-[#ff9aaa] disabled:opacity-60"
         >
           Reject
-        </button>
+        </ConfirmSubmitButton>
       </form>
       <FormAlert error={state.error} message={state.message} />
     </div>
@@ -223,7 +236,7 @@ export function AffiliateSettingsForm({
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {[
           { name: "topupPct", label: "Top-up %", value: settings.topup_commission_pct },
-          { name: "pluginPct", label: "Plugin fee %", value: settings.plugin_fee_commission_pct },
+          { name: "pluginPct", label: "Plug-in fee %", value: settings.plugin_fee_commission_pct },
           { name: "tradingPct", label: "Trading fee %", value: settings.trading_fee_commission_pct },
           { name: "aiPct", label: "AI usage %", value: settings.ai_usage_commission_pct },
         ].map((f) => (
@@ -294,15 +307,21 @@ export function AffiliateStatusForm({
       <form action={action}>
         <input type="hidden" name="profileId" value={profileId} />
         <input type="hidden" name="status" value={next} />
-        <button
-          type="submit"
+        <ConfirmSubmitButton
+          title={next === "suspended" ? "Suspend affiliate?" : "Activate affiliate?"}
+          description={
+            next === "suspended"
+              ? "New referral commissions will not be earned while this affiliate is suspended."
+              : "This affiliate will be able to earn referral commissions again."
+          }
+          confirmLabel={next === "suspended" ? "Suspend" : "Activate"}
           disabled={pending}
-          className={`btn !px-3 !py-1.5 text-xs disabled:opacity-60 ${
+          className={`btn min-h-[44px] !px-3 !py-1.5 text-xs disabled:opacity-60 ${
             next === "suspended" ? "btn-ghost text-[#ff9aaa]" : "btn-primary"
           }`}
         >
           {pending ? "…" : next === "suspended" ? "Suspend" : "Activate"}
-        </button>
+        </ConfirmSubmitButton>
       </form>
       <FormAlert error={state.error} message={state.message} />
     </div>

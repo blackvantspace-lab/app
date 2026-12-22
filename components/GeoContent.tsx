@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BVSMART_PRODUCTS, ENGINE_FACTORS, FAQ_ITEMS, PAYG_FEATURES } from "@/lib/seo";
+import { BVSMART_PRODUCTS, DISCLAIMER_TEXT, ENGINE_FACTORS, FAQ_ITEMS, PAYG_FEATURES } from "@/lib/seo";
 
 export function GeoContent({ compact = false }: { compact?: boolean }) {
   return (
@@ -37,7 +37,7 @@ export function GeoContent({ compact = false }: { compact?: boolean }) {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <article className="card p-6 sm:p-7">
-          <h2 className="font-display text-2xl font-bold tracking-tight text-white">PAYG Pricing</h2>
+          <h2 className="font-display text-2xl font-bold tracking-tight text-white">PAYG Pricing (BVcredit)</h2>
           <p className="mt-3 text-sm leading-relaxed text-muted">
             BVcredit is BlackVant&apos;s usage unit: <strong className="text-fg">1 USD = 100 BVcredit</strong>. Pay only
             for the features you use — no subscription is required.
@@ -84,11 +84,10 @@ export function GeoContent({ compact = false }: { compact?: boolean }) {
       <article className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.04] p-5 sm:p-6">
         <h2 className="font-display text-lg font-semibold text-white">Important Disclaimer</h2>
         <p className="mt-2 text-xs leading-relaxed text-muted">
-          BlackVant is analytical and educational software only. It is not financial, investment or trading advice,
-          and nothing on this site is a recommendation to buy or sell any instrument. Trading involves substantial
-          risk and past or simulated performance is not indicative of future results. Data is clearly labelled as{" "}
-          <strong className="text-fg">Demo Data</strong> or <strong className="text-fg">Live Data</strong>; demo data is
-          simulated and live data depends on connected providers. Always do your own research.
+          <strong className="text-fg">{DISCLAIMER_TEXT}</strong> BlackVant is not investment, financial or trading
+          advice, and nothing on this site is a recommendation to buy or sell any instrument. Past or simulated
+          performance is not indicative of future results. Data is clearly labelled as Demo Data, Live Data (for
+          example Binance crypto feeds) or Delayed data. Always do your own research.
         </p>
       </article>
 

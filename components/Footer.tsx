@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DISCLAIMER_TEXT } from "@/lib/seo";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 
 export function Footer() {
@@ -61,12 +62,12 @@ export function Footer() {
 
         <div className="mt-12 rounded-2xl border border-line bg-white/[0.02] p-5">
           <p className="text-xs leading-relaxed text-faint">
-            <span className="font-semibold text-muted">Risk disclaimer.</span> BlackVant provides technical and
-            algorithmic market analysis for information and education only. Nothing on this site is investment,
-            financial, tax or legal advice, or a solicitation to buy or sell any instrument. Markets involve
-            substantial risk of loss; past or simulated performance is not indicative of future results. Signals are
-            generated from price data by a rules-based engine and may be wrong. Always do your own research and
-            consider seeking advice from a licensed professional.
+            <span className="font-semibold text-muted">Risk disclaimer.</span> {DISCLAIMER_TEXT}{" "}
+            BlackVant provides technical and algorithmic market analysis for information and education only. Nothing
+            on this site is investment, financial, tax or legal advice, or a solicitation to buy or sell any
+            instrument. Markets involve substantial risk of loss; past or simulated performance is not indicative of
+            future results. Signals are generated from price data by a rules-based engine and may be wrong. Always do
+            your own research and consider seeking advice from a licensed professional.
           </p>
         </div>
 

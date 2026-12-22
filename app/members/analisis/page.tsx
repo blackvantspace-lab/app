@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { DISCLAIMER_TEXT } from "@/lib/seo";
 
 export const metadata: Metadata = { title: "BVsmart Analysis" };
 
@@ -24,7 +25,7 @@ export default async function MemberAnalisisPage() {
         <p className="eyebrow">BVsmart Products</p>
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">BVsmart Analysis</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Pay-as-you-go market intelligence in BVcredit (1 USD = 100 BVcredit): AI Analyst messages, screener exports
+          PAYG market intelligence in BVcredit (1 USD = 100 BVcredit): AI Analyst messages, screener exports
           and saved analysis, with no subscription required.
         </p>
       </div>
@@ -50,7 +51,7 @@ export default async function MemberAnalisisPage() {
             Open AI Analyst
           </Link>
           <p className="mt-4 text-xs leading-relaxed text-faint">
-            Analytical and educational software only. Not financial advice. Trading involves risk.
+            {DISCLAIMER_TEXT}
           </p>
         </div>
       </div>

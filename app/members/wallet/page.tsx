@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Wallet & Transfers" };
 
 const WALLET_DEFS = [
   { key: "main", name: "Main Wallet", note: "Top-ups, referral commissions and transfers." },
-  { key: "analisis", name: "BVsmart Analysis Wallet", note: "PAYG credits for AI Analyst, screener export and saved analysis." },
+  { key: "analisis", name: "BVsmart Analysis Wallet", note: "PAYG BVcredit for AI Analyst, screener export and saved analysis." },
   { key: "plugin", name: "BVsmart Plug-in Wallet", note: "30% profit-share fee for the broker plug-in prototype." },
   { key: "trading", name: "BVsmart Trading Wallet", note: "Managed trading principal and profit-share PnL." },
 ] as const;
@@ -87,9 +87,9 @@ export default async function WalletPage() {
           </p>
           <p className="mt-3 text-sm text-muted">Currency: {currency}. Wallet balance is managed server-side only.</p>
           <div className="mt-6 rounded-xl border border-line bg-ink/40 p-4">
-            <p className="text-sm font-medium text-fg">Top up credits</p>
+            <p className="text-sm font-medium text-fg">Top up BVcredit</p>
             <p className="mt-1 text-xs leading-relaxed text-faint">
-              Payments are coming soon. When enabled, you&apos;ll be able to buy credits securely.
+              Payments are coming soon. When enabled, you&apos;ll be able to buy BVcredit securely.
             </p>
             <button
               type="button"
