@@ -125,7 +125,6 @@ export function TerminalShell({
   credits,
   isAdmin,
   initialDataMode,
-  initialSource,
 }: {
   children: React.ReactNode;
   isAuthenticated: boolean;
@@ -134,13 +133,11 @@ export function TerminalShell({
   credits: number;
   isAdmin: boolean;
   initialDataMode?: DataMode;
-  initialSource?: string;
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [symbol, setSymbol] = useState("BTCUSD");
   const [timeframe, setTimeframe] = useState("1D");
   const [dataMode, setDataMode] = useState<DataMode | null>(initialDataMode ?? null);
-  const [dataSource, setDataSource] = useState(initialSource ?? "");
 
   useEffect(() => {
     let cancelled = false;
@@ -148,22 +145,19 @@ export function TerminalShell({
       .then(async (res) => {
         if (!res.ok) throw new Error("quote request failed");
         return (await res.json()) as {
-          quote?: { dataMode?: DataMode; source?: string };
-          quotes?: Array<{ dataMode?: DataMode; source?: string }>;
+          quote?: { dataMode?: DataMode };
+          quotes?: Array<{ dataMode?: DataMode }>;
           dataMode?: DataMode;
-          source?: string;
         };
       })
       .then((data) => {
         if (cancelled) return;
         const q = data.quote ?? data.quotes?.[0];
         setDataMode(q?.dataMode ?? data.dataMode ?? "demo");
-        setDataSource(q?.source ?? data.source ?? "Demo");
       })
       .catch(() => {
         if (cancelled) return;
         setDataMode("demo");
-        setDataSource("Demo");
       });
     return () => {
       cancelled = true;
@@ -242,7 +236,7 @@ export function TerminalShell({
               {isAuthenticated ? "Member Terminal" : "Demo Mode"}
             </span>
             {dataMode ? (
-              <DataModeBadge mode={dataMode} source={dataSource} compact />
+              <DataModeBadge mode={dataMode} compact />
             ) : (
               <span className="text-[10px] font-medium text-muted">Checking data…</span>
             )}

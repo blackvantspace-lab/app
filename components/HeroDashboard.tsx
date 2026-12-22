@@ -69,7 +69,7 @@ export function HeroDashboard({ quotes, featured, spark }: { quotes: Quote[]; fe
             </span>
             <span className="label !text-[10px]">BlackVant terminal</span>
           </div>
-          <DataModeBadge mode={hero.dataMode} source={hero.source} />
+          <DataModeBadge mode={hero.dataMode} />
         </div>
 
         <div className="p-5 sm:p-6">

@@ -66,7 +66,7 @@ export const FAQ_ITEMS = [
   {
     question: "Is BlackVant market data live or demo?",
     answer:
-      "Data is clearly labelled as Demo Data, Live Data (for example Binance crypto feeds) or Delayed data. Demo Data is simulated; live data depends on connected providers and delayed REST feeds may lag the market.",
+      "Data is clearly labelled as DEMO DATA, LIVE DATA or DELAYED DATA. Demo Data is simulated; live data depends on connected feeds and delayed feeds may lag the market.",
   },
   {
     question: "What is BVcredit and how does PAYG pricing work?",

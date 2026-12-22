@@ -37,7 +37,7 @@ export interface MarketQuoteResult {
 }
 
 export interface MarketFetchOptions {
-  allowTwelveData?: boolean;
-  allowFinnhub?: boolean;
-  allowBinance?: boolean;
+  allowForexStocks?: boolean;
+  allowStockFallback?: boolean;
+  allowCrypto?: boolean;
 }

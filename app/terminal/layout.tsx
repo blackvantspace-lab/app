@@ -34,7 +34,6 @@ export default async function TerminalLayout({ children }: { children: React.Rea
       credits={credits}
       isAdmin={isAdmin}
       initialDataMode={initialQuote?.dataMode ?? "demo"}
-      initialSource={initialQuote?.source ?? "Demo"}
     >
       {children}
     </TerminalShell>

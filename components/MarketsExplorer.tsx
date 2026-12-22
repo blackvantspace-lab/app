@@ -235,12 +235,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
           </span>
           <span className="inline-flex flex-wrap items-center gap-1.5">
             {modes.map((mode) => (
-              <DataModeBadge
-                key={mode}
-                mode={mode}
-                source={rows.find((r) => r.quote.dataMode === mode)?.quote.source}
-                compact
-              />
+              <DataModeBadge key={mode} mode={mode} compact />
             ))}
             <span>· {lastUpdate > 0 ? "prices ticking" : "connecting…"}</span>
           </span>

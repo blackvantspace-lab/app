@@ -3,13 +3,14 @@ import { getInstrument, INSTRUMENTS } from "./instruments";
 import { getHistory, getQuotes as getMarketQuotes } from "./market";
 import type { Analysis, Candle, DataMode, Instrument, Market, MarketRow, Quote, Timeframe } from "./types";
 import type { MarketFetchOptions } from "./market";
+import { publicFeedLabel, whiteLabelAnalysis, whiteLabelQuote } from "./market/public";
 
 /**
  * Market data orchestration for the public UI and signal engine.
- * Crypto (supported majors) uses Binance live; forex/stocks use TwelveData
- * (or Finnhub for US stocks) when server-side env keys exist; otherwise the
- * provider layer falls back to demo data. Every quote/history item carries an
- * explicit dataMode ("live" | "delayed" | "demo") and provider source.
+ * Internal providers are selected server-side by the market router; public
+ * responses are white-labelled with neutral BVS feed labels. Every quote,
+ * history item and analysis carries an explicit dataMode
+ * ("live" | "delayed" | "demo").
  */
 
 export interface CandleResult {
@@ -19,25 +20,26 @@ export interface CandleResult {
   provider: string;
 }
 
-// Server-rendered pages use public/cached feeds only; keyed providers (Twelve Data/Finnhub)
-// are reserved for the /api/market and /api/analyze routes so the free-tier credit budget
-// is never exhausted by crawlers or concurrent page renders. Client components hydrate quotes
+// Server-rendered pages use public/cached feeds only; keyed providers are reserved
+// for the /api/market and /api/analyze routes so the free-tier credit budget is never
+// exhausted by crawlers or concurrent page renders. Client components hydrate quotes
 // from /api/market/quote.
-const PAGE_OPTIONS: MarketFetchOptions = { allowTwelveData: false, allowFinnhub: false };
+const PAGE_OPTIONS: MarketFetchOptions = { allowForexStocks: false, allowStockFallback: false };
 
 export async function getQuotes(market?: Market, options: MarketFetchOptions = PAGE_OPTIONS): Promise<Quote[]> {
   const symbols = INSTRUMENTS.filter((i) => !market || i.market === market).map((i) => i.symbol);
   const quotes = await getMarketQuotes(symbols, options);
-  return quotes.filter((q): q is Quote => Boolean(q));
+  return quotes.filter((q): q is Quote => Boolean(q)).map(whiteLabelQuote);
 }
 
 export async function getCandles(inst: Instrument, tf: Timeframe = "1D", options: MarketFetchOptions = PAGE_OPTIONS): Promise<CandleResult> {
   const result = await getHistory(inst.symbol, tf, 260, options);
+  const source = publicFeedLabel(result.dataMode);
   return {
     candles: result.candles,
-    source: result.source,
+    source,
     dataMode: result.dataMode,
-    provider: result.provider,
+    provider: source,
   };
 }
 
@@ -45,7 +47,7 @@ export async function getAnalysis(symbol: string, tf: Timeframe = "1D", options:
   const inst = getInstrument(symbol);
   if (!inst) return null;
   const { candles, source, dataMode } = await getCandles(inst, tf, options);
-  return buildAnalysis(inst, tf, candles, dataMode, source);
+  return whiteLabelAnalysis(buildAnalysis(inst, tf, candles, dataMode, source));
 }
 
 export async function getAllAnalyses(tf: Timeframe = "1D", options: MarketFetchOptions = PAGE_OPTIONS): Promise<Analysis[]> {

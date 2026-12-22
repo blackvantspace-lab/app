@@ -38,9 +38,8 @@ Signals are algorithmic and educational, not guarantees or financial advice.
 - BVsmart Analysis: pay-as-you-go market intelligence, screener, saved analysis and AI Analyst.
 - BVsmart Plug-in: broker plug-in prototype with a 30% profit-share fee on net profit.
 - BVsmart Trading: managed-account prototype with an admin-defined profit-share percentage.
-- Data modes: the interface labels data as Demo Data, Live Data (for example Binance crypto feeds)
-  or Delayed data. Demo data is simulated; live data depends on connected providers and delayed
-  REST feeds may lag the market.
+- Data modes: the interface labels data as LIVE DATA, DELAYED DATA or DEMO DATA. Demo data is
+  simulated; live data depends on connected feeds and delayed feeds may lag the market.
 
 ## Member area
 

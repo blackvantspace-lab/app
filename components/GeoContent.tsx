@@ -86,8 +86,8 @@ export function GeoContent({ compact = false }: { compact?: boolean }) {
         <p className="mt-2 text-xs leading-relaxed text-muted">
           <strong className="text-fg">{DISCLAIMER_TEXT}</strong> BlackVant is not investment, financial or trading
           advice, and nothing on this site is a recommendation to buy or sell any instrument. Past or simulated
-          performance is not indicative of future results. Data is clearly labelled as Demo Data, Live Data (for
-          example Binance crypto feeds) or Delayed data. Always do your own research.
+          performance is not indicative of future results. Data is clearly labelled as LIVE DATA, DELAYED DATA, or
+          DEMO DATA. Always do your own research.
         </p>
       </article>
 

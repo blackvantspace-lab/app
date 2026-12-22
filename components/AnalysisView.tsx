@@ -141,7 +141,7 @@ export function AnalysisView({ initial, related }: { initial: Analysis; related:
                 <span className="rounded-md border border-line bg-white/[0.03] px-2 py-0.5 text-[10px] font-semibold tracking-wider text-muted uppercase">
                   {a.market}
                 </span>
-                <DataModeBadge mode={a.dataMode} source={a.source} />
+                <DataModeBadge mode={a.dataMode} />
               </div>
               <p className="mt-1 text-sm text-muted">{a.name}</p>
             </div>
@@ -296,8 +296,8 @@ export function AnalysisView({ initial, related }: { initial: Analysis; related:
           </div>
 
           <p className="mt-auto pt-4 text-[11px] leading-relaxed text-faint">
-            Levels are ATR-based and illustrative only — not a recommendation. Generated {new Date(a.generatedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC from{" "}
-            {a.source} ({a.dataMode}) data.
+            Levels are ATR-based and illustrative only — not a recommendation. Generated {new Date(a.generatedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC · feed status:{" "}
+            {a.dataMode === "live" ? "LIVE DATA" : a.dataMode === "delayed" ? "DELAYED DATA" : "DEMO DATA"}.
           </p>
         </aside>
       </div>

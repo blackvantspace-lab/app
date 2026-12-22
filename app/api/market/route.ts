@@ -24,11 +24,11 @@ export async function GET(request: Request) {
 
   try {
     if (view === "rows" && !market) {
-      const rows = await getMarketRows({ allowTwelveData: true, allowFinnhub: true });
+      const rows = await getMarketRows({ allowForexStocks: true, allowStockFallback: true });
       const mode = summarizeDataMode(rows.map((r) => r.quote.dataMode));
       return NextResponse.json({ mode, updatedAt: Date.now(), rows });
     }
-    const quotes = await getQuotes(market, { allowTwelveData: true, allowFinnhub: true });
+    const quotes = await getQuotes(market, { allowForexStocks: true, allowStockFallback: true });
     const mode = summarizeDataMode(quotes.map((q) => q.dataMode));
     return NextResponse.json({ mode, updatedAt: Date.now(), quotes });
   } catch (error) {

@@ -122,7 +122,7 @@ export const INSTRUMENTS: Instrument[] = [
     trend: -0.0004,
     liquidity: 1_800_000_000,
     prefix: "$",
-    aliases: ["bnbusd", "bnb", "binance coin"],
+    aliases: ["bnbusd", "bnb", "bnb coin"],
   },
   {
     symbol: "XRPUSD",

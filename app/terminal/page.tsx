@@ -68,7 +68,7 @@ export default async function TerminalPage() {
                 <SignalBadge signal={a.signal} />
               </div>
               <div className="mt-2">
-                <DataModeBadge mode={a.dataMode} source={a.source} compact />
+                <DataModeBadge mode={a.dataMode} compact />
               </div>
               <p className="num mt-4 text-xl font-semibold text-white">
                 {formatPrice(a.price, a.decimals, a.prefix)}

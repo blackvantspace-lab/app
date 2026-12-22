@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getHistory, normalizeTimeframe, SUPPORTED_TIMEFRAMES } from "@/lib/market";
+import { whiteLabelHistory } from "@/lib/market/public";
 import { getInstrument } from "@/lib/instruments";
 
 export const runtime = "nodejs";
@@ -29,7 +30,8 @@ export async function GET(request: Request) {
     const result = await getHistory(symbol, timeframe, limit);
     return NextResponse.json(
       {
-        ...result,
+        ...whiteLabelHistory(result),
+        feed: result.dataMode,
         updatedAt: Date.now(),
       },
       { headers: CACHE_HEADERS },

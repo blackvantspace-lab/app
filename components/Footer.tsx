@@ -8,8 +8,6 @@ const FOOTER_LINK =
   "inline-flex min-h-[44px] items-center text-sm text-muted transition-colors hover:text-mint focus-visible:text-mint";
 
 export function Footer() {
-  const hasTwelve = Boolean(process.env.TWELVEDATA_API_KEY || process.env.TWELVE_DATA_API_KEY);
-  const hasFinnhub = Boolean(process.env.FINNHUB_API_KEY);
   return (
     <footer className="relative mt-24 border-t border-line bg-ink-2/60">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
@@ -99,8 +97,7 @@ export function Footer() {
               <li><code className="num break-all text-xs text-fg/80">POST /api/ai</code></li>
             </ul>
             <p className="mt-4 text-xs leading-relaxed text-faint">
-              {hasTwelve ? "Live crypto via Binance · Forex & stocks via Twelve Data" : hasFinnhub ? "Live crypto via Binance · US stocks via Finnhub" : "Live crypto via Binance"}.
-              {" "}Other instruments fall back to delayed or demo data when a provider is unavailable.
+              Real-time, delayed, and simulated market feeds routed by the BlackVant engine.
             </p>
           </div>
 

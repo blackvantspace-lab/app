@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getQuotes, summarizeDataMode } from "@/lib/market";
+import { whiteLabelQuote } from "@/lib/market/public";
 import { getInstrument } from "@/lib/instruments";
 
 export const runtime = "nodejs";
@@ -27,20 +28,22 @@ export async function GET(request: Request) {
   }
 
   try {
-    // Client-side page hydration uses a quota-safe mode: Binance (free) + Finnhub stock
-    // quotes only. The shared Twelve Data credit budget is reserved for explicit
-    // /api/market/quote and /api/market/history requests, which are cached at the edge.
+    // Client-side page hydration uses the quota-safe public feed path. The keyed
+    // provider budget is reserved for explicit /api/market/quote and
+    // /api/market/history requests, which are cached at the edge.
     const hydrate = searchParams.get("hydrate") === "1";
-    const options = hydrate ? { allowTwelveData: false, allowFinnhub: true } : {};
-    const quotes = (await getQuotes(symbols, options)).filter((q): q is NonNullable<typeof q> => Boolean(q));
+    const options = hydrate ? { allowForexStocks: false, allowStockFallback: true } : {};
+    const rawQuotes = (await getQuotes(symbols, options)).filter((q): q is NonNullable<typeof q> => Boolean(q));
+    const quotes = rawQuotes.map(whiteLabelQuote);
     const dataMode = summarizeDataMode(quotes.map((q) => q.dataMode));
     const sources = Array.from(new Set(quotes.map((q) => q.source)));
-    const source = sources.length === 1 ? sources[0] : sources.length ? "Mixed" : "Demo";
+    const source = sources.length === 1 ? sources[0] : sources.length ? "BVS Multi-Feed" : "BVS Simulated Feed";
     return NextResponse.json(
       {
         quotes,
         quote: quotes[0] ?? null,
         dataMode,
+        feed: dataMode,
         source,
         updatedAt: Date.now(),
       },

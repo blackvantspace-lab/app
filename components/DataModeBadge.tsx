@@ -1,44 +1,38 @@
 import { cn } from "@/lib/format";
 import type { DataMode } from "@/lib/types";
 
-const MODE_STYLES: Record<DataMode, { label: string; badge: string; dot: string }> = {
+const MODE_STYLES: Record<DataMode, { label: string; tooltip: string; badge: string; dot: string }> = {
   live: {
     label: "LIVE DATA",
+    tooltip: "BVS Live Feed",
     badge: "border-mint/30 bg-mint/10 text-mint",
     dot: "bg-mint animate-pulse-dot",
   },
   delayed: {
-    label: "DELAYED",
-    badge: "border-amber-400/30 bg-amber-400/10 text-amber-200",
+    label: "DELAYED DATA",
+    tooltip: "BVS Delayed Feed",
+    badge: "border-bronze/35 bg-bronze/10 text-bronze-2",
     dot: "bg-amber",
   },
   demo: {
     label: "DEMO DATA",
+    tooltip: "BVS Simulated Feed",
     badge: "border-line bg-white/[0.04] text-muted",
-    dot: "bg-amber",
+    dot: "bg-muted",
   },
 };
 
-export function formatSourceLabel(source?: string): string {
-  if (!source) return "";
-  if (source === "TwelveData") return "Twelve Data";
-  return source;
-}
-
 export function DataModeBadge({
   mode,
-  source,
   className,
   compact = false,
 }: {
   mode: DataMode;
-  source?: string;
   className?: string;
   compact?: boolean;
 }) {
   const style = MODE_STYLES[mode] ?? MODE_STYLES.demo;
-  const sourceLabel = formatSourceLabel(source);
-  const title = sourceLabel ? `${style.label} · ${sourceLabel}` : style.label;
+  const title = `${style.label} · ${style.tooltip}`;
   return (
     <span
       title={title}
@@ -52,11 +46,6 @@ export function DataModeBadge({
     >
       <span className={cn("h-1.5 w-1.5 rounded-full", style.dot)} aria-hidden="true" />
       {style.label}
-      {sourceLabel && (
-        <span className="hidden font-medium normal-case tracking-normal opacity-75 sm:inline">
-          · {sourceLabel}
-        </span>
-      )}
     </span>
   );
 }

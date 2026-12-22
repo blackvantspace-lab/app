@@ -148,15 +148,15 @@ function markProviderFailure(provider: ProviderName, error: unknown, inst: Instr
 function activeChain(inst: Instrument, options: MarketFetchOptions = {}): ProviderName[] {
   const chain = PROVIDER_CHAINS[inst.market] ?? ["Demo"];
   return chain.filter((p) => {
-    if (p === "TwelveData" && options.allowTwelveData === false) return false;
-    if (p === "Finnhub" && options.allowFinnhub === false) return false;
-    if (p === "Binance" && options.allowBinance === false) return false;
+    if (p === "TwelveData" && options.allowForexStocks === false) return false;
+    if (p === "Finnhub" && options.allowStockFallback === false) return false;
+    if (p === "Binance" && options.allowCrypto === false) return false;
     return providerConfigured(p) && providerApplies(p, inst);
   });
 }
 
 function optionVariant(options: MarketFetchOptions = {}): string {
-  return `${options.allowBinance === false ? 0 : 1}${options.allowTwelveData === false ? 0 : 1}${options.allowFinnhub === false ? 0 : 1}`;
+  return `${options.allowCrypto === false ? 0 : 1}${options.allowForexStocks === false ? 0 : 1}${options.allowStockFallback === false ? 0 : 1}`;
 }
 
 function modeForProvider(provider: ProviderName): "live" | "delayed" | "demo" {
@@ -234,7 +234,7 @@ export async function getRouterQuotes(insts: Instrument[], options: MarketFetchO
 
   // Batch all Binance-supported crypto requests in a single public API call.
   const binanceEligible =
-    options.allowBinance === false
+    options.allowCrypto === false
       ? []
       : missing.filter(
           (inst) =>

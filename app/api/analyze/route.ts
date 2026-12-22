@@ -23,7 +23,7 @@ export async function GET(request: Request) {
 
   try {
     if (!symbol) {
-      const analyses = await getAllAnalyses(tf, { allowTwelveData: true, allowFinnhub: true });
+      const analyses = await getAllAnalyses(tf, { allowForexStocks: true, allowStockFallback: true });
       return NextResponse.json({
         timeframe: tf,
         updatedAt: Date.now(),
@@ -48,7 +48,7 @@ export async function GET(request: Request) {
     if (!inst) {
       return NextResponse.json({ error: `Unknown symbol: ${symbol}` }, { status: 404 });
     }
-    const analysis = await getAnalysis(inst.symbol, tf, { allowTwelveData: true, allowFinnhub: true });
+    const analysis = await getAnalysis(inst.symbol, tf, { allowForexStocks: true, allowStockFallback: true });
     if (!analysis) return NextResponse.json({ error: `No data for ${symbol}` }, { status: 404 });
 
     if (light) {

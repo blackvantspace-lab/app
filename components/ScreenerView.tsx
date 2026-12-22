@@ -366,12 +366,7 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
           </span>
           <span className="inline-flex flex-wrap items-center gap-1.5">
             {modes.map((mode) => (
-              <DataModeBadge
-                key={mode}
-                mode={mode}
-                source={items.find((i) => i.dataMode === mode)?.source}
-                compact
-              />
+              <DataModeBadge key={mode} mode={mode} compact />
             ))}
             <span>· 1D timeframe · scores from −100 to +100</span>
           </span>
