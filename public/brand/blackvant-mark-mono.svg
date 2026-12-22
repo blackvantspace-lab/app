@@ -1,18 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="BlackVant emblem mono">
-  <g transform="translate(256 270) scale(0.82) translate(-400 -340)" fill="none" stroke="#3dffa2" stroke-width="8" stroke-linejoin="miter" stroke-linecap="square">
-    <polygon points="400,150 250,415 550,415" opacity="0.6" />
-    <polyline points="295,355 258,415 330,415" />
-    <polyline points="505,355 542,415 470,415" />
-    <polygon points="400,148 372,198 386,198 400,173 414,198 428,198" fill="#3dffa2" stroke="none" />
-    <polygon points="222,168 290,224 400,368 510,224 578,168 400,398" fill="#3dffa2" fill-opacity="0.12" />
-    <polygon points="315,245 400,352 485,245 470,235 400,324 330,235" fill="#3dffa2" stroke="none" />
-    <polyline points="305,295 335,315 352,350 375,388 400,415 425,388 448,350 465,315 495,295" stroke-width="5" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="BlackVant emblem (monochrome)">
+  <title>BlackVant emblem (monochrome)</title>
+  <desc>Monochrome BlackVant cyber wolf-dragon emblem using currentColor.</desc>
+  <g color="#0B1119">
+  <g>
+    <g>
+    <path d="M99 91 C88 66 78 42 60 13 C82 31 102 51 119 72 Z" fill="currentColor" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M101 80 C93 62 83 44 71 29 C88 43 101 59 113 76 Z" fill="currentColor" opacity="0.5"/>
+    <path d="M128 78 L98 90 L70 120 L80 146 L56 166 L87 167 L101 203 L117 190 L128 232 Z" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M128 86 L101 102 L86 128 L106 144 L128 128 Z" fill="currentColor" opacity="0.96"/>
+    <path d="M88 130 L61 143 L77 160 L70 184 L96 170 L121 200 L112 166 L128 146 L106 144 Z" fill="currentColor" stroke="#00E5CC" stroke-width="0.75" stroke-linejoin="round" opacity="0.94"/>
+    <path d="M80 146 L56 166 L87 167 L84 158 Z" fill="currentColor" opacity="0.92"/>
+    <path d="M128 178 L116 190 L121 214 L128 232 Z" fill="currentColor"/>
+    <path d="M112 182 L102 197 L111 196 L118 184 Z" fill="url(#{p}-cyan-bright)" opacity="0.88"/>
+    <path d="M90 122 L123 100 L121 108 L98 128 Z" fill="currentColor" opacity="0.68"/>
+    <path d="M99 119 L119 109 L115 118 L104 124 Z" fill="currentColor" stroke="currentColor" stroke-width="0.8"/>
+    <path d="M128 126 L111 146 L121 158 L128 150 Z" fill="currentColor" opacity="0.9"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.95">
+      <path d="M113 68 L102 54 L102 33"/>
+      <path d="M101 76 L86 63 L74 63"/>
+      <path d="M79 132 L57 141 L42 158"/>
+      <path d="M93 175 L79 191 L60 196"/>
+      <path d="M118 94 L106 106 L106 116"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="102" cy="33" r="2.2"/>
+      <circle cx="74" cy="63" r="2"/>
+      <circle cx="42" cy="158" r="2.2"/>
+      <circle cx="60" cy="196" r="2"/>
+      <circle cx="106" cy="116" r="1.8"/>
+    </g>
+    <g fill="#ffffff">
+      <circle cx="102" cy="33" r="1"/>
+      <circle cx="42" cy="158" r="1"/>
+    </g>
+    </g>
+    <g transform="translate(256 0) scale(-1 1)">
+    <path d="M99 91 C88 66 78 42 60 13 C82 31 102 51 119 72 Z" fill="currentColor" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M101 80 C93 62 83 44 71 29 C88 43 101 59 113 76 Z" fill="currentColor" opacity="0.5"/>
+    <path d="M128 78 L98 90 L70 120 L80 146 L56 166 L87 167 L101 203 L117 190 L128 232 Z" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M128 86 L101 102 L86 128 L106 144 L128 128 Z" fill="currentColor" opacity="0.96"/>
+    <path d="M88 130 L61 143 L77 160 L70 184 L96 170 L121 200 L112 166 L128 146 L106 144 Z" fill="currentColor" stroke="#00E5CC" stroke-width="0.75" stroke-linejoin="round" opacity="0.94"/>
+    <path d="M80 146 L56 166 L87 167 L84 158 Z" fill="currentColor" opacity="0.92"/>
+    <path d="M128 178 L116 190 L121 214 L128 232 Z" fill="currentColor"/>
+    <path d="M112 182 L102 197 L111 196 L118 184 Z" fill="url(#{p}-cyan-bright)" opacity="0.88"/>
+    <path d="M90 122 L123 100 L121 108 L98 128 Z" fill="currentColor" opacity="0.68"/>
+    <path d="M99 119 L119 109 L115 118 L104 124 Z" fill="currentColor" stroke="currentColor" stroke-width="0.8"/>
+    <path d="M128 126 L111 146 L121 158 L128 150 Z" fill="currentColor" opacity="0.9"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.95">
+      <path d="M113 68 L102 54 L102 33"/>
+      <path d="M101 76 L86 63 L74 63"/>
+      <path d="M79 132 L57 141 L42 158"/>
+      <path d="M93 175 L79 191 L60 196"/>
+      <path d="M118 94 L106 106 L106 116"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="102" cy="33" r="2.2"/>
+      <circle cx="74" cy="63" r="2"/>
+      <circle cx="42" cy="158" r="2.2"/>
+      <circle cx="60" cy="196" r="2"/>
+      <circle cx="106" cy="116" r="1.8"/>
+    </g>
+    <g fill="#ffffff">
+      <circle cx="102" cy="33" r="1"/>
+      <circle cx="42" cy="158" r="1"/>
+    </g>
+    </g>
+    <path d="M128 58 L118 82 L128 94 L138 82 Z" fill="currentColor"/>
+    <path d="M128 150 L120 160 L128 168 L136 160 Z" fill="currentColor"/>
+    <path d="M128 186 L121 208 L128 222 L135 208 Z" fill="currentColor" stroke="currentColor" stroke-width="0.7"/>
   </g>
-  <g fill="#3dffa2">
-    <circle cx="256" cy="340" r="5" />
-    <circle cx="217" cy="287" r="4.5" />
-    <circle cx="295" cy="287" r="4.5" />
-    <circle cx="178" cy="242" r="4" />
-    <circle cx="334" cy="242" r="4" />
   </g>
 </svg>

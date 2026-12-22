@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
+import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 
 export function AuthShell({
   eyebrow,
@@ -21,7 +21,7 @@ export function AuthShell({
       <div className="relative mx-auto flex max-w-7xl justify-center px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
         <div className="w-full max-w-md">
           <div className="mb-8 flex justify-center">
-            <Logo />
+            <BlackVantLogo variant="full" size={132} glow className="h-auto" />
           </div>
           <div className="card p-6 sm:p-8">
             <p className="eyebrow">{eyebrow}</p>

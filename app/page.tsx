@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GeoContent } from "@/components/GeoContent";
+import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 import { HeroDashboard } from "@/components/HeroDashboard";
 import {
   IconArrow,
@@ -608,6 +609,9 @@ export default async function HomePage() {
           <div className="absolute inset-0 bg-grid opacity-50" aria-hidden="true" />
           <div className="absolute left-1/2 top-0 h-64 w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-mint/[0.18] blur-[100px]" aria-hidden="true" />
           <div className="relative mx-auto max-w-2xl">
+            <div className="mb-6 flex justify-center">
+              <BlackVantLogo variant="horizontal" size={200} className="h-auto w-[176px] sm:w-[200px]" />
+            </div>
             <span className="eyebrow">Start exploring</span>
             <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-white sm:text-5xl sm:leading-[1.08]">
               Your next trade deserves a <span className="text-gradient">second opinion.</span>

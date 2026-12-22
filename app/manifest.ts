@@ -18,8 +18,8 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "any",
       },
       {
-        src: "/brand/blackvant-icon.svg",
-        sizes: "512x512",
+        src: "/brand/blackvant-mark.svg",
+        sizes: "256x256",
         type: "image/svg+xml",
         purpose: "maskable",
       },

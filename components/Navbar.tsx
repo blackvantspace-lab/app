@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Logo } from "./Logo";
+import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 import { cn } from "@/lib/format";
 import { normalizeReferralCode, REFERRAL_COOKIE_NAME } from "@/lib/affiliate/utils";
 
@@ -96,7 +96,9 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
       )}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Logo />
+        <Link href="/" aria-label="BlackVant home" className="shrink-0">
+          <BlackVantLogo variant="horizontal" size={168} className="h-auto w-[142px] sm:w-[168px]" />
+        </Link>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
           <div className="relative" ref={marketsRef}>

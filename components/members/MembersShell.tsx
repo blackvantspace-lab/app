@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Logo } from "@/components/Logo";
+import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 import { MEMBERS_NAV, NavIcon } from "./MembersNav";
 import { cn } from "@/lib/format";
 import { signOut } from "@/lib/auth/actions";
@@ -184,8 +184,15 @@ export function MembersShell({
 
   const sidebarInner = (
     <div className="flex h-full flex-col">
-      <div className="flex h-16 items-center justify-between border-b border-line px-5">
-        <Logo />
+      <div className="flex h-16 items-center justify-between gap-2 border-b border-line px-5">
+        <Link href="/" aria-label="BlackVant home" className="shrink-0">
+          <span className="hidden lg:inline-flex">
+            <BlackVantLogo variant="horizontal" size={156} showSubtitle={false} className="h-auto w-[148px]" />
+          </span>
+          <span className="lg:hidden">
+            <BlackVantLogo variant="mark" size={34} />
+          </span>
+        </Link>
         <span className="hidden rounded-full border border-mint/25 bg-mint/10 px-2 py-0.5 text-[10px] font-semibold tracking-[0.16em] text-mint lg:inline-flex">
           MEMBERS
         </span>
@@ -276,13 +283,17 @@ export function MembersShell({
                   <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
                 </svg>
               </button>
-              <div className="min-w-0">
-                <p className="truncate font-display text-sm font-semibold tracking-wide text-white">
-                  BLACK<span className="text-mint">VANT</span>{" "}
-                  <span className="hidden text-muted sm:inline">Terminal</span>
-                </p>
-                <p className="hidden text-[11px] text-faint sm:block">Member workspace</p>
-              </div>
+              <Link href="/" aria-label="BlackVant home" className="flex min-w-0 items-center gap-2">
+                <span className="sm:hidden">
+                  <BlackVantLogo variant="mark" size={30} />
+                </span>
+                <span className="hidden sm:inline-flex lg:hidden">
+                  <BlackVantLogo variant="horizontal" size={148} showSubtitle={false} className="h-auto w-[138px]" />
+                </span>
+                <span className="hidden font-display text-sm font-semibold tracking-wide text-white lg:inline">
+                  <span className="text-muted">Terminal</span>
+                </span>
+              </Link>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <span
