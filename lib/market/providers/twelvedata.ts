@@ -4,9 +4,18 @@ import type { Candle, Instrument, Quote } from "@/lib/types";
 export const TWELVEDATA_PROVIDER = "TwelveData" as const;
 
 const INTERVALS = { "1H": "1h", "4H": "4h", "1D": "1day" } as const;
-const CACHE = new Map<string, { expires: number; value: unknown }>();
-const INFLIGHT = new Map<string, Promise<Candle[]>>();
-const REQUEST_TIMES: number[] = [];
+type TwelveGlobals = {
+  __bvTwelveCache?: Map<string, { expires: number; value: unknown }>;
+  __bvTwelveInflight?: Map<string, Promise<Candle[]>>;
+  __bvTwelveRequests?: number[];
+};
+const twelveGlobals = globalThis as unknown as TwelveGlobals;
+const CACHE = twelveGlobals.__bvTwelveCache ?? new Map<string, { expires: number; value: unknown }>();
+const INFLIGHT = twelveGlobals.__bvTwelveInflight ?? new Map<string, Promise<Candle[]>>();
+const REQUEST_TIMES = twelveGlobals.__bvTwelveRequests ?? [];
+twelveGlobals.__bvTwelveCache = CACHE;
+twelveGlobals.__bvTwelveInflight = INFLIGHT;
+twelveGlobals.__bvTwelveRequests = REQUEST_TIMES;
 const WINDOW_MS = 60_000;
 // The free tier allows 8 credits/minute. Keep a conservative per-instance budget so
 // server-rendered pages and API routes across function instances never exhaust it.

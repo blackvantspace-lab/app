@@ -4,12 +4,20 @@ import type { Candle, Instrument, Quote, Timeframe } from "@/lib/types";
 export const FINNHUB_PROVIDER = "Finnhub" as const;
 
 const RESOLUTION: Record<Timeframe, string> = { "1H": "60", "4H": "240", "1D": "D" };
-const CACHE = new Map<string, { expires: number; value: unknown }>();
 const FINNHUB_TTL_MS = 120_000;
 const UNSUPPORTED_TTL_MS = 10 * 60_000;
-// Remember endpoints/symbols the current plan rejects with 403 so one unsupported
-// asset class (for example FX candles on the free plan) does not poison other markets.
-const UNSUPPORTED = new Map<string, number>();
+type FinnhubGlobals = {
+  __bvFinnhubCache?: Map<string, { expires: number; value: unknown }>;
+  __bvFinnhubUnsupported?: Map<string, number>;
+  __bvFinnhubProbing?: Set<string>;
+};
+const fhGlobals = globalThis as unknown as FinnhubGlobals;
+const UNSUPPORTED = fhGlobals.__bvFinnhubUnsupported ?? new Map<string, number>();
+const PROBING = fhGlobals.__bvFinnhubProbing ?? new Set<string>();
+const CACHE_MAP = fhGlobals.__bvFinnhubCache ?? new Map<string, { expires: number; value: unknown }>();
+fhGlobals.__bvFinnhubUnsupported = UNSUPPORTED;
+fhGlobals.__bvFinnhubProbing = PROBING;
+fhGlobals.__bvFinnhubCache = CACHE_MAP;
 
 const FOREX_FINNHUB_MAP: Record<string, string> = {
   EURUSD: "OANDA:EUR_USD",
@@ -100,7 +108,10 @@ async function fetchFinnhubSeries(inst: Instrument, tf: Timeframe, limit: number
   const unsupportedUntil = UNSUPPORTED.get(capabilityKey) ?? 0;
   if (unsupportedUntil > Date.now()) throw new Error("Finnhub HTTP 403 (endpoint unsupported on this plan)");
   if (unsupportedUntil && unsupportedUntil <= Date.now()) UNSUPPORTED.delete(capabilityKey);
+  if (PROBING.has(capabilityKey)) throw new Error("Finnhub probe in progress");
+  PROBING.add(capabilityKey);
 
+  try {
   let data: FinnhubCandles | null = null;
   const failures: string[] = [];
   let saw403 = false;
@@ -142,6 +153,9 @@ async function fetchFinnhubSeries(inst: Instrument, tf: Timeframe, limit: number
     .sort((a, b) => a.time - b.time);
   if (candles.length < 20) throw new Error("Not enough valid Finnhub candles");
   return candles;
+  } finally {
+    PROBING.delete(capabilityKey);
+  }
 }
 
 const getCachedFinnhubSeries = unstable_cache(
@@ -153,13 +167,13 @@ const getCachedFinnhubSeries = unstable_cache(
 export async function getFinnhubHistory(inst: Instrument, tf: Timeframe, limit: number): Promise<Candle[]> {
   if (!process.env.FINNHUB_API_KEY) throw new Error("FINNHUB_API_KEY missing");
   const cacheKey = `fh:hist:${inst.symbol}:${tf}`;
-  const hit = CACHE.get(cacheKey);
+  const hit = CACHE_MAP.get(cacheKey);
   let candles: Candle[];
   if (hit && hit.expires > Date.now()) {
     candles = hit.value as Candle[];
   } else {
     candles = await getCachedFinnhubSeries(inst, tf, 260);
-    CACHE.set(cacheKey, { expires: Date.now() + FINNHUB_TTL_MS, value: candles });
+    CACHE_MAP.set(cacheKey, { expires: Date.now() + FINNHUB_TTL_MS, value: candles });
   }
   const safeLimit = Math.max(20, Math.min(limit, 260));
   return candles.slice(-safeLimit);
@@ -180,7 +194,7 @@ export async function getFinnhubQuote(inst: Instrument): Promise<Quote> {
   const key = process.env.FINNHUB_API_KEY;
   if (!key) throw new Error("FINNHUB_API_KEY missing");
   const cacheKey = `fh:quote:${inst.symbol}`;
-  const hit = CACHE.get(cacheKey);
+  const hit = CACHE_MAP.get(cacheKey);
   if (hit && hit.expires > Date.now()) return hit.value as Quote;
 
   const symbols = finnhubSymbols(inst);
@@ -191,6 +205,7 @@ export async function getFinnhubQuote(inst: Instrument): Promise<Quote> {
   let high = 0;
   let low = 0;
   let changePct = 0;
+  let quoteError: unknown = null;
   for (const symbol of symbols) {
     try {
       const q = await fetchJson<FinnhubQuoteResponse>(
@@ -203,14 +218,18 @@ export async function getFinnhubQuote(inst: Instrument): Promise<Quote> {
         high = Number(q.h) || candidatePrice;
         low = Number(q.l) || candidatePrice;
         changePct = Number(q.dp ?? 0);
+        quoteError = null;
         break;
       }
-    } catch {
+    } catch (error) {
+      quoteError = error;
       // try the next symbol variant; history fallback handles forex/crypto if quote is unsupported
     }
   }
 
   if (price <= 0) {
+    // Preserve an upstream rate-limit error instead of masking it with a candle 403.
+    if (quoteError instanceof Error && /\b429\b/.test(quoteError.message)) throw quoteError;
     // Fall back to the cached candle series when the quote endpoint is unavailable for this asset class.
     const candles = await getFinnhubHistory(inst, "1D", 60);
     const last = candles[candles.length - 1];
@@ -242,6 +261,6 @@ export async function getFinnhubQuote(inst: Instrument): Promise<Quote> {
     dataMode: "delayed",
     provider: FINNHUB_PROVIDER,
   };
-  CACHE.set(cacheKey, { expires: Date.now() + FINNHUB_TTL_MS, value: quote });
+  CACHE_MAP.set(cacheKey, { expires: Date.now() + FINNHUB_TTL_MS, value: quote });
   return quote;
 }
