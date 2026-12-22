@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useLiveQuotes } from "@/hooks/useLiveQuotes";
-import { cn, formatPct, formatPrice, MARKET_LABEL } from "@/lib/format";
-import type { DataMode, Market, MarketRow } from "@/lib/types";
+import { cn, formatPct, formatPrice, formatUpdatedTime, MARKET_LABEL } from "@/lib/format";
+import type { Market, MarketRow } from "@/lib/types";
+import { summarizeDataModes } from "@/lib/market/public";
 import { DataModeBadge } from "./DataModeBadge";
 import { IconSearch } from "./Icons";
 import { SignalBadge } from "./SignalBadge";
@@ -33,7 +34,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
   const [sort, setSort] = useState<SortKey>("default");
 
   const initialQuotes = useMemo(() => rows.map((r) => r.quote), [rows]);
-  const { quotes, lastUpdate } = useLiveQuotes(initialQuotes, 2500);
+  const { quotes, updatedAt } = useLiveQuotes(initialQuotes, 2500);
   const liveMap = useMemo(() => new Map(quotes.map((q) => [q.symbol, q])), [quotes]);
 
   const summary = useMemo(() => {
@@ -63,7 +64,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
     return list;
   }, [rows, tab, query, sort, liveMap]);
 
-  const modes = (["live", "delayed", "demo"] as DataMode[]).filter((m) => quotes.some((q) => q.dataMode === m));
+  const summaryMode = summarizeDataModes(quotes.map((q) => q.dataMode));
 
   return (
     <div>
@@ -183,6 +184,9 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
                             </span>
                           </span>
                           <span className="mt-0.5 block max-w-[170px] truncate text-xs text-muted sm:max-w-[220px]">{q.name}</span>
+                          <span className="mt-1 inline-flex">
+                            <DataModeBadge mode={q.dataMode} compact />
+                          </span>
                         </span>
                       </Link>
                     </td>
@@ -234,10 +238,8 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
             Showing {visible.length} of {rows.length} instruments · 1D signals · RSI(14)
           </span>
           <span className="inline-flex flex-wrap items-center gap-1.5">
-            {modes.map((mode) => (
-              <DataModeBadge key={mode} mode={mode} compact />
-            ))}
-            <span>· {lastUpdate > 0 ? "prices ticking" : "connecting…"}</span>
+            <DataModeBadge mode={summaryMode} compact />
+            {updatedAt > 0 && <span>Updated {formatUpdatedTime(updatedAt)}</span>}
           </span>
         </div>
       </div>

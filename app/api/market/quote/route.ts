@@ -32,7 +32,7 @@ export async function GET(request: Request) {
     // provider budget is reserved for explicit /api/market/quote and
     // /api/market/history requests, which are cached at the edge.
     const hydrate = searchParams.get("hydrate") === "1";
-    const options = hydrate ? { allowForexStocks: false, allowStockFallback: true } : {};
+    const options = hydrate ? { allowForexStocks: false, allowStockFallback: false } : {};
     const rawQuotes = (await getQuotes(symbols, options)).filter((q): q is NonNullable<typeof q> => Boolean(q));
     const quotes = rawQuotes.map(whiteLabelQuote);
     const dataMode = summarizeDataMode(quotes.map((q) => q.dataMode));
@@ -45,7 +45,7 @@ export async function GET(request: Request) {
         dataMode,
         feed: dataMode,
         source,
-        updatedAt: Date.now(),
+        updatedAt: quotes.reduce((latest, quote) => Math.max(latest, quote.updatedAt ?? 0), Date.now()),
       },
       { headers: CACHE_HEADERS },
     );

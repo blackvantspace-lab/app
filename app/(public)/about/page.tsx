@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 import { DataModeBadge } from "@/components/DataModeBadge";
 import { IconArrow, IconCheck, IconShield } from "@/components/Icons";
-import { BVSMART_PRODUCTS, ENGINE_FACTORS, RISK_DISCLAIMER, SITE_URL, breadcrumbJsonLd } from "@/lib/seo";
+import { BVSMART_COMPLIANCE_NOTE, BVSMART_PRODUCTS, ENGINE_FACTORS, RISK_DISCLAIMER, SITE_URL, breadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "About BlackVant",
@@ -177,6 +177,9 @@ export default function AboutPage() {
                       </span>
                     </div>
                     <p className="mt-1.5 text-xs leading-relaxed text-muted">{product.description}</p>
+                    {(product.name.includes("Plug-in") || product.name.includes("Trading")) && (
+                      <p className="mt-2 text-[11px] leading-relaxed text-faint">{BVSMART_COMPLIANCE_NOTE}</p>
+                    )}
                   </li>
                 ))}
               </ul>

@@ -175,6 +175,7 @@ export async function getTwelveQuote(inst: Instrument): Promise<Quote> {
     source: TWELVEDATA_PROVIDER,
     dataMode: "delayed",
     provider: TWELVEDATA_PROVIDER,
+    updatedAt: Date.now(),
   };
   CACHE.set(cacheKey, { expires: Date.now() + TWELVE_TTL_MS, value: quote });
   return quote;

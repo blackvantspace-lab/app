@@ -46,6 +46,7 @@ export interface Quote {
   source: string;
   dataMode: DataMode;
   provider: string;
+  updatedAt?: number;
 }
 
 export type SignalType = "STRONG_BUY" | "BUY" | "NEUTRAL" | "SELL" | "STRONG_SELL";

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BVSMART_PRODUCTS, DISCLAIMER_TEXT, ENGINE_FACTORS, FAQ_ITEMS, PAYG_FEATURES } from "@/lib/seo";
+import { BVSMART_COMPLIANCE_NOTE, BVSMART_PRODUCTS, DISCLAIMER_TEXT, ENGINE_FACTORS, FAQ_ITEMS, PAYG_FEATURES } from "@/lib/seo";
 
 export function GeoContent({ compact = false }: { compact?: boolean }) {
   return (
@@ -75,6 +75,9 @@ export function GeoContent({ compact = false }: { compact?: boolean }) {
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-muted">{product.description}</p>
+                {(product.name.includes("Plug-in") || product.name.includes("Trading")) && (
+                  <p className="mt-2 text-[11px] leading-relaxed text-faint">{BVSMART_COMPLIANCE_NOTE}</p>
+                )}
               </li>
             ))}
           </ul>

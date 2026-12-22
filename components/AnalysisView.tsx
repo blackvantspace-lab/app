@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { useLiveQuotes } from "@/hooks/useLiveQuotes";
-import { cn, formatCompact, formatPct, formatPrice } from "@/lib/format";
+import { cn, formatCompact, formatPct, formatPrice, formatUpdatedTime } from "@/lib/format";
 import { TIMEFRAMES } from "@/lib/instruments";
 import type { Analysis, Quote, Timeframe } from "@/lib/types";
 const CandleChart = dynamic(() => import("./CandleChart").then((m) => m.CandleChart), {
@@ -142,6 +142,7 @@ export function AnalysisView({ initial, related }: { initial: Analysis; related:
                   {a.market}
                 </span>
                 <DataModeBadge mode={a.dataMode} />
+                <span className="text-[10px] font-medium text-faint">Updated {formatUpdatedTime(a.generatedAt)}</span>
               </div>
               <p className="mt-1 text-sm text-muted">{a.name}</p>
             </div>

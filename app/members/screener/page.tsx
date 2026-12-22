@@ -18,6 +18,7 @@ export default async function MembersScreenerPage() {
     prefix: a.prefix,
     source: a.source,
     dataMode: a.dataMode,
+    updatedAt: a.generatedAt,
     signal: a.signal,
     score: a.score,
     confidence: a.confidence,

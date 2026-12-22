@@ -14,6 +14,10 @@ Usage unit: BVcredit (1 USD = 100 BVcredit)
 - Pricing: https://www.blackvant.space/pricing
 - Community: https://www.blackvant.space/community
 - About: https://www.blackvant.space/about
+- Privacy: https://www.blackvant.space/privacy
+- Terms: https://www.blackvant.space/terms
+- Risk Disclosure: https://www.blackvant.space/risk-disclosure
+- API Docs: https://www.blackvant.space/docs
 - Terminal: https://www.blackvant.space/terminal
 - Sitemap: https://www.blackvant.space/sitemap.xml
 - Robots: https://www.blackvant.space/robots.txt

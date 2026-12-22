@@ -7,7 +7,7 @@ import { signOut } from "@/lib/auth/actions";
 import { INSTRUMENTS } from "@/lib/instruments";
 import type { DataMode } from "@/lib/types";
 import { DataModeBadge } from "@/components/DataModeBadge";
-import { cn } from "@/lib/format";
+import { cn, formatUpdatedTime } from "@/lib/format";
 
 const TIMEFRAMES = ["1m", "5m", "15m", "1h", "4h", "1D", "1W"];
 
@@ -138,22 +138,25 @@ export function TerminalShell({
   const [symbol, setSymbol] = useState("BTCUSD");
   const [timeframe, setTimeframe] = useState("1D");
   const [dataMode, setDataMode] = useState<DataMode | null>(initialDataMode ?? null);
+  const [updatedAt, setUpdatedAt] = useState<number | undefined>(undefined);
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/market/quote?symbols=${encodeURIComponent(symbol)}`, { cache: "no-store" })
+    fetch(`/api/market/quote?symbols=${encodeURIComponent(symbol)}&hydrate=1`)
       .then(async (res) => {
         if (!res.ok) throw new Error("quote request failed");
         return (await res.json()) as {
-          quote?: { dataMode?: DataMode };
-          quotes?: Array<{ dataMode?: DataMode }>;
+          quote?: { dataMode?: DataMode; updatedAt?: number };
+          quotes?: Array<{ dataMode?: DataMode; updatedAt?: number }>;
           dataMode?: DataMode;
+          updatedAt?: number;
         };
       })
       .then((data) => {
         if (cancelled) return;
         const q = data.quote ?? data.quotes?.[0];
         setDataMode(q?.dataMode ?? data.dataMode ?? "demo");
+        setUpdatedAt(q?.updatedAt ?? data.updatedAt);
       })
       .catch(() => {
         if (cancelled) return;
@@ -236,7 +239,12 @@ export function TerminalShell({
               {isAuthenticated ? "Member Terminal" : "Demo Mode"}
             </span>
             {dataMode ? (
-              <DataModeBadge mode={dataMode} compact />
+              <span className="inline-flex flex-wrap items-center gap-1.5">
+                <DataModeBadge mode={dataMode} compact />
+                {updatedAt ? (
+                  <span className="text-[10px] font-medium text-faint">Updated {formatUpdatedTime(updatedAt)}</span>
+                ) : null}
+              </span>
             ) : (
               <span className="text-[10px] font-medium text-muted">Checking data…</span>
             )}

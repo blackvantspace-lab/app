@@ -66,3 +66,13 @@ export function changeTone(value: number): Tone {
   if (value < 0) return "bear";
   return "neutral";
 }
+
+export function formatUpdatedTime(timestamp?: number): string {
+  if (!timestamp || !Number.isFinite(timestamp)) return "";
+  return `${new Date(timestamp).toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "UTC",
+  })} UTC`;
+}

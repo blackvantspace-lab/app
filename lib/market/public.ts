@@ -34,3 +34,12 @@ export function whiteLabelHistory(result: MarketHistoryResult): MarketHistoryRes
     provider: publicFeedLabel(result.dataMode),
   };
 }
+
+export function summarizeDataModes(modes: DataMode[]): DataMode {
+  const unique = new Set(modes);
+  if (unique.size === 0) return "demo";
+  if (unique.size === 1) return modes[0];
+  if (unique.has("demo")) return "demo";
+  if (unique.has("delayed")) return "delayed";
+  return "live";
+}

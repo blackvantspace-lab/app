@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLiveQuotes } from "@/hooks/useLiveQuotes";
-import { cn, formatPct, formatPrice, SIGNAL_LABELS } from "@/lib/format";
+import { cn, formatPct, formatPrice, formatUpdatedTime, SIGNAL_LABELS } from "@/lib/format";
 import type { Analysis, Quote } from "@/lib/types";
 import { SignalBadge } from "./SignalBadge";
 import { DataModeBadge } from "./DataModeBadge";
@@ -49,7 +49,7 @@ function AreaChart({ data, up }: { data: number[]; up: boolean }) {
 }
 
 export function HeroDashboard({ quotes, featured, spark }: { quotes: Quote[]; featured: Featured; spark: number[] }) {
-  const { quotes: live } = useLiveQuotes(quotes, 2200);
+  const { quotes: live, updatedAt } = useLiveQuotes(quotes, 2200);
   const hero = live.find((q) => q.symbol === featured.symbol) ?? live[0];
   const others = live.filter((q) => q.symbol !== hero.symbol).slice(0, 3);
   const up = hero.changePct >= 0;
@@ -69,7 +69,12 @@ export function HeroDashboard({ quotes, featured, spark }: { quotes: Quote[]; fe
             </span>
             <span className="label !text-[10px]">BlackVant terminal</span>
           </div>
-          <DataModeBadge mode={hero.dataMode} />
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {updatedAt > 0 && (
+              <span className="text-[10px] font-medium text-faint">Updated {formatUpdatedTime(updatedAt)}</span>
+            )}
+            <DataModeBadge mode={hero.dataMode} />
+          </div>
         </div>
 
         <div className="p-5 sm:p-6">

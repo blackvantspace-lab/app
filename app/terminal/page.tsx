@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SignalBadge } from "@/components/SignalBadge";
-import { formatPct, formatPrice, SIGNAL_LABELS } from "@/lib/format";
+import { formatPct, formatPrice, formatUpdatedTime, SIGNAL_LABELS } from "@/lib/format";
 import { getAllAnalyses } from "@/lib/providers";
 import { DISCLAIMER_TEXT, MARKET_DATA_DISCLAIMER } from "@/lib/seo";
 import { DataModeBadge } from "@/components/DataModeBadge";
@@ -38,9 +38,9 @@ export default async function TerminalPage() {
 
         <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="eyebrow">Terminal</p>
+            <p className="eyebrow">Terminal Workspace</p>
             <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              BlackVant Terminal
+              BlackVant Terminal Workspace
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
               Monitor the full BlackVant universe with explainable 7-factor signals, confidence scores and ATR-based
@@ -67,8 +67,9 @@ export default async function TerminalPage() {
                 </div>
                 <SignalBadge signal={a.signal} />
               </div>
-              <div className="mt-2">
+              <div className="mt-2 flex flex-wrap items-center gap-2">
                 <DataModeBadge mode={a.dataMode} compact />
+                <span className="text-[10px] font-medium text-faint">Updated {formatUpdatedTime(a.generatedAt)}</span>
               </div>
               <p className="num mt-4 text-xl font-semibold text-white">
                 {formatPrice(a.price, a.decimals, a.prefix)}

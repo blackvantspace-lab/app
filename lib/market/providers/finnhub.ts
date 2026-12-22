@@ -260,6 +260,7 @@ export async function getFinnhubQuote(inst: Instrument): Promise<Quote> {
     source: FINNHUB_PROVIDER,
     dataMode: "delayed",
     provider: FINNHUB_PROVIDER,
+    updatedAt: Date.now(),
   };
   CACHE_MAP.set(cacheKey, { expires: Date.now() + FINNHUB_TTL_MS, value: quote });
   return quote;

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { cn, formatPct, formatPrice, MARKET_LABEL, SIGNAL_LABELS } from "@/lib/format";
+import { cn, formatPct, formatPrice, formatUpdatedTime, MARKET_LABEL, SIGNAL_LABELS } from "@/lib/format";
 import type { DataMode, Levels, Market, SignalType, TradePlan } from "@/lib/types";
+import { summarizeDataModes } from "@/lib/market/public";
 import { DataModeBadge } from "./DataModeBadge";
 import { IconArrow, IconSearch } from "./Icons";
 import { SignalBadge } from "./SignalBadge";
@@ -24,6 +25,7 @@ export interface ScreenerItem {
   rsi: number;
   levels: Levels;
   plan: TradePlan;
+  updatedAt?: number;
 }
 
 type MarketTab = Market | "all";
@@ -134,7 +136,8 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
     URL.revokeObjectURL(url);
   }
 
-  const modes = (["live", "delayed", "demo"] as DataMode[]).filter((m) => items.some((i) => i.dataMode === m));
+  const summaryMode = summarizeDataModes(items.map((i) => i.dataMode));
+  const updatedAt = items.reduce((latest, item) => Math.max(latest, item.updatedAt ?? 0), 0);
 
   return (
     <div>
@@ -293,6 +296,9 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
                             </span>
                           </span>
                           <span className="mt-0.5 block max-w-[190px] truncate text-xs text-muted">{i.name}</span>
+                          <span className="mt-1 inline-flex">
+                            <DataModeBadge mode={i.dataMode} compact />
+                          </span>
                         </span>
                       </Link>
                     </td>
@@ -365,9 +371,8 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
             Showing {visible.length} of {items.length} instruments · sorted by {SORTS.find((s) => s.key === sort)?.label.toLowerCase()}
           </span>
           <span className="inline-flex flex-wrap items-center gap-1.5">
-            {modes.map((mode) => (
-              <DataModeBadge key={mode} mode={mode} compact />
-            ))}
+            <DataModeBadge mode={summaryMode} compact />
+            {updatedAt > 0 && <span>Updated {formatUpdatedTime(updatedAt)}</span>}
             <span>· 1D timeframe · scores from −100 to +100</span>
           </span>
         </div>

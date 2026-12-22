@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useLiveQuotes } from "@/hooks/useLiveQuotes";
-import { cn, formatPct, formatPrice } from "@/lib/format";
-import type { DataMode, Quote } from "@/lib/types";
-import { DataModeBadge, modeLabel } from "./DataModeBadge";
+import { cn, formatPct, formatPrice, formatUpdatedTime } from "@/lib/format";
+import type { Quote } from "@/lib/types";
+import { DataModeBadge } from "./DataModeBadge";
+import { summarizeDataModes } from "@/lib/market/public";
 
 function TapeGroup({ quotes, clone = false }: { quotes: Quote[]; clone?: boolean }) {
   return (
@@ -34,18 +35,19 @@ export function TickerTape({ quotes }: { quotes: Quote[] }) {
   const { quotes: live } = useLiveQuotes(quotes, 3000);
 
   if (!live.length) return null;
-  const modes = (["live", "delayed", "demo"] as DataMode[]).filter((m) => live.some((q) => q.dataMode === m));
-  const summary = modes.map((mode) => modeLabel(mode)).join(" · ");
+  const summaryMode = summarizeDataModes(live.map((q) => q.dataMode));
+  const updatedAt = live.reduce((latest, q) => Math.max(latest, q.updatedAt ?? 0), 0);
 
   return (
     <div className="relative z-40 border-b border-line bg-ink-2/95" aria-label="Market ticker">
       {/* Slim, separate summary rail so the marquee always runs full-width. */}
-      <div className="flex min-w-0 flex-wrap items-center gap-1.5 border-b border-white/[0.06] px-4 py-1.5 sm:px-6">
-        {modes.map((mode) => (
-          <DataModeBadge key={mode} mode={mode} compact />
-        ))}
+      <div className="flex min-w-0 flex-wrap items-center gap-2 border-b border-white/[0.06] px-4 py-1.5 sm:px-6">
+        <DataModeBadge mode={summaryMode} compact />
+        {updatedAt > 0 && (
+          <span className="text-[10px] font-medium text-faint">Updated {formatUpdatedTime(updatedAt)}</span>
+        )}
       </div>
-      <div className="relative w-full overflow-hidden py-0.5" title={summary || "BVS market feed"}>
+      <div className="relative w-full overflow-hidden py-0.5" title="BVS market feed">
         <div className="flex w-max animate-marquee">
           <TapeGroup quotes={live} />
           <TapeGroup quotes={live} clone />

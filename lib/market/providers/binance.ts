@@ -91,6 +91,7 @@ function quoteFromTicker(inst: Instrument, t: BinanceTicker): Quote {
     source: BINANCE_PROVIDER,
     dataMode: "live",
     provider: BINANCE_PROVIDER,
+    updatedAt: Date.now(),
   };
 }
 

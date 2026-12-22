@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useLiveQuotes } from "@/hooks/useLiveQuotes";
-import { cn, formatPct, formatPrice, MARKET_LABEL } from "@/lib/format";
-import type { DataMode, Market, MarketRow } from "@/lib/types";
+import { cn, formatPct, formatPrice, formatUpdatedTime, MARKET_LABEL } from "@/lib/format";
+import type { Market, MarketRow } from "@/lib/types";
+import { summarizeDataModes } from "@/lib/market/public";
 import { DataModeBadge } from "./DataModeBadge";
 import { SignalBadge } from "./SignalBadge";
 import { Sparkline } from "./Sparkline";
@@ -19,9 +20,9 @@ const TABS: Array<{ key: Market | "all"; label: string }> = [
 export function MarketPreview({ rows, limit = 6 }: { rows: MarketRow[]; limit?: number }) {
   const [tab, setTab] = useState<Market | "all">("all");
   const initialQuotes = useMemo(() => rows.map((r) => r.quote), [rows]);
-  const { quotes } = useLiveQuotes(initialQuotes, 2800);
+  const { quotes, updatedAt } = useLiveQuotes(initialQuotes, 2800);
   const liveMap = useMemo(() => new Map(quotes.map((q) => [q.symbol, q])), [quotes]);
-  const modes = (["live", "delayed", "demo"] as DataMode[]).filter((m) => quotes.some((q) => q.dataMode === m));
+  const summaryMode = summarizeDataModes(quotes.map((q) => q.dataMode));
 
   // On "All markets" show a balanced mix (forex, crypto, stocks) instead of the first N rows.
   const visible = useMemo(() => {
@@ -64,9 +65,8 @@ export function MarketPreview({ rows, limit = 6 }: { rows: MarketRow[]; limit?: 
           ))}
         </div>
         <span className="inline-flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
-          {modes.map((mode) => (
-            <DataModeBadge key={mode} mode={mode} compact />
-          ))}
+          <DataModeBadge mode={summaryMode} compact />
+          {updatedAt > 0 && <span>Updated {formatUpdatedTime(updatedAt)}</span>}
           <span>· 1D signals</span>
         </span>
       </div>
@@ -102,6 +102,9 @@ export function MarketPreview({ rows, limit = 6 }: { rows: MarketRow[]; limit?: 
                     </span>
                   </span>
                   <span className="mt-0.5 block truncate text-xs text-muted">{q.name}</span>
+                  <span className="mt-1 inline-flex">
+                    <DataModeBadge mode={q.dataMode} compact />
+                  </span>
                 </span>
               </div>
               <div className="col-span-3 text-right sm:col-span-2">

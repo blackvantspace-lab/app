@@ -18,6 +18,7 @@ const MAIN_LINKS = [
   { href: "/ai", label: "AI Analyst" },
   { href: "/pricing", label: "Pricing" },
   { href: "/community", label: "Community" },
+  { href: "/about", label: "About" },
 ];
 
 const MOBILE_LINKS = [
@@ -27,6 +28,7 @@ const MOBILE_LINKS = [
   { href: "/ai", label: "AI Analyst" },
   { href: "/pricing", label: "Pricing" },
   { href: "/community", label: "Community" },
+  { href: "/about", label: "About" },
 ];
 
 const NAV_LINK =

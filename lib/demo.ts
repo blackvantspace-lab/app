@@ -129,6 +129,7 @@ export function demoQuote(instrument: Instrument): Quote {
     source: "Demo",
     dataMode: "demo",
     provider: "Demo",
+    updatedAt: Date.now(),
   };
 }
 

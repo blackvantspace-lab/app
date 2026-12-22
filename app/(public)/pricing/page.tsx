@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { GeoContent } from "@/components/GeoContent";
 import { IconArrow, IconCheck, IconSparkles } from "@/components/Icons";
-import { BVSMART_PRODUCTS, FAQ_ITEMS, PAYG_FEATURES, SITE_URL, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
+import { BVSMART_COMPLIANCE_NOTE, BVSMART_PRODUCTS, FAQ_ITEMS, PAYG_FEATURES, SITE_URL, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "PAYG Pricing in BVcredit",
@@ -100,6 +100,9 @@ export default function PricingPage() {
                 </span>
               </div>
               <p className="mt-2 text-sm leading-relaxed text-muted">{product.description}</p>
+              {(product.name.includes("Plug-in") || product.name.includes("Trading")) && (
+                <p className="mt-2 text-[11px] leading-relaxed text-faint">{BVSMART_COMPLIANCE_NOTE}</p>
+              )}
             </article>
           ))}
         </section>

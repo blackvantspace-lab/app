@@ -35,23 +35,14 @@ export default async function RegisterPage({
   const normalized = normalizeReferralCode(rawRef);
 
   let validRef: string | null = null;
-  let invalidRef: string | null = null;
 
-  if (rawRef) {
-    if (normalized) {
-      const supabase = await createClient();
-      const { data: isValid } = await supabase.rpc("is_referral_code_valid", {
-        p_code: normalized,
-      });
-      if (isValid === true) {
-        validRef = normalized;
-      } else {
-        invalidRef = normalized;
-      }
-    } else {
-      invalidRef = rawRef.slice(0, 16);
-    }
+  if (normalized) {
+    const supabase = await createClient();
+    const { data: isValid } = await supabase.rpc("is_referral_code_valid", {
+      p_code: normalized,
+    });
+    if (isValid === true) validRef = normalized;
   }
 
-  return <RegisterForm initialRef={validRef} invalidRef={invalidRef} />;
+  return <RegisterForm initialRef={validRef} />;
 }

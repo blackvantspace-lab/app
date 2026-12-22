@@ -203,8 +203,8 @@ export default async function HomePage() {
             </div>
 
             <p className="mt-6 max-w-xl text-sm leading-relaxed text-mint/90">
-              Start instantly in the public workspace. Sign in to unlock BVcredit wallets, saved layouts, watchlists,
-              and BVsmart Analysis.
+              Start instantly in the public workspace. Sign in to unlock BVcredit wallets (1 USD = 100 BVcredit), saved
+              layouts, watchlists, and BVsmart Analysis.
             </p>
             <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
               {["Instant public access", "BVcredit wallets & saved layouts", "API-ready for live feeds"].map((item) => (
@@ -487,7 +487,7 @@ export default async function HomePage() {
                   <span className="text-sm font-semibold text-white">{btc.symbol}</span>
                   <SignalBadge signal={btc.signal} />
                   <span className="num text-xs text-muted">
-                    {btc.price > 0 ? formatPrice(btc.price, btc.decimals, btc.prefix) : ""} · {formatPct(btc.changePct)}
+                    {btcRow.quote.price > 0 ? formatPrice(btcRow.quote.price, btcRow.quote.decimals, btcRow.quote.prefix) : ""} · {formatPct(btcRow.quote.changePct)}
                   </span>
                 </div>
                 <p className="mt-3 text-sm leading-relaxed text-fg/85">
@@ -550,7 +550,7 @@ export default async function HomePage() {
                         <span className="font-normal text-faint">· {p.time}</span>
                       </p>
                       <p className="text-[11px] text-faint">
-                        {p.role} · <span className="font-medium text-bronze-2">Illustrative example</span>
+                        {p.role} · <span className="font-medium text-bronze-2">Illustrative example — not live sentiment</span>
                       </p>
                     </div>
                     <span className="ml-auto rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-[11px] font-semibold text-fg/85">
@@ -585,7 +585,7 @@ export default async function HomePage() {
               short, useful posts — theses, levels and lessons — not hype.
             </p>
             <ul className="mt-6 grid gap-3 text-sm text-muted sm:grid-cols-2">
-              {["Post setups with a ticker tag and sentiment", "Filter the feed by market or ticker", "Like and discuss ideas in context", "Your posts are saved in your browser for this demo"].map((item) => (
+              {["Post setups with a ticker tag and sentiment", "Filter the feed by market or ticker", "Like and discuss ideas in context", "Local demo storage in your browser"].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-mint/10 text-mint">
                     <IconCheck className="h-3.5 w-3.5" />

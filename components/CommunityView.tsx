@@ -447,7 +447,7 @@ export function CommunityView({
                         </span>
                         {p.id.startsWith("seed-") && (
                           <span className="inline-flex items-center rounded-full border border-bronze/30 bg-bronze/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-bronze-2">
-                            Illustrative example
+                            Illustrative example — not live sentiment
                           </span>
                         )}
                       </div>
@@ -550,9 +550,9 @@ export function CommunityView({
               </li>
             ))}
           </ul>
-          <p className="mt-4 rounded-xl border border-line bg-white/[0.02] px-3.5 py-3 text-[11px] leading-relaxed text-faint">
-            This demo community stores posts and likes locally in your browser. Connect a database (Supabase, Firebase or
-            your own API) to make it shared across visitors.
+          <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-line bg-white/[0.02] px-3 py-1.5 text-[10px] font-medium text-faint" title="Posts and likes in this community preview are stored locally in your browser for this demo only.">
+            <span className="h-1.5 w-1.5 rounded-full bg-muted" aria-hidden="true" />
+            Local demo storage · browser only
           </p>
         </div>
       </aside>

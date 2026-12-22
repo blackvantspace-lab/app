@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { requireUser } from "@/lib/auth/session";
-import { DISCLAIMER_TEXT } from "@/lib/seo";
+import { BVSMART_COMPLIANCE_NOTE, DISCLAIMER_TEXT } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "BVsmart Trading" };
@@ -80,7 +80,9 @@ export default async function MemberTradingPage() {
       </div>
 
       <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.04] p-5 text-xs leading-relaxed text-muted">
-        <span className="font-semibold text-fg">Disclaimer:</span> {DISCLAIMER_TEXT}
+        <p className="font-medium text-fg">Eligibility &amp; risk notice</p>
+        <p className="mt-1">{BVSMART_COMPLIANCE_NOTE}</p>
+        <p className="mt-2"><span className="font-semibold text-fg">Disclaimer:</span> {DISCLAIMER_TEXT}</p>
       </div>
     </div>
   );

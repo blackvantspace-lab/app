@@ -8,6 +8,9 @@ export const MARKET_DATA_DISCLAIMER =
 export const RISK_DISCLAIMER =
   "BlackVant provides technical and algorithmic market analysis for information and educational purposes only. Nothing on this site constitutes investment, financial, tax, or legal advice, nor a solicitation to buy or sell any instrument. Market data may be live, delayed, or simulated depending on instrument and feed availability. Trading involves substantial risk of loss; past or simulated performance is not indicative of future results. Always conduct your own research and consult a licensed professional where appropriate.";
 
+export const BVSMART_COMPLIANCE_NOTE =
+  "Access subject to eligibility and regional restrictions. Managed trading involves substantial risk. Not available in all jurisdictions.";
+
 export const SITE_URL = "https://www.blackvant.space";
 export const SITE_NAME = "BlackVant";
 export const DEFAULT_TITLE = "BlackVant — AI Market Intelligence & Trading Terminal";
