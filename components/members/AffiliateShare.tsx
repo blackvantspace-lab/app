@@ -28,22 +28,22 @@ export function AffiliateShare({ link, code }: { link: string; code: string }) {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex w-full min-w-0 max-w-full flex-col gap-2 sm:flex-row">
         <div className="flex min-w-0 flex-1 items-center rounded-xl border border-line-strong bg-ink/50 px-3 py-2.5">
           <span className="truncate font-mono text-xs text-fg">{link}</span>
         </div>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex w-full min-w-0 flex-wrap gap-2 sm:w-auto sm:shrink-0">
           <button
             type="button"
             onClick={() => copy(link, "link")}
-            className="btn btn-primary !px-4 !py-2.5 text-xs"
+            className="btn btn-primary min-w-0 flex-1 !px-4 !py-2.5 text-xs sm:flex-none"
           >
             {copiedLink ? "Copied!" : "Copy Link"}
           </button>
           <button
             type="button"
             onClick={() => copy(code, "code")}
-            className="btn btn-ghost !px-4 !py-2.5 text-xs"
+            className="btn btn-ghost min-w-0 flex-1 !px-4 !py-2.5 text-xs sm:flex-none"
           >
             {copiedCode ? "Copied!" : "Copy Code"}
           </button>
