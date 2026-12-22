@@ -178,7 +178,7 @@ export function MembersShell({
     href === "/members" ? pathname === "/members" : pathname === href || pathname.startsWith(`${href}/`);
 
   const nav = (
-    <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4" aria-label="Members navigation">
+    <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 py-3" aria-label="Members navigation">
       {MEMBERS_NAV.filter((item) => !item.adminOnly || isAdmin).map((item) => {
         const active = isActive(item.href);
         return (
@@ -208,78 +208,97 @@ export function MembersShell({
     </nav>
   );
 
-  const sidebarInner = (
-    <div className="flex h-full flex-col">
-      <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-white/10 pl-5 pr-14 lg:pr-5">
-        <Link href="/" aria-label="BlackVant home" className="min-w-0 shrink-0">
-          <BlackVantLogo variant="horizontal" />
-        </Link>
-        <span className="inline-flex rounded-full border border-mint/25 bg-mint/10 px-2 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-mint">
-          MEMBERS AREA
-        </span>
-      </div>
+  const brandHeaderLeft = (
+    <>
+      <Link href="/" aria-label="BlackVant home" className="flex min-w-0 shrink-0 items-center overflow-hidden">
+        <BlackVantLogo variant="horizontal" showSubtitle={false} wordmarkClassName="text-sm" />
+      </Link>
+      <span className="hidden shrink-0 items-center rounded-full border border-mint/25 bg-mint/10 px-1.5 py-0.5 text-[9px] leading-none font-semibold tracking-[0.1em] whitespace-nowrap text-mint min-[420px]:inline-flex">
+        MEMBERS AREA
+      </span>
+    </>
+  );
 
-      {nav}
-
-      <div className="shrink-0 border-t border-white/10 p-3">
-        <div className="flex items-center gap-3 rounded-xl border border-line bg-white/[0.03] px-3 py-2.5">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-mint/15 font-display text-sm font-bold text-mint ring-1 ring-mint/25">
-            {name.slice(0, 1).toUpperCase()}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-fg">{name}</p>
-            <p className="truncate text-xs text-faint">{email}</p>
-          </div>
+  const sidebarFooter = (
+    <div className="flex shrink-0 flex-col gap-2 border-t border-white/10 bg-[#050807] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="flex min-w-0 items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-mint/15 font-display text-sm font-bold text-mint ring-1 ring-mint/25">
+          {name.slice(0, 1).toUpperCase()}
         </div>
-        <form action={signOut} className="mt-2">
-          <button
-            type="submit"
-            className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-muted transition hover:bg-white/[0.05] hover:text-fg"
-          >
-            <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <path d="M16 17l5-5-5-5" />
-              <path d="M21 12H9" />
-            </svg>
-            Logout
-          </button>
-        </form>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-fg">{name}</p>
+          <p className="truncate text-xs text-faint">{email}</p>
+        </div>
       </div>
+      <form action={signOut} className="w-full">
+        <button
+          type="submit"
+          className="flex h-11 min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-red-500/30 px-3 text-sm font-medium text-red-300 transition-colors hover:bg-red-500/10 hover:text-red-200"
+        >
+          <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <path d="M16 17l5-5-5-5" />
+            <path d="M21 12H9" />
+          </svg>
+          Logout
+        </button>
+      </form>
+    </div>
+  );
+
+  const sidebarHeader = (
+    <div className="flex h-16 shrink-0 items-center justify-between gap-2 overflow-hidden border-b border-white/10 px-4">
+      {brandHeaderLeft}
+    </div>
+  );
+
+  const drawerHeader = (
+    <div className="flex h-16 shrink-0 items-center justify-between gap-2 overflow-hidden border-b border-white/10 px-4">
+      <div className="flex min-w-0 items-center gap-2 overflow-hidden">{brandHeaderLeft}</div>
+      <button
+        type="button"
+        onClick={() => setOpen(false)}
+        aria-label="Close members menu"
+        className="ml-auto flex h-10 w-10 min-w-[40px] shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-300 transition hover:text-white"
+      >
+        <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" aria-hidden="true">
+          <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      </button>
     </div>
   );
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#07090b] text-fg">
-      <aside className="sticky top-0 hidden h-screen w-[270px] shrink-0 flex-col border-r border-white/10 bg-[#030405] lg:flex">
-        {sidebarInner}
+    <div className="flex h-[100dvh] w-full overflow-hidden bg-[#07090b] text-fg">
+      <aside className="sticky top-0 hidden h-[100dvh] w-[270px] shrink-0 flex-col border-r border-white/10 bg-[#030405] lg:flex">
+        {sidebarHeader}
+        {nav}
+        {sidebarFooter}
       </aside>
 
       {open && (
         <div className="fixed inset-0 z-[60] lg:hidden">
-          <button aria-label="Close members menu" className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
+          <button
+            type="button"
+            aria-label="Close members menu"
+            className="absolute inset-0 z-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setOpen(false)}
+          />
           <aside
             id="members-mobile-nav"
             role="dialog"
             aria-modal="true"
             aria-label="Members menu"
-            className="absolute inset-y-0 left-0 flex h-screen w-[min(290px,88vw)] flex-col overflow-hidden border-r border-white/10 bg-[#030405] pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl"
+            className="absolute inset-y-0 left-0 z-10 flex h-[100dvh] w-[82vw] max-w-[320px] flex-col overflow-hidden border-r border-white/10 bg-[#030405] shadow-2xl"
           >
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close members menu"
-              className="absolute right-3 top-3 z-10 grid h-11 w-11 place-items-center rounded-xl border border-line bg-white/[0.03] text-muted transition hover:bg-white/[0.06] hover:text-fg"
-            >
-              <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" aria-hidden="true">
-                <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
-            </button>
-            {sidebarInner}
+            {drawerHeader}
+            {nav}
+            {sidebarFooter}
           </aside>
         </div>
       )}
 
-      <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="flex h-[100dvh] min-w-0 flex-1 flex-col overflow-hidden">
         <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-line bg-[#030405] px-4 lg:px-6">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button

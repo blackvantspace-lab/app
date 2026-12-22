@@ -9,6 +9,7 @@ type BlackVantLogoProps = {
   size?: number;
   showSubtitle?: boolean;
   className?: string;
+  wordmarkClassName?: string;
   priority?: boolean;
 };
 
@@ -43,6 +44,7 @@ export function BlackVantLogo({
   size,
   showSubtitle = true,
   className,
+  wordmarkClassName,
   priority = false,
 }: BlackVantLogoProps) {
   if (variant === "mark") {
@@ -71,7 +73,12 @@ export function BlackVantLogo({
           className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9"
         />
         <span aria-hidden="true" className="flex min-w-0 flex-col justify-center">
-          <span className="whitespace-nowrap font-display text-sm leading-none font-bold tracking-[0.18em] text-white uppercase sm:text-base">
+          <span
+            className={cn(
+              "whitespace-nowrap font-display text-sm leading-none font-bold tracking-[0.18em] text-white uppercase sm:text-base",
+              wordmarkClassName,
+            )}
+          >
             BLACKVANT
           </span>
           {showSubtitle && (
