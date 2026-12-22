@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DISCLAIMER_TEXT, MARKET_DATA_DISCLAIMER } from "@/lib/seo";
+import { RISK_DISCLAIMER } from "@/lib/seo";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
 
@@ -27,6 +27,21 @@ export function Footer() {
                   {m}
                 </span>
               ))}
+            </div>
+            <div className="mt-5 rounded-xl border border-line bg-white/[0.02] p-3.5 text-xs leading-relaxed text-muted">
+              <p className="font-semibold text-fg">BlackVant — AI Market Intelligence</p>
+              <p className="mt-1">Operated by BlackVant Space · blackvant.space</p>
+              <p className="mt-1">
+                Support:{" "}
+                <a href="mailto:support@blackvant.space" className="text-mint transition-colors hover:underline">
+                  support@blackvant.space
+                </a>
+              </p>
+              <p className="mt-1">
+                <Link href="/about" className="text-mint transition-colors hover:underline">
+                  About BlackVant →
+                </Link>
+              </p>
             </div>
           </div>
 
@@ -73,6 +88,7 @@ export function Footer() {
               <li><Link href="/terminal" className={FOOTER_LINK}>Terminal</Link></li>
               <li><Link href="/pricing" className={FOOTER_LINK}>Pricing</Link></li>
               <li><Link href="/community" className={FOOTER_LINK}>Community</Link></li>
+              <li><Link href="/about" className={FOOTER_LINK}>About</Link></li>
               <li><Link href="/register" className={FOOTER_LINK}>Create account</Link></li>
             </ul>
           </nav>
@@ -96,7 +112,10 @@ export function Footer() {
               <li><code className="num break-all text-xs text-fg/80">GET /api/analyze?symbol=BTCUSD</code></li>
               <li><code className="num break-all text-xs text-fg/80">POST /api/ai</code></li>
             </ul>
-            <p className="mt-4 text-xs leading-relaxed text-faint">
+            <p className="mt-3 text-xs leading-relaxed text-faint">
+              Private integration endpoints; not indexed for search.
+            </p>
+            <p className="mt-3 text-xs leading-relaxed text-faint">
               Real-time, delayed, and simulated market feeds routed by the BlackVant engine.
             </p>
           </div>
@@ -105,13 +124,7 @@ export function Footer() {
 
         <div id="risk-disclaimer" className="mt-12 scroll-mt-24 rounded-2xl border border-line bg-white/[0.02] p-5">
           <p className="text-xs leading-relaxed text-faint">
-            <span className="font-semibold text-muted">Risk disclaimer.</span> {MARKET_DATA_DISCLAIMER}{" "}
-            {DISCLAIMER_TEXT}{" "}
-            BlackVant provides technical and algorithmic market analysis for information and education only. Nothing
-            on this site is investment, financial, tax or legal advice, or a solicitation to buy or sell any
-            instrument. Markets involve substantial risk of loss; past or simulated performance is not indicative of
-            future results. Signals are generated from price data by a rules-based engine and may be wrong. Always do
-            your own research and consider seeking advice from a licensed professional.
+            <span className="font-semibold text-muted">Risk Disclaimer.</span> {RISK_DISCLAIMER}
           </p>
         </div>
 

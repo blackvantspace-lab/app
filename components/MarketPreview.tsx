@@ -21,7 +21,7 @@ export function MarketPreview({ rows, limit = 6 }: { rows: MarketRow[]; limit?: 
   const initialQuotes = useMemo(() => rows.map((r) => r.quote), [rows]);
   const { quotes } = useLiveQuotes(initialQuotes, 2800);
   const liveMap = useMemo(() => new Map(quotes.map((q) => [q.symbol, q])), [quotes]);
-  const modes = (["live", "delayed", "demo"] as DataMode[]).filter((m) => rows.some((r) => r.quote.dataMode === m));
+  const modes = (["live", "delayed", "demo"] as DataMode[]).filter((m) => quotes.some((q) => q.dataMode === m));
 
   // On "All markets" show a balanced mix (forex, crypto, stocks) instead of the first N rows.
   const visible = useMemo(() => {

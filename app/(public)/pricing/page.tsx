@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 const pricingJsonLd = {
   "@context": "https://schema.org",
   "@type": "Product",
-  name: "BlackVant BVsmart Analysis — PAYG Credits",
+  name: "BlackVant BVsmart Analysis — Live PAYG Credits",
   description:
     "Pay-as-you-go market intelligence in BVcredit. 1 USD = 100 BVcredit; AI Analyst 5 BVcredit, Screener Export 10 BVcredit, Save Analysis 2 BVcredit.",
   brand: { "@type": "Brand", name: "BlackVant" },
@@ -111,7 +111,7 @@ export default function PricingPage() {
               "Free member account with 4 BVcredit wallets",
               "Access to all 22 instruments across forex, crypto and stocks",
               "Transparent 7-factor scores, confidence and ATR-based risk levels",
-              "Live Data, Delayed, and Demo Data clearly labelled in the interface",
+              "LIVE DATA, DELAYED DATA and DEMO DATA clearly labelled in the interface",
               "No subscription, no hidden platform fee on PAYG usage",
               "Analytical and educational software only — not financial advice",
             ].map((item) => (

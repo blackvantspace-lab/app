@@ -187,7 +187,7 @@ export default async function AdminPage() {
         </div>
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Admin</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Prototype admin tools: approve top-ups (credit Main wallet), process withdrawal requests, record managed
+          Admin tools: approve top-ups (credit Main wallet), process withdrawal requests, record managed
           PnL, and review the audit trail. All actions are recorded in <code>admin_audit_log</code>.
         </p>
       </div>

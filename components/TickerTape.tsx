@@ -6,15 +6,16 @@ import { cn, formatPct, formatPrice } from "@/lib/format";
 import type { DataMode, Quote } from "@/lib/types";
 import { DataModeBadge, modeLabel } from "./DataModeBadge";
 
-function TapeGroup({ quotes }: { quotes: Quote[] }) {
+function TapeGroup({ quotes, clone = false }: { quotes: Quote[]; clone?: boolean }) {
   return (
-    <div className="flex shrink-0 items-center">
+    <div className="flex shrink-0 items-center" aria-hidden={clone || undefined}>
       {quotes.map((q) => {
         const up = q.changePct >= 0;
         return (
           <Link
-            key={q.symbol}
+            key={`${clone ? "clone-" : "primary-"}${q.symbol}`}
             href={`/markets/${q.symbol}`}
+            tabIndex={clone ? -1 : undefined}
             className="group flex shrink-0 items-center gap-2 border-r border-line px-4 py-2 text-xs whitespace-nowrap transition-all duration-200 hover:bg-white/[0.05]"
           >
             <span className="font-semibold tracking-wide text-fg group-hover:text-mint">{q.symbol}</span>
@@ -47,7 +48,7 @@ export function TickerTape({ quotes }: { quotes: Quote[] }) {
       <div className="relative w-full overflow-hidden py-0.5" title={summary || "BVS market feed"}>
         <div className="flex w-max animate-marquee">
           <TapeGroup quotes={live} />
-          <TapeGroup quotes={live} />
+          <TapeGroup quotes={live} clone />
         </div>
       </div>
     </div>

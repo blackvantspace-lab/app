@@ -13,6 +13,7 @@ Usage unit: BVcredit (1 USD = 100 BVcredit)
 - AI Analyst: https://www.blackvant.space/ai
 - Pricing: https://www.blackvant.space/pricing
 - Community: https://www.blackvant.space/community
+- About: https://www.blackvant.space/about
 - Terminal: https://www.blackvant.space/terminal
 - Sitemap: https://www.blackvant.space/sitemap.xml
 - Robots: https://www.blackvant.space/robots.txt
@@ -35,9 +36,9 @@ Signals are algorithmic and educational, not guarantees or financial advice.
 
 - PAYG pricing: 1 USD = 100 BVcredit. AI Analyst message 5 BVcredit, Screener Export 10 BVcredit,
   Save Analysis 2 BVcredit. No subscription required.
-- BVsmart Analysis: pay-as-you-go market intelligence, screener, saved analysis and AI Analyst.
-- BVsmart Plug-in: broker plug-in prototype with a 30% profit-share fee on net profit.
-- BVsmart Trading: managed-account prototype with an admin-defined profit-share percentage.
+- BVsmart Analysis: Live (PAYG) market intelligence, screener, saved analysis and AI Analyst.
+- BVsmart Plug-in: Early Access / Beta broker plug-in with a 30% profit-share fee on net profit.
+- BVsmart Trading: Early Access / Managed Pilot with an admin-defined profit-share percentage.
 - Data modes: the interface labels data as LIVE DATA, DELAYED DATA or DEMO DATA. Demo data is
   simulated; live data depends on connected feeds and delayed feeds may lag the market.
 

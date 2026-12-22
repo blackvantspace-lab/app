@@ -9,9 +9,9 @@ export const metadata: Metadata = { title: "Wallet & Transfers" };
 
 const WALLET_DEFS = [
   { key: "main", name: "Main Wallet", note: "Top-ups, referral commissions and transfers." },
-  { key: "analisis", name: "BVsmart Analysis Wallet", note: "PAYG BVcredit for AI Analyst, screener export and saved analysis." },
-  { key: "plugin", name: "BVsmart Plug-in Wallet", note: "30% profit-share fee for the broker plug-in prototype." },
-  { key: "trading", name: "BVsmart Trading Wallet", note: "Managed trading principal and profit-share PnL." },
+  { key: "analisis", name: "BVsmart Analysis Wallet", note: "Live PAYG BVcredit for AI Analyst, screener export and saved analysis." },
+  { key: "plugin", name: "BVsmart Plug-in Wallet", note: "Early Access / Beta wallet for the 30% profit-share broker plug-in." },
+  { key: "trading", name: "BVsmart Trading Wallet", note: "Early Access / Managed Pilot principal and profit-share PnL." },
 ] as const;
 
 export default async function WalletPage() {

@@ -29,10 +29,15 @@ export default async function MemberTradingPage() {
     <div className="space-y-6">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "BVsmart Trading" }]} />
       <div>
-        <p className="eyebrow">BVsmart Products</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="eyebrow">BVsmart Products</p>
+          <span className="rounded-full border border-bronze/35 bg-bronze/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-bronze-2">
+            Early Access · Managed Pilot
+          </span>
+        </div>
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">BVsmart Trading</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Managed-account prototype with an admin-defined profit-share percentage. Principal, profit share and PnL
+          Early Access / Managed Pilot with an admin-defined profit-share percentage. Principal, profit share and PnL
           history are tracked in BVcredit.
         </p>
       </div>
@@ -69,7 +74,7 @@ export default async function MemberTradingPage() {
           <p className="label">How it works</p>
           <p className="mt-3 text-sm leading-relaxed text-muted">
             Profit share is set by an administrator and applied to net managed PnL. Performance history and withdrawals
-            are reviewed manually by the BlackVant admin team in this prototype.
+            are reviewed manually by the BlackVant admin team during the managed pilot.
           </p>
         </div>
       </div>

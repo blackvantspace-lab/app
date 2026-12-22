@@ -19,7 +19,7 @@ const WALLET_DEFS = [
   {
     key: "analisis",
     name: "BVsmart Analysis Wallet",
-    description: "PAYG budget for AI Analyst, screener exports, and saved analysis.",
+    description: "Live PAYG budget for AI Analyst, screener exports, and saved analysis.",
     href: "/members/analisis",
     action: "Open Analysis →",
     primary: false,
@@ -27,7 +27,7 @@ const WALLET_DEFS = [
   {
     key: "plugin",
     name: "BVsmart Plug-in Wallet",
-    description: "Performance-fee wallet for 30% profit share on broker trades.",
+    description: "Early Access / Beta wallet for 30% profit share on broker trades.",
     href: "/members/plugin",
     action: "Open Plug-in →",
     primary: false,
@@ -35,7 +35,7 @@ const WALLET_DEFS = [
   {
     key: "trading",
     name: "BVsmart Trading Wallet",
-    description: "Managed capital wallet for trading principal and profit-share PnL.",
+    description: "Early Access / Managed Pilot wallet for trading principal and profit-share PnL.",
     href: "/members/trading",
     action: "Open Trading →",
     primary: false,

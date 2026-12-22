@@ -22,10 +22,15 @@ export default async function MemberAnalisisPage() {
     <div className="space-y-6">
       <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "BVsmart Analysis" }]} />
       <div>
-        <p className="eyebrow">BVsmart Products</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="eyebrow">BVsmart Products</p>
+          <span className="rounded-full border border-mint/30 bg-mint/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-mint">
+            Live · PAYG
+          </span>
+        </div>
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">BVsmart Analysis</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          PAYG market intelligence in BVcredit (1 USD = 100 BVcredit): AI Analyst messages, screener exports
+          Live PAYG market intelligence in BVcredit (1 USD = 100 BVcredit): AI Analyst messages, screener exports
           and saved analysis, with no subscription required.
         </p>
       </div>

@@ -63,7 +63,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
     return list;
   }, [rows, tab, query, sort, liveMap]);
 
-  const modes = (["live", "delayed", "demo"] as DataMode[]).filter((m) => rows.some((r) => r.quote.dataMode === m));
+  const modes = (["live", "delayed", "demo"] as DataMode[]).filter((m) => quotes.some((q) => q.dataMode === m));
 
   return (
     <div>

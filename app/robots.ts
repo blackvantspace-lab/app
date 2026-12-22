@@ -15,7 +15,7 @@ export default function robots(): MetadataRoute.Robots {
       },
       ...AI_CRAWLERS.map((userAgent) => ({
         userAgent,
-        allow: ["/", "/markets", "/screener", "/ai", "/pricing", "/terminal", "/community", "/llms.txt"],
+        allow: ["/", "/markets", "/screener", "/ai", "/pricing", "/terminal", "/community", "/about", "/llms.txt"],
         disallow: PRIVATE_PATHS,
       })),
     ],

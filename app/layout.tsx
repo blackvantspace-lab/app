@@ -107,6 +107,12 @@ const jsonLd = {
         url: `${siteUrl}/brand/blackvant-mark.svg`,
       },
       description,
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: "support@blackvant.space",
+        availableLanguage: ["English"],
+      },
     },
     {
       "@type": "WebSite",

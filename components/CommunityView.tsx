@@ -6,6 +6,7 @@ import { cn, formatPct, formatPrice, MARKET_LABEL, timeAgo } from "@/lib/format"
 import type { CommunityPost, Market, SignalType } from "@/lib/types";
 import { IconArrow, IconChat, IconSparkles, IconUsers } from "./Icons";
 import { SignalBadge } from "./SignalBadge";
+import { btcCommunityExample } from "@/lib/community-examples";
 
 export interface TrendingItem {
   symbol: string;
@@ -29,13 +30,14 @@ type FeedTab = "all" | "forex" | "crypto" | "stocks" | "general";
 type Sentiment = "bullish" | "bearish" | "neutral";
 type SortMode = "latest" | "top";
 
-const STORAGE_KEY = "blackvant:community:v1";
+const STORAGE_KEY = "blackvant:community:v2";
 const NAME_KEY = "blackvant:community:name";
 
 const MIN = 60_000;
 const HOUR = 3_600_000;
 
-function seedPosts(now: number): CommunityPost[] {
+function seedPosts(now: number, btc?: TrendingItem): CommunityPost[] {
+  const btcExample = btcCommunityExample(btc?.signal ?? "NEUTRAL", btc?.score ?? 0);
   return [
     {
       id: "seed-1",
@@ -52,8 +54,8 @@ function seedPosts(now: number): CommunityPost[] {
       author: "quantumkai",
       role: "Quant analyst",
       symbol: "BTCUSD",
-      sentiment: "bullish",
-      body: "Volume is expanding with the BTC breakout and price is holding above the EMA50 on the 1D. As long as the 20-bar support holds, I treat dips as accumulation zones rather than exits.",
+      sentiment: btcExample.sentiment,
+      body: btcExample.body,
       createdAt: now - 38 * MIN,
       likes: 58,
     },
@@ -136,7 +138,9 @@ export function CommunityView({
   trending: TrendingItem[];
   instruments: CommunityInstrument[];
 }) {
-  const [seeds] = useState<CommunityPost[]>(() => seedPosts(Date.now()));
+  const [seeds] = useState<CommunityPost[]>(() =>
+    seedPosts(Date.now(), trending.find((item) => item.symbol === "BTCUSD")),
+  );
   const [posts, setPosts] = useState<CommunityPost[]>(seeds);
   const [name, setName] = useState("");
   const [tab, setTab] = useState<FeedTab>("all");
@@ -441,6 +445,11 @@ export function CommunityView({
                         <span className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize", SENTIMENT_STYLES[p.sentiment])}>
                           {SENTIMENT_ARROW[p.sentiment]} {p.sentiment}
                         </span>
+                        {p.id.startsWith("seed-") && (
+                          <span className="inline-flex items-center rounded-full border border-bronze/30 bg-bronze/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-bronze-2">
+                            Illustrative example
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>

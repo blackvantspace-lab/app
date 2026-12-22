@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/pricing`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/terminal`, lastModified: now, changeFrequency: "hourly", priority: 0.8 },
     { url: `${base}/community`, lastModified: now, changeFrequency: "daily", priority: 0.7 },
+    { url: `${base}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
   ];
 
   const instrumentRoutes: MetadataRoute.Sitemap = INSTRUMENTS.map((instrument) => ({

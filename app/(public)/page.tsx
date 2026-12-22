@@ -22,6 +22,7 @@ import { getAllAnalyses, getMarketRows } from "@/lib/providers";
 import type { Quote } from "@/lib/types";
 import { MagneticButton, ScrollReveal, SpotlightCard, TiltCard } from "@/components/ui/motion";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, FAQ_ITEMS, SITE_URL, faqJsonLd } from "@/lib/seo";
+import { btcCommunityExample } from "@/lib/community-examples";
 
 export const dynamic = "force-dynamic";
 
@@ -110,10 +111,10 @@ const SAMPLE_POSTS = [
     author: "quantumkai",
     role: "Quant analyst",
     symbol: "BTCUSD",
-    sentiment: "Bullish",
+    sentiment: "Neutral",
     time: "41m ago",
     likes: 58,
-    body: "Volume is expanding with the BTC breakout and price is holding above the EMA50 on the 1D. As long as the 20-bar support holds, I treat dips as accumulation zones rather than exits.",
+    body: "BTCUSD is trading around the EMA50 on the 1D. I'm waiting for a confirmed close before choosing a direction. Illustrative example only.",
   },
   {
     initials: "TZ",
@@ -149,6 +150,21 @@ export default async function HomePage() {
     signal: btc.signal,
     confidence: btc.confidence,
   };
+  const btcExample = btcCommunityExample(btc.signal, btc.score);
+  const communityPosts = SAMPLE_POSTS.map((post) =>
+    post.author === "quantumkai"
+      ? {
+          ...post,
+          sentiment:
+            btcExample.sentiment === "bullish"
+              ? "Bullish"
+              : btcExample.sentiment === "bearish"
+                ? "Bearish"
+                : "Neutral",
+          body: btcExample.body,
+        }
+      : post,
+  );
 
   return (
     <>
@@ -177,23 +193,21 @@ export default async function HomePage() {
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <MagneticButton>
-                <Link href="/markets" className="btn btn-primary !px-6 !py-3.5 !text-[15px]">
-                  Explore markets
-                  <IconArrow className="h-4 w-4" />
+                <Link href="/terminal" className="btn btn-primary !px-6 !py-3.5 !text-[15px]">
+                  Open Terminal →
                 </Link>
               </MagneticButton>
-              <Link href="/ai" className="btn btn-ghost !px-6 !py-3.5 !text-[15px]">
-                <IconSparkles className="h-4 w-4 text-mint" />
-                Ask the AI analyst
+              <Link href="/register" className="btn btn-ghost !px-6 !py-3.5 !text-[15px]">
+                Create free account
               </Link>
             </div>
 
             <p className="mt-6 max-w-xl text-sm leading-relaxed text-mint/90">
-              Explore the public demo instantly. Sign in to unlock BVcredit wallets, saved layouts, watchlists, and
-              BVsmart Analysis.
+              Start instantly in the public workspace. Sign in to unlock BVcredit wallets, saved layouts, watchlists,
+              and BVsmart Analysis.
             </p>
             <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-              {["Public demo access", "BVcredit wallets & saved layouts", "API-ready for live feeds"].map((item) => (
+              {["Instant public access", "BVcredit wallets & saved layouts", "API-ready for live feeds"].map((item) => (
                 <li key={item} className="flex items-center gap-2">
                   <IconCheck className="h-4 w-4 text-mint" />
                   {item}
@@ -278,7 +292,7 @@ export default async function HomePage() {
               The classics, computed on closed candles and cross-checked against each other on every asset and timeframe.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
-              {["RSI (14)", "MACD", "EMA 20", "EMA 50", "EMA 200", "Bollinger", "ATR (14)", "Stochastic", "Volume avg", "20-bar structure", "%B"].map((chip) => (
+              {["RSI (14)", "MACD", "MACD histogram", "EMA 20", "EMA 50", "EMA 200", "Stochastic", "Bollinger %B", "ATR (14)", "Volume (20-bar avg)", "20-bar structure"].map((chip) => (
                 <span key={chip} className="rounded-lg border border-line bg-white/[0.025] px-2.5 py-1 text-[11px] text-fg/85">
                   {chip}
                 </span>
@@ -435,7 +449,7 @@ export default async function HomePage() {
               {[
                 "Answers quote the exact signal, score and confidence — not vibes.",
                 "Explains which factors agree and where the risks sit.",
-                "Runs on a built-in rules engine, or plug in any OpenAI-compatible model with one env key.",
+                "Powered by our deterministic rules engine, or connect your own OpenAI-compatible AI key for custom analysis.",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-3">
                   <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-mint/10 text-mint">
@@ -521,7 +535,7 @@ export default async function HomePage() {
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div className="order-2 lg:order-1">
             <div className="space-y-4">
-              {SAMPLE_POSTS.map((p, i) => (
+              {communityPosts.map((p, i) => (
                 <article
                   key={p.author}
                   className={`card p-5 ${i === 1 ? "lg:ml-10" : i === 2 ? "lg:ml-4" : ""}`}
@@ -535,7 +549,9 @@ export default async function HomePage() {
                         {p.author}
                         <span className="font-normal text-faint">· {p.time}</span>
                       </p>
-                      <p className="text-[11px] text-faint">{p.role}</p>
+                      <p className="text-[11px] text-faint">
+                        {p.role} · <span className="font-medium text-bronze-2">Illustrative example</span>
+                      </p>
                     </div>
                     <span className="ml-auto rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-[11px] font-semibold text-fg/85">
                       ${p.symbol}
@@ -632,10 +648,6 @@ export default async function HomePage() {
               </MagneticButton>
               <Link href="/pricing" className="btn btn-ghost !px-7 !py-3.5 !text-[15px]">
                 View PAYG pricing
-              </Link>
-              <Link href="/community" className="btn btn-ghost !px-7 !py-3.5 !text-[15px]">
-                <IconUsers className="h-4 w-4 text-mint" />
-                Meet the community
               </Link>
             </div>
           </div>
