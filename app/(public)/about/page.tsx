@@ -89,7 +89,7 @@ export default function AboutPage() {
           </div>
           <div className="flex justify-center lg:col-span-4 lg:justify-end">
             <div className="card flex w-full max-w-xs flex-col items-center p-6 text-center">
-              <BlackVantLogo variant="full" size={88} />
+              <BlackVantLogo variant="full" />
               <p className="mt-4 text-xs leading-relaxed text-muted">
                 Operated by BlackVant Space · blackvant.space
               </p>

@@ -76,7 +76,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-50 h-16 w-full border-b border-white/10 bg-[#030405]/95 backdrop-blur sm:h-[72px]"
+      className="sticky top-0 z-50 h-14 w-full border-b border-white/10 bg-[#030405]/95 backdrop-blur sm:h-16"
     >
       <div className="relative mx-auto flex h-full w-full max-w-7xl items-center justify-between gap-3 overflow-hidden px-4 lg:px-6">
         <Link
@@ -232,7 +232,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
       {open && (
         <div
           id="mobile-nav"
-          className="absolute inset-x-0 top-full z-50 max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-white/10 bg-[#030405]/98 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl sm:max-h-[calc(100vh-4.5rem)] lg:hidden"
+          className="absolute inset-x-0 top-full z-50 max-h-[calc(100vh-3.5rem)] overflow-y-auto border-t border-white/10 bg-[#030405]/98 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl sm:max-h-[calc(100vh-4rem)] lg:hidden"
         >
           <nav className="flex flex-col gap-1" aria-label="Mobile">
             {MOBILE_LINKS.map((link) => (

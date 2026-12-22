@@ -51,11 +51,11 @@ export function FeedModeLegend({
           key={group.mode}
           title={`${LONG_LABEL[group.mode]} · ${group.label}`}
           className={cn(
-            "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] leading-none font-semibold whitespace-nowrap",
+            "inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] leading-none font-semibold whitespace-nowrap",
             PILL_STYLE[group.mode],
           )}
         >
-          <span className={cn("h-1.5 w-1.5 rounded-full", DOT_STYLE[group.mode])} aria-hidden="true" />
+          <span className={cn("h-1 w-1 rounded-full", DOT_STYLE[group.mode])} aria-hidden="true" />
           {SHORT_LABEL[group.mode]} {group.label}
         </span>
       ))}

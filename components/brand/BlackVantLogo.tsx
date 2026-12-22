@@ -5,21 +5,17 @@ export type BlackVantLogoVariant = "mark" | "horizontal" | "full";
 
 type BlackVantLogoProps = {
   variant?: BlackVantLogoVariant;
-  /** Emblem diameter in CSS pixels. Text scales proportionally. */
+  /** Emblem diameter in CSS pixels for mark/full variants. */
   size?: number;
   showSubtitle?: boolean;
   className?: string;
-  imageClassName?: string;
   priority?: boolean;
 };
 
-const MARK_SRC = "/brand/blackvant-mark-bronze-dark.jpg";
-const HORIZONTAL_SRC = "/brand/blackvant-logo-horizontal.png";
-const HORIZONTAL_WIDTH = 900;
-const HORIZONTAL_HEIGHT = 367;
-const MARK_BG = "#030405";
+const EMBLEM_SRC = "/brand/blackvant-emblem-circle.png";
+const EMBLEM_PX = 256;
 
-function MarkBadge({
+function EmblemImage({
   size,
   priority = false,
   className,
@@ -29,23 +25,16 @@ function MarkBadge({
   className?: string;
 }) {
   return (
-    <span
-      className={cn(
-        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full",
-        className,
-      )}
-      style={{ width: size, height: size, backgroundColor: MARK_BG }}
-    >
-      <Image
-        src={MARK_SRC}
-        alt=""
-        width={size}
-        height={size}
-        priority={priority}
-        draggable={false}
-        className="h-full w-full select-none object-contain"
-      />
-    </span>
+    <Image
+      src={EMBLEM_SRC}
+      alt=""
+      width={EMBLEM_PX}
+      height={EMBLEM_PX}
+      priority={priority}
+      draggable={false}
+      className={cn("shrink-0 select-none object-contain", className)}
+      style={className ? undefined : { width: size, height: size }}
+    />
   );
 }
 
@@ -54,7 +43,6 @@ export function BlackVantLogo({
   size,
   showSubtitle = true,
   className,
-  imageClassName,
   priority = false,
 }: BlackVantLogoProps) {
   if (variant === "mark") {
@@ -65,7 +53,7 @@ export function BlackVantLogo({
         aria-label="BlackVant"
         className={cn("inline-flex shrink-0 items-center justify-center", className)}
       >
-        <MarkBadge size={dimension} priority={priority} />
+        <EmblemImage size={dimension} priority={priority} />
       </span>
     );
   }
@@ -75,50 +63,45 @@ export function BlackVantLogo({
       <span
         role="img"
         aria-label="BlackVant — AI Market Intelligence"
-        className={cn("inline-flex min-w-0 max-w-full items-center justify-start", className)}
+        className={cn("inline-flex min-w-0 max-w-full items-center gap-2.5 sm:gap-3", className)}
       >
-        <Image
-          src={HORIZONTAL_SRC}
-          alt=""
-          width={HORIZONTAL_WIDTH}
-          height={HORIZONTAL_HEIGHT}
+        <EmblemImage
+          size={36}
           priority={priority}
-          draggable={false}
-          className={cn(
-            "w-auto max-w-full select-none object-contain object-left mix-blend-screen",
-            imageClassName ?? "h-8 sm:h-9",
-          )}
+          className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9"
         />
+        <span aria-hidden="true" className="flex min-w-0 flex-col justify-center">
+          <span className="whitespace-nowrap font-display text-sm leading-none font-bold tracking-[0.18em] text-white uppercase sm:text-base">
+            BLACKVANT
+          </span>
+          {showSubtitle && (
+            <span className="mt-1.5 hidden text-[9px] leading-none font-semibold tracking-[0.22em] text-[#00E5CC] uppercase sm:block">
+              AI MARKET INTELLIGENCE
+            </span>
+          )}
+        </span>
       </span>
     );
   }
 
-  const markSize = size ?? 88;
-  const wordSize = Math.max(16, Math.round(markSize * 0.28));
-  const subtitleSize = Math.max(7, Math.round(markSize * 0.095));
+  const emblemSize = Math.min(44, Math.max(40, size ?? 44));
   return (
     <span
       role="img"
       aria-label="BlackVant — AI Market Intelligence"
-      className={cn("inline-flex flex-col items-center text-center", className)}
+      className={cn("inline-flex max-w-full min-w-0 items-center gap-2.5 text-left sm:gap-3", className)}
     >
-      <MarkBadge size={markSize} priority={priority} />
-      <span
-        aria-hidden="true"
-        className="mt-3 whitespace-nowrap font-display font-extrabold uppercase leading-none tracking-[0.2em] text-white"
-        style={{ fontSize: wordSize }}
-      >
-        BLACKVANT
-      </span>
-      {showSubtitle && (
-        <span
-          aria-hidden="true"
-          className="mt-2 whitespace-nowrap font-semibold uppercase tracking-[0.32em] text-[#00E5CC]"
-          style={{ fontSize: subtitleSize }}
-        >
-          AI MARKET INTELLIGENCE
+      <EmblemImage size={emblemSize} priority={priority} />
+      <span aria-hidden="true" className="flex min-w-0 flex-col justify-center">
+        <span className="whitespace-nowrap font-display text-base leading-none font-bold tracking-[0.2em] text-white uppercase sm:text-lg">
+          BLACKVANT
         </span>
-      )}
+        {showSubtitle && (
+          <span className="mt-1.5 text-[9px] leading-none font-semibold tracking-[0.2em] text-[#00E5CC] uppercase sm:text-[10px] sm:tracking-[0.24em]">
+            AI MARKET INTELLIGENCE
+          </span>
+        )}
+      </span>
     </span>
   );
 }
@@ -145,9 +128,9 @@ export function BrandWordmark({
       className={cn("inline-flex flex-col leading-none text-white", className)}
       aria-label="BlackVant — AI Market Intelligence"
     >
-      <span className="font-display text-[17px] font-extrabold tracking-[0.16em]">BLACKVANT</span>
+      <span className="font-display text-[17px] font-extrabold tracking-[0.18em]">BLACKVANT</span>
       {showSubtitle && (
-        <span className="mt-1 text-[7px] font-semibold tracking-[0.32em] text-[#00E5CC]">
+        <span className="mt-1 text-[9px] font-semibold tracking-[0.22em] text-[#00E5CC]">
           AI MARKET INTELLIGENCE
         </span>
       )}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { RISK_DISCLAIMER } from "@/lib/seo";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 
-const COLUMN_HEADING = "text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300/80";
+const COLUMN_HEADING = "text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-300/80";
 const FOOTER_LINK =
   "inline-flex min-h-[34px] items-center text-sm text-slate-400 transition-colors hover:text-white focus-visible:text-mint";
 
@@ -16,12 +16,9 @@ export function Footer() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between lg:gap-12">
           <div className="min-w-0 max-w-sm">
             <Link href="/" aria-label="BlackVant home" className="inline-flex max-w-full">
-              <BlackVantLogo
-                variant="horizontal"
-                imageClassName="h-[38px] sm:h-[42px] lg:h-[46px]"
-              />
+              <BlackVantLogo variant="full" />
             </Link>
-            <p className="mt-3 text-sm leading-relaxed text-slate-300">
+            <p className="mt-3 max-w-sm break-words text-sm leading-relaxed text-slate-300 sm:text-base">
               Institutional-grade AI market intelligence for Forex, Crypto &amp; Stocks.
             </p>
           </div>
