@@ -1,0 +1,53 @@
+# BlackVant — AI Market Intelligence & Trading Terminal
+
+BlackVant is an AI market intelligence and trading terminal for forex, crypto and stocks.
+Website: https://www.blackvant.space
+Preferred name: BlackVant
+Usage unit: BVcredit (1 USD = 100 BVcredit)
+
+## Public pages
+
+- Home: https://www.blackvant.space/
+- Markets: https://www.blackvant.space/markets
+- Screener: https://www.blackvant.space/screener
+- AI Analyst: https://www.blackvant.space/ai
+- Pricing: https://www.blackvant.space/pricing
+- Community: https://www.blackvant.space/community
+- Sitemap: https://www.blackvant.space/sitemap.xml
+- Robots: https://www.blackvant.space/robots.txt
+
+## Market coverage
+
+BlackVant tracks 22 instruments across three asset classes: forex majors and gold (EURUSD, GBPUSD,
+USDJPY, AUDUSD, USDCAD, USDCHF, XAUUSD), crypto (BTCUSD, ETHUSD, SOLUSD, BNBUSD, XRPUSD, ADAUSD,
+DOGEUSD), and US stocks/ETFs (AAPL, MSFT, NVDA, TSLA, AMZN, GOOGL, META, SPY).
+
+## Engine
+
+The transparent 7-factor engine scores each instrument and timeframe using weighted factors:
+Trend/EMA stack 27%, MACD momentum 20%, RSI pressure 16%, Price structure 12%, Stochastic 11%,
+Bollinger bands 8%, and Volume confirmation 6%. The blended composite score ranges from -100 to
++100, paired with a confidence reading and ATR-based illustrative entry, stop and target levels.
+Signals are algorithmic and educational, not guarantees or financial advice.
+
+## Pricing and products
+
+- PAYG pricing: 1 USD = 100 BVcredit. AI Analyst message 5 BVcredit, Screener Export 10 BVcredit,
+  Save Analysis 2 BVcredit. No subscription required.
+- BVsmart Analysis: pay-as-you-go market intelligence, screener, saved analysis and AI Analyst.
+- BVsmart Plug-in: broker plug-in prototype with a 30% profit-share fee on net profit.
+- BVsmart Trading: managed-account prototype with an admin-defined profit-share percentage.
+- Demo Data vs Live Data: the interface always labels data as Demo Data or Live Data. The default
+  deployment uses simulated demo data unless live market providers are connected.
+
+## Member area
+
+Wallets, BVsmart products, account settings, affiliate tools, admin tools and API routes require
+authentication. Member pages are not indexed and redirect unauthenticated visitors to /login.
+Learn more and create an account at https://www.blackvant.space/register
+
+## Disclaimer
+
+BlackVant is analytical and educational software only. Nothing on BlackVant is financial,
+investment or trading advice. Trading involves substantial risk of loss; past or simulated
+performance is not indicative of future results. Always do your own research.

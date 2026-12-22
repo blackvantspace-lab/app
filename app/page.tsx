@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { GeoContent } from "@/components/GeoContent";
 import { HeroDashboard } from "@/components/HeroDashboard";
 import {
   IconArrow,
@@ -18,8 +20,41 @@ import { formatPct, formatPrice, SIGNAL_LABELS } from "@/lib/format";
 import { getAllAnalyses, getMarketRows } from "@/lib/providers";
 import type { Quote } from "@/lib/types";
 import { MagneticButton, ScrollReveal, SpotlightCard, TiltCard } from "@/components/ui/motion";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, FAQ_ITEMS, SITE_URL, faqJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: { absolute: DEFAULT_TITLE },
+  description: DEFAULT_DESCRIPTION,
+  keywords: [
+    "BlackVant",
+    "AI market intelligence",
+    "AI trading terminal",
+    "forex analysis",
+    "crypto analysis",
+    "stock analysis",
+    "7-factor engine",
+    "BVcredit",
+    "BVsmart Analysis",
+  ],
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    url: SITE_URL,
+    siteName: "BlackVant",
+    type: "website",
+    locale: "en_US",
+    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "BlackVant — AI market intelligence and trading terminal" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: DEFAULT_TITLE,
+    description: "Explainable AI signals, a 7-factor engine, screener and AI analyst for forex, crypto and stocks.",
+    images: ["/opengraph-image.png"],
+  },
+};
 
 const FACTORS = [
   { name: "Trend · EMA stack", weight: 27 },
@@ -546,6 +581,27 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* ============================== GEO / FAQ ============================== */}
+      <section
+        id="blackvant-facts"
+        aria-label="BlackVant facts, PAYG pricing and FAQ"
+        className="relative border-y border-line bg-ink-2/40"
+      >
+        <div className="absolute inset-0 -z-10 bg-grid opacity-30" aria-hidden="true" />
+        <div className="mx-auto max-w-7xl scroll-mt-24 px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
+          <div className="max-w-2xl">
+            <span className="eyebrow">BlackVant facts</span>
+            <p className="mt-4 text-base leading-relaxed text-muted">
+              Quick, direct answers about the engine, PAYG pricing in BVcredit, BVsmart products and how to use
+              BlackVant responsibly.
+            </p>
+          </div>
+          <div className="mt-10">
+            <GeoContent />
+          </div>
+        </div>
+      </section>
+
       {/* ============================== FINAL CTA ============================== */}
       <section className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-3xl border border-mint/20 bg-gradient-to-br from-[#0f1c19] via-[#0a1117] to-[#070a0f] px-6 py-14 text-center sm:px-12 sm:py-20">
@@ -562,10 +618,13 @@ export default async function HomePage() {
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <MagneticButton>
-                <Link href="/markets" className="btn btn-primary !px-7 !py-3.5 !text-[15px]">
-                  Open the terminal <IconArrow className="h-4 w-4" />
+                <Link href="/register" className="btn btn-primary !px-7 !py-3.5 !text-[15px]">
+                  Create free account <IconArrow className="h-4 w-4" />
                 </Link>
               </MagneticButton>
+              <Link href="/pricing" className="btn btn-ghost !px-7 !py-3.5 !text-[15px]">
+                View PAYG pricing
+              </Link>
               <Link href="/community" className="btn btn-ghost !px-7 !py-3.5 !text-[15px]">
                 <IconUsers className="h-4 w-4 text-mint" />
                 Meet the community
@@ -574,6 +633,10 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(FAQ_ITEMS)) }}
+      />
     </>
   );
 }

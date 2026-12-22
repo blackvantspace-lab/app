@@ -56,7 +56,7 @@ export function MagneticButton({ children, className, max = 8 }: Props) {
       ref={ref}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      className={cn("inline-flex transition-transform duration-200 ease-out will-change-transform", className)}
+      className={cn("bv-magnetic inline-flex transition-transform duration-200 ease-out will-change-transform", className)}
       style={{ transform: "translate3d(0,0,0)" }}
     >
       {children}

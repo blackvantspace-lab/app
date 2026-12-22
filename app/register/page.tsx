@@ -8,7 +8,17 @@ import { normalizeReferralCode, REFERRAL_COOKIE_NAME } from "@/lib/affiliate/uti
 
 export const metadata: Metadata = {
   title: "Create account",
-  description: "Create your BlackVant members account.",
+  description: "Create your free BlackVant members account to access BVsmart Analysis, BVcredit wallets and market tools.",
+  alternates: { canonical: "/register" },
+  robots: { index: false, follow: false },
+  openGraph: {
+    title: "Create account | BlackVant",
+    description: "Create your free BlackVant members account.",
+    url: "https://www.blackvant.space/register",
+    siteName: "BlackVant",
+    type: "website",
+  },
+  twitter: { card: "summary", title: "Create account | BlackVant", description: "Create your free BlackVant members account." },
 };
 
 export default async function RegisterPage({

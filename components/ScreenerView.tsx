@@ -256,6 +256,7 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
           </div>
         </div>
 
+        <p className="px-4 pt-3 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] border-collapse text-left">
             <thead>
@@ -361,8 +362,8 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
           <span>
             Showing {visible.length} of {items.length} instruments · sorted by {SORTS.find((s) => s.key === sort)?.label.toLowerCase()}
           </span>
-          <span>
-            {dataSource === "live" ? "Live provider data" : "Demo data (simulated)"} · 1D timeframe · scores from −100 to +100
+          <span title={dataSource === "live" ? "Live Data comes from connected market providers." : "Demo Data is simulated for demonstration only."}>
+            {dataSource === "live" ? "Live Data" : "Demo Data (simulated)"} · 1D timeframe · scores from −100 to +100
           </span>
         </div>
       </div>

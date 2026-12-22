@@ -138,7 +138,7 @@ export function AnalysisView({ initial, related }: { initial: Analysis; related:
                   )}
                 >
                   <span className={cn("h-1.5 w-1.5 rounded-full", a.source === "live" ? "bg-mint" : "bg-amber")} />
-                  {a.source === "live" ? "Live data" : "Demo data"}
+                  {a.source === "live" ? "Live Data" : "Demo Data"}
                 </span>
               </div>
               <p className="mt-1 text-sm text-muted">{a.name}</p>

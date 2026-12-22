@@ -20,6 +20,7 @@ export function MarketPreview({ rows, limit = 6 }: { rows: MarketRow[]; limit?: 
   const initialQuotes = useMemo(() => rows.map((r) => r.quote), [rows]);
   const { quotes } = useLiveQuotes(initialQuotes, 2800);
   const liveMap = useMemo(() => new Map(quotes.map((q) => [q.symbol, q])), [quotes]);
+  const isLive = rows[0]?.quote.source === "live";
 
   // On "All markets" show a balanced mix (forex, crypto, stocks) instead of the first N rows.
   const visible = useMemo(() => {
@@ -62,8 +63,8 @@ export function MarketPreview({ rows, limit = 6 }: { rows: MarketRow[]; limit?: 
           ))}
         </div>
         <span className="inline-flex items-center gap-2 text-[11px] text-muted">
-          <span className="h-1.5 w-1.5 rounded-full bg-mint animate-pulse-dot" />
-          Prices stream live · 1D signals
+          <span className={`h-1.5 w-1.5 rounded-full animate-pulse-dot ${isLive ? "bg-mint" : "bg-amber"}`} />
+          {isLive ? "Live Data" : "Demo Data"} · 1D signals
         </span>
       </div>
 

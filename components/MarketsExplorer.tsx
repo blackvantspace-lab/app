@@ -147,6 +147,7 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
           </div>
         </div>
 
+        <p className="px-4 pt-3 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse text-left">
             <thead>
@@ -232,9 +233,12 @@ export function MarketsExplorer({ rows, initialMarket = "all" }: { rows: MarketR
           <span>
             Showing {visible.length} of {rows.length} instruments · 1D signals · RSI(14)
           </span>
-          <span className="inline-flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-mint animate-pulse-dot" />
-            {dataSource === "live" ? "Live provider data" : "Demo data (simulated)"} · {lastUpdate > 0 ? "prices ticking" : "connecting…"}
+          <span
+            className="inline-flex items-center gap-2"
+            title={dataSource === "live" ? "Live Data comes from connected market providers." : "Demo Data is simulated for demonstration only."}
+          >
+            <span className={`h-1.5 w-1.5 rounded-full animate-pulse-dot ${dataSource === "live" ? "bg-mint" : "bg-amber"}`} />
+            {dataSource === "live" ? "Live Data" : "Demo Data (simulated)"} · {lastUpdate > 0 ? "prices ticking" : "connecting…"}
           </span>
         </div>
       </div>

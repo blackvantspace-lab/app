@@ -32,13 +32,14 @@ export function TickerTape({ quotes }: { quotes: Quote[] }) {
   const { quotes: live } = useLiveQuotes(quotes, 3000);
 
   if (!live.length) return null;
+  const isLive = live[0]?.source === "live";
 
   return (
     <div className="relative z-40 border-b border-line bg-ink-2/90">
       <div className="flex items-stretch">
         <div className="relative z-10 hidden shrink-0 items-center gap-2 border-r border-line bg-ink-2 px-4 sm:flex">
-          <span className="h-1.5 w-1.5 rounded-full bg-bear animate-pulse-dot" />
-          <span className="label !text-[10px] !tracking-[0.2em] text-muted">Live tape</span>
+          <span className={`h-1.5 w-1.5 rounded-full animate-pulse-dot ${isLive ? "bg-mint" : "bg-amber"}`} />
+          <span className="label !text-[10px] !tracking-[0.2em] text-muted" title={isLive ? "Live Data comes from connected market providers." : "Demo Data is simulated for demonstration only."}>{isLive ? "Live Data" : "Demo Data"}</span>
         </div>
         <div className="relative flex-1 overflow-hidden mask-fade-x">
           <div className="flex w-max animate-marquee">

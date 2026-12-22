@@ -22,16 +22,14 @@ export type MembersNavItem = {
 };
 
 export const MEMBERS_NAV: MembersNavItem[] = [
-  { href: "/members", label: "Dashboard", icon: "dashboard" },
-  { href: "/members/ai-analyst", label: "AI Analyst", icon: "ai" },
+  { href: "/members", label: "Overview", icon: "dashboard" },
+  { href: "/members/ai-analyst", label: "BVsmart Analysis", icon: "ai" },
   { href: "/members/screener", label: "Market Screener", icon: "screener" },
-  { href: "/members/signals", label: "Signals", icon: "signals", soon: true },
   { href: "/members/watchlist", label: "Watchlist", icon: "watchlist" },
   { href: "/members/saved", label: "Saved Analysis", icon: "saved" },
-  { href: "/members/wallet", label: "Wallet & Billing", icon: "wallet" },
+  { href: "/members/wallet", label: "Wallet & Transfers", icon: "wallet" },
   { href: "/members/transactions", label: "Transaction History", icon: "history" },
   { href: "/members/affiliate", label: "Affiliate", icon: "affiliate" },
-  { href: "/members/profile", label: "Profile & Security", icon: "profile" },
   { href: "/members/settings", label: "Settings", icon: "settings" },
   { href: "/members/admin", label: "Admin", icon: "dashboard", adminOnly: true },
 ];

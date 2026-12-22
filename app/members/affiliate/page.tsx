@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { affiliateLink } from "@/lib/affiliate/utils";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SpotlightCard } from "@/components/ui/motion/SpotlightCard";
 import { AffiliateShare } from "@/components/members/AffiliateShare";
 
@@ -89,6 +90,7 @@ export default async function AffiliatePage() {
 
   return (
     <div className="space-y-6">
+      <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Affiliate" }]} />
       <div>
         <p className="eyebrow">Members terminal</p>
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -187,7 +189,8 @@ export default async function AffiliatePage() {
               </p>
             </div>
           ) : (
-            <div className="mt-5 overflow-x-auto">
+            <><p className="mt-5 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
+            <div className="mt-2 overflow-x-auto sm:mt-5">
               <table className="w-full min-w-[520px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
@@ -210,7 +213,7 @@ export default async function AffiliatePage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div></>
           )}
         </section>
 
@@ -233,7 +236,8 @@ export default async function AffiliatePage() {
               </p>
             </div>
           ) : (
-            <div className="mt-5 overflow-x-auto">
+            <><p className="mt-5 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
+            <div className="mt-2 overflow-x-auto sm:mt-5">
               <table className="w-full min-w-[620px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
@@ -266,7 +270,7 @@ export default async function AffiliatePage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div></>
           )}
         </section>
       </div>

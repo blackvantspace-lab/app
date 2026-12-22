@@ -1,4 +1,9 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
+
+const PRIVATE_PATHS = ["/members", "/members/", "/api", "/api/", "/auth", "/auth/", "/login?", "/register?"];
+
+const AI_CRAWLERS = ["GPTBot", "OAI-SearchBot", "PerplexityBot", "ClaudeBot", "Google-Extended"];
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -6,10 +11,15 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/"],
+        disallow: PRIVATE_PATHS,
       },
+      ...AI_CRAWLERS.map((userAgent) => ({
+        userAgent,
+        allow: ["/", "/markets", "/screener", "/ai", "/pricing", "/community", "/llms.txt"],
+        disallow: PRIVATE_PATHS,
+      })),
     ],
-    sitemap: "https://blackvant.space/sitemap.xml",
-    host: "https://blackvant.space",
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

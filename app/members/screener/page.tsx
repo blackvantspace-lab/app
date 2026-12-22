@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ScreenerView, type ScreenerItem } from "@/components/ScreenerView";
 import { getAllAnalyses } from "@/lib/providers";
 
@@ -26,6 +27,7 @@ export default async function MembersScreenerPage() {
 
   return (
     <div className="space-y-5">
+      <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Market Screener" }]} />
       <div>
         <p className="eyebrow">Members terminal</p>
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Market Screener</h1>

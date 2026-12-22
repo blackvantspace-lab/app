@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { requireAdmin } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
@@ -175,6 +176,7 @@ export default async function AdminPage() {
 
   return (
     <div className="space-y-6">
+      <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Admin" }]} />
       <div>
         <p className="eyebrow">Admin console</p>
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Admin</h1>
@@ -213,7 +215,8 @@ export default async function AdminPage() {
             No top-ups awaiting verification.
           </p>
         ) : (
-          <div className="mt-5 overflow-x-auto">
+          <><p className="mt-5 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
+          <div className="mt-2 overflow-x-auto sm:mt-5">
             <table className="w-full min-w-[900px] text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
@@ -266,7 +269,7 @@ export default async function AdminPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </div></>
         )}
       </section>
 
@@ -344,7 +347,8 @@ export default async function AdminPage() {
         </div>
 
         {pnlRows.length > 0 && (
-          <div className="mt-6 overflow-x-auto">
+          <><p className="mt-6 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
+          <div className="mt-2 overflow-x-auto sm:mt-6">
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
@@ -378,7 +382,7 @@ export default async function AdminPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </div></>
         )}
       </section>
 
@@ -431,7 +435,8 @@ export default async function AdminPage() {
               No affiliates with referrals or commissions yet.
             </p>
           ) : (
-            <div className="mt-4 overflow-x-auto">
+            <><p className="mt-4 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
+            <div className="mt-2 overflow-x-auto sm:mt-4">
               <table className="w-full min-w-[760px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
@@ -462,7 +467,7 @@ export default async function AdminPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div></>
           )}
         </div>
       </section>
@@ -475,7 +480,8 @@ export default async function AdminPage() {
             No audit records yet.
           </p>
         ) : (
-          <div className="mt-5 overflow-x-auto">
+          <><p className="mt-5 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
+          <div className="mt-2 overflow-x-auto sm:mt-5">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
@@ -506,7 +512,7 @@ export default async function AdminPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </div></>
         )}
       </section>
     </div>

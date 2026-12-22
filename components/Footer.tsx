@@ -27,7 +27,9 @@ export function Footer() {
               <li><Link href="/markets" className="transition-colors hover:text-mint">Markets</Link></li>
               <li><Link href="/screener" className="transition-colors hover:text-mint">Screener</Link></li>
               <li><Link href="/ai" className="transition-colors hover:text-mint">AI Analyst</Link></li>
+              <li><Link href="/pricing" className="transition-colors hover:text-mint">Pricing</Link></li>
               <li><Link href="/community" className="transition-colors hover:text-mint">Community</Link></li>
+              <li><Link href="/register" className="transition-colors hover:text-mint">Create account</Link></li>
             </ul>
           </nav>
 

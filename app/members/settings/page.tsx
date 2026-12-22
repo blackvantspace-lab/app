@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { requireUser } from "@/lib/auth/session";
 import { ChangePasswordForm } from "@/components/members/ChangePasswordForm";
 
@@ -10,6 +11,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="space-y-6">
+      <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Settings" }]} />
       <div>
         <p className="eyebrow">Members terminal</p>
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Settings</h1>

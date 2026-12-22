@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/session";
 import { SaveAnalysisForm } from "@/components/members/SaveAnalysisForm";
@@ -19,6 +20,7 @@ export default async function SavedAnalysisPage() {
 
   return (
     <div className="space-y-6">
+      <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Saved Analysis" }]} />
       <div>
         <p className="eyebrow">Members terminal</p>
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Saved Analysis</h1>

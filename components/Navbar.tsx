@@ -13,12 +13,14 @@ const MARKET_ITEMS = [
   { href: "/markets?market=stocks", label: "Stocks" },
   { href: "/screener", label: "Screener" },
   { href: "/ai", label: "AI Analyst" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/community", label: "Community" },
 ];
 
 const LINKS = [
   { href: "/screener", label: "Screener" },
   { href: "/ai", label: "AI Analyst" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/community", label: "Community" },
 ];
 
@@ -29,6 +31,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
   const [scrolled, setScrolled] = useState(false);
   const [refCode, setRefCode] = useState<string | null>(null);
   const marketsRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setOpen(false);
@@ -56,7 +59,9 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
 
   useEffect(() => {
     const onPointer = (e: MouseEvent) => {
-      if (!marketsRef.current?.contains(e.target as Node)) setMarketsOpen(false);
+      const target = e.target as Node;
+      if (!marketsRef.current?.contains(target)) setMarketsOpen(false);
+      if (!headerRef.current?.contains(target)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -82,6 +87,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
 
   return (
     <header
+      ref={headerRef}
       className={cn(
         "sticky top-0 z-50 border-b transition-all duration-300",
         scrolled
@@ -154,7 +160,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
               key={link.href}
               href={link.href}
               className={cn(
-                "relative rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200",
+                "relative inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200",
                 isActive(link.href) ? "text-white" : "text-muted hover:bg-white/[0.04] hover:text-fg",
               )}
             >
@@ -165,7 +171,7 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href={terminalHref} className="btn btn-primary hidden !px-4 !py-2 !text-[13px] sm:inline-flex">
+          <Link href={terminalHref} className="btn btn-primary hidden min-h-[44px] !px-4 !py-2 !text-[13px] sm:inline-flex">
             Open terminal
             <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
               <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -174,11 +180,11 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
 
           <button
             type="button"
-            aria-label="Toggle menu"
+            aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-white/[0.02] text-muted transition hover:bg-white/[0.06] hover:text-fg md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-white/[0.02] text-muted transition hover:bg-white/[0.06] hover:text-fg md:hidden"
           >
             {open ? (
               <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" aria-hidden="true">
@@ -194,22 +200,26 @@ export function Navbar({ isAuthenticated = false }: { isAuthenticated?: boolean 
       </div>
 
       {open && (
-        <div id="mobile-nav" className="border-t border-line bg-ink/95 px-4 py-3 backdrop-blur-xl md:hidden">
+        <div
+          id="mobile-nav"
+          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-line bg-ink/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl md:hidden"
+        >
           <nav className="flex flex-col gap-1" aria-label="Mobile">
-            <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-faint">Markets</p>
-            {MARKET_ITEMS.map((link) => (
+            <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-faint">Explore</p>
+            {[...MARKET_ITEMS].map((link) => (
               <Link
                 key={link.href + link.label}
                 href={link.href}
+                onClick={() => setOpen(false)}
                 className={cn(
-                  "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                  "flex min-h-[44px] items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                   isActive(link.href.split("?")[0]) ? "bg-mint/[0.08] text-mint" : "text-muted hover:bg-white/[0.04] hover:text-fg",
                 )}
               >
                 {link.label}
               </Link>
             ))}
-            <Link href={terminalHref} className="btn btn-primary mt-3 w-full !py-2.5">
+            <Link href={terminalHref} onClick={() => setOpen(false)} className="btn btn-primary mt-3 min-h-[44px] w-full !py-2.5">
               Open terminal
             </Link>
           </nav>

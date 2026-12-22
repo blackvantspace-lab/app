@@ -58,7 +58,7 @@ export function TiltCard({ children, className, max = 4 }: Props) {
       ref={ref}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      className={cn("transition-transform duration-200 ease-out will-change-transform", className)}
+      className={cn("bv-tilt transition-transform duration-200 ease-out will-change-transform", className)}
       style={{ transform: "perspective(900px) rotateX(0deg) rotateY(0deg) translate3d(0,0,0)" }}
     >
       {children}

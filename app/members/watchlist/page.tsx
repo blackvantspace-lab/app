@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/session";
 import { WatchlistManager } from "@/components/members/WatchlistManager";
@@ -18,6 +19,7 @@ export default async function WatchlistPage() {
 
   return (
     <div className="space-y-6">
+      <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Watchlist" }]} />
       <div>
         <p className="eyebrow">Members terminal</p>
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Watchlist</h1>
@@ -45,7 +47,8 @@ export default async function WatchlistPage() {
             <p className="mt-2 text-sm text-muted">Add a symbol above to start building your watchlist.</p>
           </div>
         ) : (
-          <div className="mt-5 overflow-x-auto">
+          <><p className="mt-5 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
+          <div className="mt-2 overflow-x-auto sm:mt-5">
             <table className="w-full min-w-[560px] text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
@@ -82,7 +85,7 @@ export default async function WatchlistPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </div></>
         )}
       </div>
     </div>

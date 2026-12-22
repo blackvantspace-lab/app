@@ -7,7 +7,17 @@ import { normalizeReferralCode, REFERRAL_COOKIE_NAME } from "@/lib/affiliate/uti
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to your BlackVant members terminal.",
+  description: "Sign in to your BlackVant members terminal to manage BVcredit wallets, analysis tools and settings.",
+  alternates: { canonical: "/login" },
+  robots: { index: false, follow: false },
+  openGraph: {
+    title: "Sign in | BlackVant",
+    description: "Sign in to your BlackVant members terminal.",
+    url: "https://www.blackvant.space/login",
+    siteName: "BlackVant",
+    type: "website",
+  },
+  twitter: { card: "summary", title: "Sign in | BlackVant", description: "Sign in to your BlackVant members terminal." },
 };
 
 export default async function LoginPage({

@@ -38,14 +38,14 @@ export function AffiliateShare({ link, code }: { link: string; code: string }) {
             onClick={() => copy(link, "link")}
             className="btn btn-primary !px-4 !py-2.5 text-xs"
           >
-            {copiedLink ? "Copied ✓" : "Copy Link"}
+            {copiedLink ? "Copied!" : "Copy Link"}
           </button>
           <button
             type="button"
             onClick={() => copy(code, "code")}
             className="btn btn-ghost !px-4 !py-2.5 text-xs"
           >
-            {copiedCode ? "Copied ✓" : "Copy Code"}
+            {copiedCode ? "Copied!" : "Copy Code"}
           </button>
         </div>
       </div>
@@ -56,7 +56,7 @@ export function AffiliateShare({ link, code }: { link: string; code: string }) {
             href={`https://wa.me/?text=${text}%20${encodedLink}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-mint/25 bg-mint/[0.08] px-3 py-2 text-xs font-medium text-mint transition hover:bg-mint/[0.14]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-mint/25 bg-mint/[0.08] px-3 py-2 text-xs font-medium text-mint transition hover:bg-mint/[0.14]"
           >
             WhatsApp
           </a>
@@ -64,7 +64,7 @@ export function AffiliateShare({ link, code }: { link: string; code: string }) {
             href={`https://t.me/share/url?url=${encodedLink}&text=${text}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-line-strong bg-white/[0.03] px-3 py-2 text-xs font-medium text-fg transition hover:border-mint/35 hover:text-mint"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-line-strong bg-white/[0.03] px-3 py-2 text-xs font-medium text-fg transition hover:border-mint/35 hover:text-mint"
           >
             Telegram
           </a>
@@ -72,7 +72,7 @@ export function AffiliateShare({ link, code }: { link: string; code: string }) {
             href={`https://twitter.com/intent/tweet?text=${text}&url=${encodedLink}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-line-strong bg-white/[0.03] px-3 py-2 text-xs font-medium text-fg transition hover:border-mint/35 hover:text-mint"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-line-strong bg-white/[0.03] px-3 py-2 text-xs font-medium text-fg transition hover:border-mint/35 hover:text-mint"
           >
             X / Twitter
           </a>

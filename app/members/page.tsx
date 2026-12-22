@@ -1,43 +1,38 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { displayName, getProfile, requireUser } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
 import { NavIcon } from "@/components/members/MembersNav";
 import { SpotlightCard } from "@/components/ui/motion/SpotlightCard";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "Overview" };
 
-function StatCard({
-  label,
-  value,
-  note,
-  accent = "mint",
-}: {
-  label: string;
-  value: string;
-  note: string;
-  accent?: "mint" | "amber" | "violet";
-}) {
-  const ring =
-    accent === "amber"
-      ? "text-amber bg-amber/10 border-amber/20"
-      : accent === "violet"
-        ? "text-violet bg-violet/10 border-violet/20"
-        : "text-mint bg-mint/10 border-mint/20";
-  const dot = accent === "amber" ? "bg-amber" : accent === "violet" ? "bg-violet" : "bg-mint";
-  return (
-    <SpotlightCard className="card p-5">
-      <div className="flex items-start justify-between gap-4">
-        <p className="label">{label}</p>
-        <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${ring}`}>
-          <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
-          Live
-        </span>
-      </div>
-      <p className="mt-4 font-display text-2xl font-bold tracking-tight text-white">{value}</p>
-      <p className="mt-2 text-sm leading-relaxed text-muted">{note}</p>
-    </SpotlightCard>
-  );
-}
+const WALLET_DEFS = [
+  {
+    key: "main",
+    name: "Main Wallet",
+    description: "Top-ups, referral commissions and transfers to other BVsmart wallets.",
+    href: "/members/wallet",
+  },
+  {
+    key: "analisis",
+    name: "BVsmart Analysis Wallet",
+    description: "PAYG credits for AI Analyst messages, screener exports and saved analysis.",
+    href: "/members/ai-analyst",
+  },
+  {
+    key: "plugin",
+    name: "BVsmart Plug-in Wallet",
+    description: "Prototype broker plug-in wallet for the 30% profit-share fee.",
+    href: "/members/plugin",
+  },
+  {
+    key: "trading",
+    name: "BVsmart Trading Wallet",
+    description: "Managed trading wallet tracking principal and profit-share PnL.",
+    href: "/members/trading",
+  },
+] as const;
 
 function ActionCard({
   href,
@@ -47,7 +42,7 @@ function ActionCard({
   cta,
 }: {
   href: string;
-  icon: "ai" | "screener" | "signals" | "wallet";
+  icon: "ai" | "screener" | "wallet" | "affiliate";
   title: string;
   description: string;
   cta: string;
@@ -73,15 +68,21 @@ function ActionCard({
   );
 }
 
-const ACTIVITY = [
-  { title: "Account created", detail: "Your BlackVant members profile is active.", when: "Just now", tone: "mint" as const },
-  { title: "Wallet ready", detail: "Credit wallet will appear here once billing is enabled.", when: "Pending", tone: "amber" as const },
-  { title: "AI Analyst available", detail: "Run market analysis from the terminal any time.", when: "Available", tone: "mint" as const },
-];
-
 export default async function MembersDashboardPage() {
   const user = await requireUser();
   const profile = await getProfile();
+  const supabase = await createClient();
+
+  const { data: wallets } = await supabase
+    .from("wallets")
+    .select("wallet_type, balance_credits")
+    .eq("user_id", user.id);
+
+  const balances = new Map<string, number>();
+  for (const w of wallets ?? []) {
+    balances.set(String(w.wallet_type), Number(w.balance_credits ?? 0));
+  }
+
   const name = displayName(user, profile);
   const firstName = name.split(" ")[0] || "Member";
   const memberSince = new Date(profile?.created_at ?? user.created_at).toLocaleDateString("en-US", {
@@ -91,11 +92,48 @@ export default async function MembersDashboardPage() {
   });
   const emailVerified = !!user.email_confirmed_at;
 
+  const checklist = [
+    {
+      title: "Verify your email",
+      done: emailVerified,
+      description: emailVerified ? "Your email address is verified." : "Confirm your email to secure your account.",
+      href: "/members/profile",
+      cta: "Review profile",
+    },
+    {
+      title: "Explore BVsmart Analysis",
+      done: false,
+      description: "Open the AI Analyst and see the 7-factor read on any of the 22 instruments.",
+      href: "/members/ai-analyst",
+      cta: "Open BVsmart Analysis",
+    },
+    {
+      title: "Transfer BVcredit between wallets",
+      done: (balances.get("main") ?? 0) > 0 || (balances.get("analisis") ?? 0) > 0,
+      description: "Move credits from your Main Wallet to the product wallet you want to use.",
+      href: "/members/wallet",
+      cta: "Open wallets",
+    },
+    {
+      title: "Connect a broker (prototype)",
+      done: false,
+      description: "Review the BVsmart Plug-in workflow, demo/live mode and 30% profit-share example.",
+      href: "/members/plugin",
+      cta: "View Plug-in overview",
+    },
+    {
+      title: "Review the disclaimer",
+      done: false,
+      description: "BlackVant is analytical and educational software only — not financial advice.",
+      href: "/pricing",
+      cta: "Read disclaimer",
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-panel via-panel to-mint/[0.06] p-6 sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-mint/10 blur-3xl" />
-        <div className="pointer-events-none absolute right-24 bottom-0 h-32 w-32 rounded-full bg-mint/5 blur-2xl" />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="eyebrow">Members terminal</p>
@@ -103,65 +141,117 @@ export default async function MembersDashboardPage() {
               Welcome back, <span className="text-gradient">{firstName}</span>.
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-              Your BlackVant workspace is ready. Track markets, screen opportunities, and use the AI Analyst — all from one terminal.
+              Your BlackVant workspace is ready. Track markets, screen opportunities and manage your BVcredit wallets
+              in one terminal. <strong className="text-fg">1 USD = 100 BVcredit.</strong>
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/ai" className="btn btn-primary !py-2.5">
-              Open AI Analyst
+            <Link href="/members/ai-analyst" className="btn btn-primary min-h-[44px] !py-2.5">
+              Open BVsmart Analysis
             </Link>
-            <Link href="/screener" className="btn btn-ghost !py-2.5">
-              Open screener
+            <Link href="/members/wallet" className="btn btn-ghost min-h-[44px] !py-2.5">
+              Wallet &amp; Transfers
             </Link>
           </div>
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Wallet balance" value="0 credits" note="Pay-as-you-go credits. Top-ups coming soon." accent="mint" />
-        <StatCard label="Account status" value={emailVerified ? "Active" : "Pending verification"} note={emailVerified ? "Email verified. Your account is in good standing." : "Confirm your email to fully activate your account."} accent={emailVerified ? "mint" : "amber"} />
-        <StatCard label="Member since" value={memberSince} note="Thanks for being an early BlackVant member." accent="violet" />
-        <StatCard label="Plan" value="PAYG" note="Pay only for what you use. No subscription required." accent="mint" />
-      </div>
+      <section aria-labelledby="wallets-heading">
+        <div className="mb-4 flex items-end justify-between gap-4">
+          <div>
+            <p className="label">BVcredit wallets</p>
+            <h2 id="wallets-heading" className="mt-2 font-display text-xl font-semibold text-white">
+              Your four wallets
+            </h2>
+          </div>
+          <Link href="/members/wallet" className="text-sm font-medium text-mint hover:text-white">
+            Manage wallets →
+          </Link>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {WALLET_DEFS.map((wallet) => {
+            const balance = balances.get(wallet.key) ?? 0;
+            return (
+              <SpotlightCard key={wallet.key} className="card p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="label">{wallet.name}</p>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-mint/20 bg-mint/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-mint">
+                    <span className="h-1.5 w-1.5 rounded-full bg-mint" />
+                    Active
+                  </span>
+                </div>
+                <p className="mt-4 font-display text-2xl font-bold tracking-tight text-white">
+                  {balance.toLocaleString()} <span className="text-sm font-medium text-muted">BVcredit</span>
+                </p>
+                <p className="mt-1 text-xs text-faint">≈ ${(balance / 100).toFixed(2)} USD</p>
+                <p className="mt-3 text-xs leading-relaxed text-muted">{wallet.description}</p>
+                <Link href={wallet.href} className="mt-4 inline-flex text-xs font-semibold text-mint hover:text-white">
+                  Open {wallet.name.split(" ")[0]} →
+                </Link>
+              </SpotlightCard>
+            );
+          })}
+        </div>
+      </section>
 
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
-          <div>
-            <div className="mb-4 flex items-center justify-between gap-4">
+          <section className="card p-5 sm:p-6" aria-labelledby="getting-started-heading">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="label">Quick access</p>
-                <h2 className="mt-2 font-display text-xl font-semibold text-white">Your terminal tools</h2>
+                <p className="label">Getting started</p>
+                <h2 id="getting-started-heading" className="mt-2 font-display text-xl font-semibold text-white">
+                  Set up your BlackVant workspace
+                </h2>
               </div>
+              <span className="rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-xs text-faint">
+                {checklist.filter((item) => item.done).length}/{checklist.length} complete
+              </span>
+            </div>
+            <ol className="mt-5 divide-y divide-line">
+              {checklist.map((item) => (
+                <li key={item.title} className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
+                  <span
+                    className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[11px] font-bold ${
+                      item.done
+                        ? "border-mint/30 bg-mint/15 text-mint"
+                        : "border-line bg-white/[0.03] text-faint"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {item.done ? "✓" : "•"}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-fg">
+                      {item.title}{" "}
+                      <span className="ml-1 rounded-full border border-line bg-white/[0.03] px-2 py-0.5 text-[10px] font-medium text-faint">
+                        {item.done ? "Done" : "To do"}
+                      </span>
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-muted">{item.description}</p>
+                  </div>
+                  <Link href={item.href} className="shrink-0 text-xs font-semibold text-mint hover:text-white">
+                    {item.cta} →
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section aria-labelledby="tools-heading">
+            <div className="mb-4">
+              <p className="label">Quick access</p>
+              <h2 id="tools-heading" className="mt-2 font-display text-xl font-semibold text-white">
+                Your terminal tools
+              </h2>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <ActionCard href="/ai" icon="ai" title="AI Analyst" description="Ask the BlackVant engine about any instrument, setup, or market condition." cta="Launch analyst" />
-              <ActionCard href="/screener" icon="screener" title="Market Screener" description="Scan forex, crypto, and stocks for the strongest signals across the engine." cta="Open screener" />
-              <ActionCard href="/members/signals" icon="signals" title="Signals" description="Personalised signal feed and alerts tailored to your watchlist." cta="Preview" />
-              <ActionCard href="/members/wallet" icon="wallet" title="Wallet & Billing" description="Manage PAYG credits, top-ups, and billing details in one place." cta="Preview" />
+              <ActionCard href="/members/ai-analyst" icon="ai" title="BVsmart Analysis" description="Ask the BlackVant engine about any instrument, setup or market condition." cta="Open AI Analyst" />
+              <ActionCard href="/members/screener" icon="screener" title="Market Screener" description="Scan forex, crypto and stocks for the strongest signals across the engine." cta="Open screener" />
+              <ActionCard href="/members/wallet" icon="wallet" title="Wallet & Transfers" description="Manage all four BVcredit wallets, top-ups and transfers in one place." cta="Open wallets" />
+              <ActionCard href="/members/affiliate" icon="affiliate" title="Affiliate Program" description="Invite traders and earn BVcredit on every top-up and platform fee." cta="Open affiliate" />
             </div>
-          </div>
-
-          <div className="card p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="label">Recent activity</p>
-                <h2 className="mt-2 font-display text-xl font-semibold text-white">Account activity</h2>
-              </div>
-              <span className="rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-xs text-faint">Preview</span>
-            </div>
-            <div className="mt-5 divide-y divide-line">
-              {ACTIVITY.map((item) => (
-                <div key={item.title} className="flex items-start gap-4 py-4 first:pt-0 last:pb-0">
-                  <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${item.tone === "amber" ? "bg-amber" : "bg-mint"}`} />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-fg">{item.title}</p>
-                    <p className="mt-1 text-sm text-muted">{item.detail}</p>
-                  </div>
-                  <span className="shrink-0 text-xs text-faint">{item.when}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          </section>
         </div>
 
         <div className="space-y-6">
@@ -194,22 +284,21 @@ export default async function MembersDashboardPage() {
                 <dd className="font-medium text-fg">{memberSince}</dd>
               </div>
             </dl>
-            <Link href="/members/profile" className="btn btn-ghost mt-5 w-full !py-2.5">
-              Manage profile & security
+            <Link href="/members/profile" className="btn btn-ghost mt-5 min-h-[44px] w-full !py-2.5">
+              Manage profile &amp; security
             </Link>
           </div>
 
           <div className="card border-mint/15 bg-gradient-to-b from-mint/[0.07] to-transparent p-5 sm:p-6">
-            <p className="label text-mint">Wallet & billing</p>
-            <h2 className="mt-2 font-display text-xl font-semibold text-white">Credit wallet</h2>
+            <p className="label text-mint">BVcredit</p>
+            <h2 className="mt-2 font-display text-xl font-semibold text-white">How credits work</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted">
-              Your PAYG credit balance and top-up controls will appear here. Payments are not enabled in this phase.
+              <strong className="text-fg">1 USD = 100 BVcredit.</strong> Top up your Main Wallet, then transfer credits
+              to the BVsmart Analysis, Plug-in or Trading wallet when you need them.
             </p>
-            <div className="mt-5 rounded-xl border border-line bg-ink/40 p-4">
-              <p className="text-xs uppercase tracking-[0.16em] text-faint">Available balance</p>
-              <p className="mt-2 font-display text-2xl font-bold text-white">0 <span className="text-base font-medium text-muted">credits</span></p>
-            </div>
-            <p className="mt-4 text-xs leading-relaxed text-faint">Wallet deductions are not active yet. No charges can be made.</p>
+            <p className="mt-3 text-xs leading-relaxed text-faint">
+              Analytical and educational software only. Not financial advice. Trading involves risk.
+            </p>
           </div>
         </div>
       </div>

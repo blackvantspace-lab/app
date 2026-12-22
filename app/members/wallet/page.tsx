@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/session";
 import { SpotlightCard } from "@/components/ui/motion/SpotlightCard";
 
-export const metadata: Metadata = { title: "Wallet & Billing" };
+export const metadata: Metadata = { title: "Wallet & Transfers" };
+
+const WALLET_DEFS = [
+  { key: "main", name: "Main Wallet", note: "Top-ups, referral commissions and transfers." },
+  { key: "analisis", name: "BVsmart Analysis Wallet", note: "PAYG credits for AI Analyst, screener export and saved analysis." },
+  { key: "plugin", name: "BVsmart Plug-in Wallet", note: "30% profit-share fee for the broker plug-in prototype." },
+  { key: "trading", name: "BVsmart Trading Wallet", note: "Managed trading principal and profit-share PnL." },
+] as const;
 
 export default async function WalletPage() {
   const user = await requireUser();
@@ -21,25 +30,60 @@ export default async function WalletPage() {
     .order("created_at", { ascending: false })
     .limit(10);
 
+  const balances = new Map<string, number>();
+  for (const w of wallets ?? []) balances.set(String(w.wallet_type), Number(w.balance_credits ?? 0));
   const mainWallet = (wallets ?? []).find((w) => w.wallet_type === "main");
   const balance = Number(mainWallet?.balance_credits ?? 0);
   const currency = mainWallet?.currency ?? "USD";
 
   return (
     <div className="space-y-6">
+      <Breadcrumbs items={[{ name: "Overview", href: "/members" }, { name: "Wallet & Transfers" }]} />
       <div>
         <p className="eyebrow">Members terminal</p>
-        <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Wallet &amp; Billing</h1>
+        <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Wallet &amp; Transfers</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Manage your PAYG credits. Payments are not enabled yet — no charges can be made.
+          Manage your BVcredit wallets. <strong className="text-fg">1 USD = 100 BVcredit.</strong> Transfer between your
+          four wallets and request top-ups. Payments are not enabled yet — no charges can be made.
         </p>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {WALLET_DEFS.map((wallet) => {
+          const bal = balances.get(wallet.key) ?? 0;
+          return (
+            <SpotlightCard key={wallet.key} className="card p-5">
+              <p className="label">{wallet.name}</p>
+              <p className="mt-3 font-display text-2xl font-bold text-white">
+                {bal.toLocaleString()} <span className="text-sm font-medium text-muted">BVcredit</span>
+              </p>
+              <p className="mt-1 text-xs text-faint">≈ ${(bal / 100).toFixed(2)} USD</p>
+              <p className="mt-2 text-xs leading-relaxed text-muted">{wallet.note}</p>
+              {wallet.key === "plugin" && (
+                <Link href="/members/plugin" className="mt-3 inline-flex text-xs font-semibold text-mint hover:text-white">
+                  Plug-in details →
+                </Link>
+              )}
+              {wallet.key === "trading" && (
+                <Link href="/members/trading" className="mt-3 inline-flex text-xs font-semibold text-mint hover:text-white">
+                  Trading details →
+                </Link>
+              )}
+              {wallet.key === "analisis" && (
+                <Link href="/members/ai-analyst" className="mt-3 inline-flex text-xs font-semibold text-mint hover:text-white">
+                  BVsmart Analysis →
+                </Link>
+              )}
+            </SpotlightCard>
+          );
+        })}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <SpotlightCard className="card border-mint/15 bg-gradient-to-b from-mint/[0.07] to-transparent p-6 lg:col-span-1">
-          <p className="label text-mint">Available balance</p>
+          <p className="label text-mint">Main Wallet balance</p>
           <p className="mt-3 font-display text-4xl font-bold tracking-tight text-white">
-            {balance.toFixed(2)} <span className="text-lg font-medium text-muted">credits</span>
+            {balance.toFixed(2)} <span className="text-lg font-medium text-muted">BVcredit</span>
           </p>
           <p className="mt-3 text-sm text-muted">Currency: {currency}. Wallet balance is managed server-side only.</p>
           <div className="mt-6 rounded-xl border border-line bg-ink/40 p-4">
@@ -75,7 +119,8 @@ export default async function WalletPage() {
               <p className="mt-2 text-sm text-muted">Your top-up history will appear here once payments are enabled.</p>
             </div>
           ) : (
-            <div className="mt-5 overflow-x-auto">
+            <><p className="mt-5 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
+            <div className="mt-2 overflow-x-auto sm:mt-5">
               <table className="w-full min-w-[520px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
@@ -104,7 +149,7 @@ export default async function WalletPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div></>
           )}
         </div>
       </div>

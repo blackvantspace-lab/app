@@ -7,16 +7,16 @@ import { TickerTape } from "@/components/TickerTape";
 import { BackToTop, CustomCursor } from "@/components/ui/motion";
 import { getQuotes } from "@/lib/providers";
 import { getUser } from "@/lib/auth/session";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-grotesk", display: "swap" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
-const siteUrl = "https://blackvant.space";
-const siteName = "BlackVant";
-const title = "BlackVant — AI Market Intelligence for Forex, Crypto & Stocks";
-const description =
-  "BlackVant is an AI fintech terminal for forex, crypto and stocks. Get explainable trading signals, a 7-factor conviction score, risk levels, a market screener, and an AI analyst grounded in real indicator data.";
+const siteUrl = SITE_URL;
+const siteName = SITE_NAME;
+const title = DEFAULT_TITLE;
+const description = DEFAULT_DESCRIPTION;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -27,6 +27,8 @@ export const metadata: Metadata = {
   description,
   keywords: [
     "BlackVant",
+    "AI market intelligence",
+    "AI trading terminal",
     "AI trading signals",
     "forex analysis",
     "crypto analysis",
@@ -34,8 +36,11 @@ export const metadata: Metadata = {
     "market screener",
     "technical analysis",
     "RSI MACD EMA",
+    "BVcredit",
+    "BVsmart Analysis",
+    "BVsmart Plug-in",
+    "BVsmart Trading",
     "fintech terminal",
-    "trading intelligence",
   ],
   applicationName: siteName,
   authors: [{ name: siteName, url: siteUrl }],
@@ -50,22 +55,21 @@ export const metadata: Metadata = {
     url: siteUrl,
     siteName,
     title,
-    description:
-      "Explainable AI signals for forex, crypto and stocks — with a transparent 7-factor engine, screener, risk levels and an AI analyst.",
+    description,
     locale: "en_US",
     images: [
       {
         url: "/opengraph-image.png",
         width: 1200,
         height: 630,
-        alt: "BlackVant — AI market intelligence terminal",
+        alt: "BlackVant — AI market intelligence and trading terminal",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "BlackVant — AI Market Intelligence",
-    description: "Explainable AI signals for forex, crypto and stocks. Transparent engine, not a black box.",
+    title: title,
+    description: "Explainable AI signals and market intelligence for forex, crypto and stocks.",
     images: ["/opengraph-image.png"],
   },
   robots: {
@@ -107,7 +111,6 @@ const jsonLd = {
         url: `${siteUrl}/brand/blackvant-icon.svg`,
       },
       description,
-      sameAs: [],
     },
     {
       "@type": "WebSite",
@@ -125,11 +128,14 @@ const jsonLd = {
     },
     {
       "@type": "SoftwareApplication",
-      name: siteName,
+      "@id": `${siteUrl}/#software`,
+      name: `${siteName} — AI Market Intelligence & Trading Terminal`,
       applicationCategory: "FinanceApplication",
       operatingSystem: "Web",
+      browserRequirements: "Requires JavaScript for live charts, AI chat and member tools.",
       url: siteUrl,
       description,
+      publisher: { "@id": `${siteUrl}/#organization` },
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     },
   ],

@@ -43,6 +43,7 @@ function ProfileMenu({
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-controls="member-profile-menu"
         onClick={() => setOpen((v) => !v)}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") {
@@ -71,6 +72,7 @@ function ProfileMenu({
 
       {open && (
         <div
+          id="member-profile-menu"
           role="menu"
           className={cn(
             "absolute top-[calc(100%+10px)] z-50 min-w-[240px] rounded-2xl border border-white/10 bg-[#0b1119]/96 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl",
@@ -223,6 +225,12 @@ export function MembersShell({
 
   return (
     <div className="min-h-[calc(100vh-6rem)] bg-ink">
+      <a
+        href="#members-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-mint focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink"
+      >
+        Skip to members content
+      </a>
       <div className="mx-auto flex max-w-[1600px]">
         <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-[270px] shrink-0 border-r border-line bg-ink-2/40 lg:block">
           {sidebarInner}
@@ -230,39 +238,66 @@ export function MembersShell({
 
         {open && (
           <div className="fixed inset-0 z-[60] lg:hidden">
-            <button aria-label="Close menu" className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
-            <aside className="absolute inset-y-0 left-0 w-[290px] border-r border-line bg-[#080c12] shadow-2xl">
+            <button aria-label="Close members menu" className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
+            <aside
+              id="members-mobile-nav"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Members menu"
+              className="absolute inset-y-0 left-0 flex w-[min(290px,88vw)] flex-col overflow-y-auto border-r border-line bg-[#080c12] pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close members menu"
+                className="absolute right-3 top-3 z-10 grid h-11 w-11 place-items-center rounded-xl border border-line bg-white/[0.03] text-muted transition hover:bg-white/[0.06] hover:text-fg"
+              >
+                <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" aria-hidden="true">
+                  <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                </svg>
+              </button>
               {sidebarInner}
             </aside>
           </div>
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="sticky top-16 z-30 flex h-14 items-center justify-between border-b border-line bg-ink/88 px-4 backdrop-blur-xl lg:px-8">
-            <div className="flex items-center gap-3">
+          <div className="sticky top-16 z-30 flex h-14 items-center justify-between gap-2 border-b border-line bg-ink/88 px-4 backdrop-blur-xl lg:px-8">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setOpen(true)}
-                className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-white/[0.03] text-fg transition-colors hover:bg-white/[0.06] lg:hidden"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-white/[0.03] text-fg transition-colors hover:bg-white/[0.06] lg:hidden"
                 aria-label="Open members menu"
+                aria-expanded={open}
+                aria-controls="members-mobile-nav"
               >
                 <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" aria-hidden="true">
                   <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
                 </svg>
               </button>
-              <div>
-                <p className="font-display text-sm font-semibold tracking-wide text-white">
-                  BLACK<span className="text-mint">VANT</span> <span className="text-muted">Terminal</span>
+              <div className="min-w-0">
+                <p className="truncate font-display text-sm font-semibold tracking-wide text-white">
+                  BLACK<span className="text-mint">VANT</span>{" "}
+                  <span className="hidden text-muted sm:inline">Terminal</span>
                 </p>
                 <p className="hidden text-[11px] text-faint sm:block">Member workspace</p>
               </div>
             </div>
-            <ProfileMenu name={name} email={email} credits={credits} />
+            <div className="flex shrink-0 items-center gap-2">
+              <span
+                className="inline-flex items-center gap-1 rounded-full border border-mint/25 bg-mint/10 px-2.5 py-1.5 text-[10px] font-semibold text-mint sm:hidden"
+                aria-label={`Wallet balance: ${credits.toFixed(2)} BVcredit`}
+              >
+                {credits.toFixed(0)} BVcredit
+              </span>
+              <ProfileMenu name={name} email={email} credits={credits} />
+            </div>
           </div>
 
-          <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <div id="members-main" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
             <div className="mx-auto max-w-7xl">{children}</div>
-          </main>
+          </div>
         </div>
       </div>
     </div>

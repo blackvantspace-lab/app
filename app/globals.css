@@ -318,3 +318,53 @@
     cursor: text;
   }
 }
+
+/* Responsive, touch and accessibility hardening */
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  .btn {
+    min-height: 44px;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .bv-cursor {
+    display: none !important;
+  }
+  .bv-tilt,
+  .bv-magnetic {
+    transform: none !important;
+    transition: none !important;
+  }
+  .card-hover:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .bv-tilt,
+  .bv-magnetic {
+    transform: none !important;
+  }
+  .card-hover:hover {
+    transform: none;
+  }
+}

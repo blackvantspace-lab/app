@@ -1,16 +1,28 @@
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { AiChat } from "@/components/AiChat";
 import { IconBolt, IconChart, IconChat, IconShield, IconSparkles } from "@/components/Icons";
+import { SITE_URL, breadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "AI Market Analyst",
   description:
-    "Ask BlackVant's AI analyst about any forex, crypto or stock instrument. Answers are grounded in live engine output — signal, score, confidence, indicators and risk levels.",
+    "Ask BlackVant's AI analyst about any forex, crypto or stock instrument. Answers are grounded in engine output: signal, score, confidence, indicators and risk levels.",
+  keywords: ["AI market analyst", "AI trading assistant", "technical analysis AI", "forex AI", "crypto AI analyst"],
   alternates: { canonical: "/ai" },
   openGraph: {
     title: "AI Market Analyst — BlackVant",
     description: "Ask about any instrument and get an answer grounded in real indicator data, not guesses.",
-    url: "/ai",
+    url: `${SITE_URL}/ai`,
+    siteName: "BlackVant",
+    type: "website",
+    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "BlackVant AI Market Analyst" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AI Market Analyst — BlackVant",
+    description: "Answers grounded in real indicator data for forex, crypto and stocks.",
+    images: ["/opengraph-image.png"],
   },
 };
 
@@ -44,6 +56,7 @@ export default function AiPage() {
       <div className="absolute left-1/2 top-[-240px] -z-10 h-[480px] w-[min(900px,100vw)] -translate-x-1/2 rounded-full bg-violet/[0.11] blur-[130px]" aria-hidden="true" />
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "AI Analyst" }]} />
         <div className="max-w-3xl">
           <span className="eyebrow">AI Analyst</span>
           <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
@@ -94,6 +107,17 @@ export default function AiPage() {
           </aside>
         </div>
       </div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "AI Analyst", path: "/ai" },
+            ]),
+          ),
+        }}
+      />
     </div>
   );
 }
