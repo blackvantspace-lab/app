@@ -10,6 +10,7 @@ import {
   TopupDecisionForms,
   WithdrawalRequestDecisionForm,
 } from "@/components/members/AdminForms";
+import { AdminCreditMemberForm } from "@/components/members/AdminCreditMemberForm";
 
 export const metadata: Metadata = { title: "Admin" };
 
@@ -35,7 +36,8 @@ function statusBadge(status: unknown): string {
 }
 
 export default async function AdminPage() {
-  await requireAdmin();
+  const adminUser = await requireAdmin();
+  const adminEmail = adminUser.email ?? null;
   const admin = createAdminClient();
 
   if (!admin) {
@@ -112,6 +114,14 @@ export default async function AdminPage() {
     admin.from("profiles").select("id, full_name, referral_code, affiliate_status"),
   ]);
 
+  // Recent manual credits for the Credit Member section (own query, latest 10).
+  const { data: creditAudit } = await admin
+    .from("admin_audit_log")
+    .select("id, admin_id, action, target_id, payload, created_at")
+    .eq("action", "credit_member_wallet")
+    .order("created_at", { ascending: false })
+    .limit(10);
+
   const emailById = new Map<string, string>();
   try {
     const { data: listed } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
@@ -126,6 +136,20 @@ export default async function AdminPage() {
     const s = String(id);
     return emailById.get(s) ?? s.slice(0, 8);
   };
+
+  // Normalise credit audit rows (payload is jsonb: {email, wallet_type, amount, note}).
+  const creditRows = ((creditAudit ?? []) as Row[]).map((r) => {
+    const p = (r.payload ?? {}) as Row;
+    return {
+      id: String(r.id),
+      admin: who(r.admin_id),
+      email: String(p.email ?? "—"),
+      wallet: String(p.wallet_type ?? "—"),
+      amount: Number(p.amount ?? 0),
+      note: p.note ? String(p.note) : "—",
+      createdAt: fmtDate(r.created_at),
+    };
+  });
 
   const topupRows = (topups ?? []) as Row[];
   const withdrawalRequestRows = (withdrawalRequests ?? []) as Row[];
@@ -205,6 +229,88 @@ export default async function AdminPage() {
           </div>
         ))}
       </div>
+
+      {/* Credit Member section */}
+      <section className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bronze/30 pb-3">
+          <div className="min-w-0">
+            <p className="label">Credit Member</p>
+            <h2 className="mt-2 font-display text-xl font-bold text-white">Manual Credit to Member Wallet</h2>
+            <p className="mt-1 text-sm text-muted">
+              Credit BVcredit directly to a member&apos;s wallet (1 USD = 100 BVcredit). Every credit is
+              recorded in the audit trail.
+            </p>
+          </div>
+          <a href="/members/wallet" className="shrink-0 text-sm text-mint hover:underline">
+            View Member Wallets →
+          </a>
+        </div>
+
+        <AdminCreditMemberForm adminEmail={adminEmail} />
+
+        {/* Recent manual credits */}
+        <div className="mt-6 w-full min-w-0">
+          <p className="label">Recent Manual Credits</p>
+          {creditRows.length === 0 ? (
+            <p className="mt-3 w-full max-w-full whitespace-normal break-words rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-center text-sm text-muted">
+              No manual credits recorded yet.
+            </p>
+          ) : (
+            <div className="mt-3 w-full max-w-full overflow-x-auto">
+              <table className="w-full min-w-[680px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-faint">
+                    <th className="pb-3 pr-4 font-semibold">Date</th>
+                    <th className="pb-3 pr-4 font-semibold">Admin</th>
+                    <th className="pb-3 pr-4 font-semibold">Member</th>
+                    <th className="pb-3 pr-4 font-semibold">Wallet</th>
+                    <th className="pb-3 pr-4 font-semibold">Amount</th>
+                    <th className="pb-3 font-semibold">Note</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {creditRows.map((c) => (
+                    <tr key={c.id}>
+                      <td className="whitespace-nowrap py-3 pr-4 text-muted">{c.createdAt}</td>
+                      <td className="py-3 pr-4 text-fg">{c.admin}</td>
+                      <td className="max-w-[220px] truncate py-3 pr-4 text-fg">{c.email}</td>
+                      <td className="py-3 pr-4 text-muted">{c.wallet}</td>
+                      <td className="py-3 pr-4 font-medium text-mint">
+                        {c.amount.toLocaleString()} BVcredit
+                      </td>
+                      <td className="max-w-[240px] truncate py-3 text-muted">{c.note}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {/* Technical details — collapsed by default */}
+        <details className="mt-6 w-full min-w-0 rounded-xl border border-line bg-white/[0.02] px-4 py-3">
+          <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.12em] text-faint select-none">
+            Developer details
+          </summary>
+          <div className="mt-3 space-y-2 text-xs leading-relaxed text-faint">
+            <p>
+              Server Action <code className="text-fg">creditMemberWalletAction</code> (lib/admin/actions.ts):
+              admin gate via <code className="text-fg">requireAdminForAction()</code>, member lookup via{" "}
+              <code className="text-fg">auth.admin.listUsers()</code> (case-insensitive), credit via{" "}
+              <code className="text-fg">credit_wallet</code> RPC (
+              <code className="text-fg">entry_type=&quot;adjustment&quot;</code>, idempotency key{" "}
+              <code className="text-fg">admin_credit:&lt;uuid&gt;</code>, ref{" "}
+              <code className="text-fg">admin_manual</code>), audit action{" "}
+              <code className="text-fg">credit_member_wallet</code>.
+            </p>
+            <p>
+              Wallet types: <code className="text-fg">main</code>, <code className="text-fg">analisis</code>,{" "}
+              <code className="text-fg">plugin</code>, <code className="text-fg">trading</code>. Wallet
+              balances refresh on this page after each credit.
+            </p>
+          </div>
+        </details>
+      </section>
 
       <section className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
