@@ -11,7 +11,7 @@ const WALLET_DEFS = [
   {
     key: "main",
     name: "Main Wallet",
-    description: "Primary wallet for top-ups, transfers and referral commissions.",
+    description: "Top-ups, referral rewards, transfers, and withdrawals.",
     href: "/members/wallet",
     action: "Manage Main →",
     primary: true,
@@ -19,7 +19,7 @@ const WALLET_DEFS = [
   {
     key: "analisis",
     name: "BVsmart Analysis Wallet",
-    description: "PAYG BVcredit for AI Analyst, screener exports and saved analysis.",
+    description: "PAYG budget for AI Analyst, screener exports, and saved analysis.",
     href: "/members/analisis",
     action: "Open Analysis →",
     primary: false,
@@ -27,7 +27,7 @@ const WALLET_DEFS = [
   {
     key: "plugin",
     name: "BVsmart Plug-in Wallet",
-    description: "Broker plug-in prototype wallet for the 30% profit-share fee.",
+    description: "Performance-fee wallet for 30% profit share on broker trades.",
     href: "/members/plugin",
     action: "Open Plug-in →",
     primary: false,
@@ -35,7 +35,7 @@ const WALLET_DEFS = [
   {
     key: "trading",
     name: "BVsmart Trading Wallet",
-    description: "Managed account principal and profit-share PnL.",
+    description: "Managed capital wallet for trading principal and profit-share PnL.",
     href: "/members/trading",
     action: "Open Trading →",
     primary: false,
@@ -155,7 +155,7 @@ export default async function MembersDashboardPage() {
               <strong className="text-fg">1 USD = 100 BVcredit.</strong>
             </p>
           </div>
-          <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center xl:w-auto xl:justify-end">
+          <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto xl:justify-end">
             <Link
               href="/terminal"
               className="btn btn-primary min-h-[44px] w-full justify-center !py-2.5 sm:w-auto"
@@ -167,12 +167,6 @@ export default async function MembersDashboardPage() {
               className="btn btn-ghost min-h-[44px] w-full justify-center !border-mint/25 !text-mint !py-2.5 hover:!bg-mint/[0.08] sm:w-auto"
             >
               Open BVsmart Analysis
-            </Link>
-            <Link
-              href="/members/wallet"
-              className="btn btn-ghost min-h-[44px] w-full justify-center !py-2.5 sm:w-auto"
-            >
-              Wallet &amp; Transfers →
             </Link>
           </div>
         </div>
@@ -197,46 +191,40 @@ export default async function MembersDashboardPage() {
             return (
               <SpotlightCard
                 key={wallet.key}
-                className={`card flex flex-col p-5 ${
+                className={`card flex min-h-[200px] flex-col justify-between !rounded-2xl p-5 ${
                   wallet.primary
                     ? "!border-mint/35 bg-gradient-to-b from-mint/[0.08] to-transparent shadow-[0_0_40px_-24px_rgba(61,255,162,0.6)]"
                     : ""
                 }`}
               >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <p className="label max-w-[170px] leading-snug">{wallet.name}</p>
-                  <div className="flex items-center gap-1.5">
-                    {wallet.primary && (
-                      <span className="rounded-full border border-mint/35 bg-mint/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-mint">
-                        Primary
+                <div>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <p className="label max-w-[165px] leading-snug">{wallet.name}</p>
+                    <div className="flex shrink-0 flex-wrap justify-end gap-1">
+                      {wallet.primary && (
+                        <span className="rounded-full border border-mint/35 bg-mint/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-mint">
+                          PRIMARY
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1 rounded-full border border-mint/20 bg-mint/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-mint">
+                        <span className="h-1.5 w-1.5 rounded-full bg-mint" />
+                        ACTIVE
                       </span>
-                    )}
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-mint/20 bg-mint/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-mint">
-                      <span className="h-1.5 w-1.5 rounded-full bg-mint" />
-                      Active
-                    </span>
+                    </div>
                   </div>
+                  <p className="mt-4 font-display text-2xl font-bold tracking-tight text-white">
+                    {balance.toLocaleString()} <span className="text-sm font-medium text-muted">BVcredit</span>
+                  </p>
+                  <p className="mt-1 text-xs text-faint">≈ ${(balance / 100).toFixed(2)} USD · 1 USD = 100 BVcredit</p>
+                  <p className="mt-3 text-xs leading-relaxed text-muted">{wallet.description}</p>
                 </div>
-                <p className="mt-4 font-display text-2xl font-bold tracking-tight text-white">
-                  {balance.toLocaleString()} <span className="text-sm font-medium text-muted">BVcredit</span>
-                </p>
-                <p className="mt-1 text-xs text-faint">≈ ${(balance / 100).toFixed(2)} USD · 1 USD = 100 BVcredit</p>
-                <p className="mt-3 line-clamp-1 text-xs leading-relaxed text-muted">{wallet.description}</p>
-                <div className="mt-5 flex flex-col gap-2 pt-1">
+                <div className="mt-5">
                   <Link
                     href={wallet.href}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-mint/25 bg-mint/[0.08] px-3 py-2 text-xs font-semibold text-mint transition hover:bg-mint/[0.14]"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-mint/25 bg-mint/[0.08] px-3 py-2 text-xs font-semibold text-mint transition hover:bg-mint/[0.14]"
                   >
                     {wallet.action}
                   </Link>
-                  {wallet.primary && (
-                    <Link
-                      href="/members/wallet"
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-line bg-white/[0.02] px-3 py-2 text-xs font-medium text-muted transition hover:border-mint/25 hover:text-fg"
-                    >
-                      Transfer / Top-up
-                    </Link>
-                  )}
                 </div>
               </SpotlightCard>
             );
