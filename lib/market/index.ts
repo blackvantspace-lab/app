@@ -1,6 +1,6 @@
 import { getInstrument, INSTRUMENTS } from "@/lib/instruments";
 import type { Instrument, Timeframe } from "@/lib/types";
-import type { MarketHistoryResult, ProviderSelection, SymbolInfo } from "./types";
+import type { MarketFetchOptions, MarketHistoryResult, ProviderSelection, SymbolInfo } from "./types";
 import {
   getRouterHistory,
   getRouterQuote,
@@ -8,7 +8,7 @@ import {
   resolveProviderSelection,
 } from "./router";
 
-export type { DataMode, Candle, Quote, Timeframe, SymbolInfo, ProviderSelection, MarketHistoryResult } from "./types";
+export type { DataMode, Candle, Quote, Timeframe, SymbolInfo, ProviderSelection, MarketHistoryResult, MarketFetchOptions } from "./types";
 export { isBinanceSupported, binancePair, binanceWsBase, subscribeBinanceKline } from "./providers/binance";
 export { toTwelveDataSymbol, hasTwelveDataKey } from "./providers/twelvedata";
 export { hasFinnhubKey } from "./providers/finnhub";
@@ -37,25 +37,30 @@ export function getProvider(symbol: string): ProviderSelection {
   return resolveProviderSelection(inst);
 }
 
-export async function getQuote(symbol: string) {
+export async function getQuote(symbol: string, options: MarketFetchOptions = {}) {
   const inst = getInstrument(symbol);
   if (!inst) return null;
-  return getRouterQuote(inst);
+  return getRouterQuote(inst, options);
 }
 
-export async function getQuotes(symbols?: string[]) {
+export async function getQuotes(symbols?: string[], options: MarketFetchOptions = {}) {
   const insts = symbols?.length
     ? symbols.map((s) => getInstrument(s)).filter((i): i is Instrument => Boolean(i))
     : INSTRUMENTS;
   if (!insts.length) return [];
-  return getRouterQuotes(insts);
+  return getRouterQuotes(insts, options);
 }
 
-export async function getHistory(symbol: string, timeframeInput?: string | null, limit = 260): Promise<MarketHistoryResult> {
+export async function getHistory(
+  symbol: string,
+  timeframeInput?: string | null,
+  limit = 260,
+  options: MarketFetchOptions = {},
+): Promise<MarketHistoryResult> {
   const inst = getInstrument(symbol);
   if (!inst) throw new Error(`Unknown symbol: ${symbol}`);
   const timeframe = normalizeTimeframe(timeframeInput) ?? "1D";
-  return getRouterHistory(inst, timeframe, limit);
+  return getRouterHistory(inst, timeframe, limit, options);
 }
 
 export function searchSymbols(query: string): SymbolInfo[] {

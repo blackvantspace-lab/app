@@ -35,3 +35,9 @@ export interface MarketQuoteResult {
   provider: string;
   updatedAt: number;
 }
+
+export interface MarketFetchOptions {
+  allowTwelveData?: boolean;
+  allowFinnhub?: boolean;
+  allowBinance?: boolean;
+}

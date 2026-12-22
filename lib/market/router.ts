@@ -1,6 +1,6 @@
 import { demoQuote, generateCandles } from "@/lib/demo";
 import type { Candle, Instrument, Quote, Timeframe } from "@/lib/types";
-import type { MarketHistoryResult, ProviderSelection } from "./types";
+import type { MarketFetchOptions, MarketHistoryResult, ProviderSelection } from "./types";
 import { getBinanceHistory, getBinanceQuote, getBinanceQuotes, isBinanceSupported } from "./providers/binance";
 import { getTwelveHistory, getTwelveQuote, hasTwelveDataKey } from "./providers/twelvedata";
 import { getFinnhubHistory, getFinnhubQuote, hasFinnhubKey, isFinnhubSupported } from "./providers/finnhub";
@@ -145,9 +145,18 @@ function markProviderFailure(provider: ProviderName, error: unknown, inst: Instr
   }
 }
 
-function activeChain(inst: Instrument): ProviderName[] {
+function activeChain(inst: Instrument, options: MarketFetchOptions = {}): ProviderName[] {
   const chain = PROVIDER_CHAINS[inst.market] ?? ["Demo"];
-  return chain.filter((p) => providerConfigured(p) && providerApplies(p, inst));
+  return chain.filter((p) => {
+    if (p === "TwelveData" && options.allowTwelveData === false) return false;
+    if (p === "Finnhub" && options.allowFinnhub === false) return false;
+    if (p === "Binance" && options.allowBinance === false) return false;
+    return providerConfigured(p) && providerApplies(p, inst);
+  });
+}
+
+function optionVariant(options: MarketFetchOptions = {}): string {
+  return `${options.allowBinance === false ? 0 : 1}${options.allowTwelveData === false ? 0 : 1}${options.allowFinnhub === false ? 0 : 1}`;
 }
 
 function modeForProvider(provider: ProviderName): "live" | "delayed" | "demo" {
@@ -184,11 +193,12 @@ function getCachedQuote(symbol: string): Quote | null {
   return null;
 }
 
-export async function getRouterQuote(inst: Instrument): Promise<Quote> {
-  const cached = getCachedQuote(inst.symbol);
+export async function getRouterQuote(inst: Instrument, options: MarketFetchOptions = {}): Promise<Quote> {
+  const cacheKey = `${inst.symbol}:${optionVariant(options)}`;
+  const cached = getCachedQuote(cacheKey);
   if (cached) return cached;
 
-  const chain = activeChain(inst);
+  const chain = activeChain(inst, options);
   for (const provider of chain) {
     if (provider !== "Demo" && isProviderCoolingDown(provider, inst.market, "quote")) continue;
     try {
@@ -198,7 +208,7 @@ export async function getRouterQuote(inst: Instrument): Promise<Quote> {
       else if (provider === "Finnhub") quote = await getFinnhubQuote(inst);
       else quote = demoQuoteFor(inst);
       const ttl = cacheTtl(quote.dataMode, false);
-      QUOTE_CACHE.set(inst.symbol, { expires: Date.now() + ttl, value: quote });
+      QUOTE_CACHE.set(cacheKey, { expires: Date.now() + ttl, value: quote });
       return quote;
     } catch (error) {
       if (provider === "Demo") break;
@@ -207,34 +217,38 @@ export async function getRouterQuote(inst: Instrument): Promise<Quote> {
   }
 
   const fallbackQuote = demoQuoteFor(inst);
-  QUOTE_CACHE.set(inst.symbol, { expires: Date.now() + FALLBACK_CACHE_MS, value: fallbackQuote });
+  QUOTE_CACHE.set(cacheKey, { expires: Date.now() + FALLBACK_CACHE_MS, value: fallbackQuote });
   return fallbackQuote;
 }
 
-export async function getRouterQuotes(insts: Instrument[]): Promise<Quote[]> {
+export async function getRouterQuotes(insts: Instrument[], options: MarketFetchOptions = {}): Promise<Quote[]> {
   const results = new Map<string, Quote>();
   const missing: Instrument[] = [];
+  const variant = optionVariant(options);
 
   for (const inst of insts) {
-    const cached = getCachedQuote(inst.symbol);
+    const cached = getCachedQuote(`${inst.symbol}:${variant}`);
     if (cached) results.set(inst.symbol, cached);
     else missing.push(inst);
   }
 
   // Batch all Binance-supported crypto requests in a single public API call.
-  const binanceEligible = missing.filter(
-    (inst) =>
-      inst.market === "crypto" &&
-      isBinanceSupported(inst.symbol) &&
-      providerConfigured("Binance") &&
-      !isProviderCoolingDown("Binance"),
-  );
+  const binanceEligible =
+    options.allowBinance === false
+      ? []
+      : missing.filter(
+          (inst) =>
+            inst.market === "crypto" &&
+            isBinanceSupported(inst.symbol) &&
+            providerConfigured("Binance") &&
+            !isProviderCoolingDown("Binance"),
+        );
   if (binanceEligible.length) {
     try {
       const quotes = await getBinanceQuotes(binanceEligible);
       for (const quote of quotes) {
         results.set(quote.symbol, quote);
-        QUOTE_CACHE.set(quote.symbol, { expires: Date.now() + LIVE_CACHE_MS, value: quote });
+        QUOTE_CACHE.set(`${quote.symbol}:${variant}`, { expires: Date.now() + LIVE_CACHE_MS, value: quote });
       }
     } catch (error) {
       const first = binanceEligible[0];
@@ -247,13 +261,13 @@ export async function getRouterQuotes(insts: Instrument[]): Promise<Quote[]> {
   // before stocks (stocks fail over to Finnhub quotes). This also keeps ordering deterministic.
   const forex = remaining.filter((inst) => inst.market === "forex");
   for (const inst of forex) {
-    results.set(inst.symbol, await getRouterQuote(inst));
+    results.set(inst.symbol, await getRouterQuote(inst, options));
   }
   const rest = remaining.filter((inst) => inst.market !== "forex");
   await Promise.all(
     rest.map(async (inst) => {
       if (results.has(inst.symbol)) return;
-      results.set(inst.symbol, await getRouterQuote(inst));
+      results.set(inst.symbol, await getRouterQuote(inst, options));
     }),
   );
 
@@ -264,13 +278,14 @@ export async function getRouterHistory(
   inst: Instrument,
   timeframe: Timeframe,
   limit: number,
+  options: MarketFetchOptions = {},
 ): Promise<MarketHistoryResult> {
   const safeLimit = Math.max(60, Math.min(Math.floor(limit) || 260, 500));
-  const cacheKey = `${inst.symbol}:${timeframe}:${safeLimit}`;
+  const cacheKey = `${inst.symbol}:${timeframe}:${safeLimit}:${optionVariant(options)}`;
   const cached = HISTORY_CACHE.get(cacheKey);
   if (cached && cached.expires > Date.now()) return cached.value as MarketHistoryResult;
 
-  const chain = activeChain(inst);
+  const chain = activeChain(inst, options);
   for (const provider of chain) {
     if (provider !== "Demo" && isProviderCoolingDown(provider, inst.market, "history")) continue;
     try {
