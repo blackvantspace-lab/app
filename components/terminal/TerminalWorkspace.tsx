@@ -6,6 +6,9 @@ import Link from "next/link";
 import { cn, formatCompact, formatPct, formatPrice, formatUpdatedTime } from "@/lib/format";
 import { INSTRUMENTS, TIMEFRAMES, getInstrument } from "@/lib/instruments";
 import type { Instrument, Market, SignalType, Timeframe, DataMode, Analysis } from "@/lib/types";
+
+// Terminal-specific timeframes (extends base Timeframe with 15m)
+type TerminalTimeframe = Timeframe | "15m";
 import { TerminalToolsLeftRail } from "./TerminalToolsLeftRail";
 import { TerminalRightPanel } from "./TerminalRightPanel";
 import { TerminalChart } from "./TerminalChart";
@@ -87,7 +90,7 @@ export function TerminalWorkspace({
 }: TerminalWorkspaceProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [symbol, setSymbol] = useState("BTCUSD");
-  const [timeframe, setTimeframe] = useState<Timeframe>("1D");
+  const [timeframe, setTimeframe] = useState<TerminalTimeframe>("1D");
   const [chartType, setChartType] = useState<"candles" | "line">("candles");
   const [showEma200, setShowEma200] = useState(false);
   const [dataMode, setDataMode] = useState<DataMode | null>(initialDataMode ?? null);
@@ -235,32 +238,46 @@ export function TerminalWorkspace({
     setAiAnalystOpen(true);
   };
 
+  // Extended timeframes for trading terminal (15m, 1H, 4H, 1D)
+  const TERMINAL_TIMEFRAMES: TerminalTimeframe[] = ["15m", "1H", "4H", "1D"];
+
   return (
     <div className="flex flex-col min-h-screen w-full max-w-full overflow-x-hidden bg-ink text-fg">
-      {/* TOPBAR - simplified */}
+      {/* TOPBAR - TradingView/Binance style */}
       <header
         ref={headerRef}
-        className="sticky top-0 z-50 h-14 border-b border-white/10 bg-[#030405] shrink-0"
+        className="sticky top-0 z-50 h-12 border-b border-white/10 bg-[#030405] shrink-0"
         role="banner"
       >
         <div className="flex h-full w-full max-w-full min-w-0 items-center justify-between gap-2 px-3 lg:px-5">
-          {/* Left: Logo + symbol + timeframe + chart type */}
-          <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
+          {/* ============================================================
+              GROUP 1 (LEFT): Logo + Symbol + Timeframe + Chart Type
+              ============================================================ */}
+          <div className="flex min-w-0 items-center gap-2 overflow-x-auto lg:flex-1 lg:justify-start">
+            {/* Mobile menu button */}
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open terminal menu"
               aria-expanded={drawerOpen}
               aria-controls="terminal-mobile-nav"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-white/[0.03] text-fg transition hover:bg-white/[0.06] lg:hidden"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line bg-white/[0.03] text-fg transition hover:bg-white/[0.06] hover:border-mint/30 lg:hidden"
             >
               <IconMenu className="h-5 w-5" />
             </button>
-            <Link href="/" aria-label="BlackVant home" className="shrink-0">
-              <BlackVantLogo variant="horizontal" showSubtitle={true} wordmarkClassName="text-sm" priority />
+
+            {/* Logo - compact */}
+            <Link href="/" aria-label="BlackVant home" className="shrink-0 flex items-center gap-1.5 px-1.5">
+              <BlackVantLogo variant="mark" size={24} priority />
+              <span className="hidden sm:inline font-display text-sm font-bold tracking-[0.18em] text-white uppercase">
+                BLACKVANT
+              </span>
             </Link>
 
-            {/* Symbol selector */}
+            {/* Thin divider */}
+            <div className="hidden lg:block w-px h-5 bg-white/10 mx-1" aria-hidden="true" />
+
+            {/* Symbol Selector - searchable dropdown */}
             <div className="relative shrink-0 hidden sm:block">
               <label className="sr-only" htmlFor="terminal-symbol-search">Symbol</label>
               <div className="relative">
@@ -269,7 +286,7 @@ export function TerminalWorkspace({
                   id="terminal-symbol-search"
                   value={symbol}
                   onChange={(e) => setSymbol(e.target.value)}
-                  className="min-h-[44px] w-[180px] sm:w-[220px] rounded-xl border border-line bg-ink pl-10 pr-32 text-xs font-semibold text-fg outline-none focus:border-mint/50 appearance-none"
+                  className="h-9 w-[190px] sm:w-[230px] rounded-lg border border-line bg-ink/80 pl-10 pr-36 text-xs font-semibold text-fg outline-none focus:border-mint/50 appearance-none bg-clip-padding"
                   aria-label="Select trading symbol"
                 >
                   {INSTRUMENTS.map((inst) => (
@@ -279,9 +296,28 @@ export function TerminalWorkspace({
               </div>
             </div>
 
-            {/* Timeframe pills */}
-            <div className="flex gap-1 rounded-full border border-line bg-ink/60 p-1" role="tablist" aria-label="Timeframe">
-              {TIMEFRAMES.map((tf) => (
+            {/* Mobile symbol pills */}
+            <div className="lg:hidden flex gap-1.5 overflow-x-auto pb-1 px-1.5 -mx-1.5" role="tablist" aria-label="Quick symbol switch">
+              {INSTRUMENTS.slice(0, 12).map((inst) => (
+                <button
+                  key={inst.symbol}
+                  type="button"
+                  role="tab"
+                  aria-selected={symbol === inst.symbol}
+                  onClick={() => setSymbol(inst.symbol)}
+                  className={cn(
+                    "shrink-0 h-8 rounded-full border px-3 text-xs font-semibold transition-colors whitespace-nowrap",
+                    symbol === inst.symbol ? "bg-mint text-ink border-mint/30" : "border-line bg-ink/80 text-muted hover:text-fg hover:border-mint/30",
+                  )}
+                >
+                  {inst.symbol}
+                </button>
+              ))}
+            </div>
+
+            {/* Timeframe Pills (15m, 1H, 4H, 1D) */}
+            <div className="flex gap-0.5 rounded-lg border border-line bg-ink/60 p-0.5" role="tablist" aria-label="Timeframe">
+              {TERMINAL_TIMEFRAMES.map((tf) => (
                 <button
                   key={tf}
                   type="button"
@@ -289,8 +325,8 @@ export function TerminalWorkspace({
                   aria-selected={timeframe === tf}
                   onClick={() => setTimeframe(tf)}
                   className={cn(
-                    "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
-                    timeframe === tf ? "bg-mint text-ink" : "text-muted hover:text-fg",
+                    "h-8 rounded-md px-3 text-xs font-semibold transition-colors whitespace-nowrap",
+                    timeframe === tf ? "bg-mint text-ink shadow-[0_0_0_1px_rgba(0,229,204,0.4)]" : "text-muted hover:text-fg hover:bg-white/[0.03]",
                   )}
                 >
                   {tf}
@@ -298,45 +334,51 @@ export function TerminalWorkspace({
               ))}
             </div>
 
-            {/* Chart type dropdown */}
+            {/* Chart Type Dropdown - fixed width, no truncation */}
             <div className="relative hidden sm:block">
               <label className="sr-only" htmlFor="terminal-chart-type">Chart type</label>
               <select
                 id="terminal-chart-type"
                 value={chartType}
                 onChange={(e) => setChartType(e.target.value as "candles" | "line")}
-                className="min-h-[44px] rounded-xl border border-line bg-ink px-3 pr-8 text-xs font-semibold text-fg outline-none focus:border-mint/50 appearance-none"
+                className="h-9 w-[120px] rounded-lg border border-line bg-ink/80 px-3 pr-8 text-xs font-semibold text-fg outline-none focus:border-mint/50 appearance-none bg-clip-padding whitespace-nowrap"
                 aria-label="Chart type"
               >
-                <option value="candles">Candles</option>
-                <option value="line">Line</option>
+                <option value="candles">Candles ▾</option>
+                <option value="line">Line ▾</option>
               </select>
             </div>
           </div>
 
-          {/* Right: Toolbar + status + auth */}
-          <div className="flex shrink-0 items-center gap-2">
-            {/* Indicators dropdown */}
+          {/* ============================================================
+              GROUP 2 (CENTER): Indicators, Alerts, Replay, Save Layout
+              ============================================================ */}
+          <div className="hidden lg:flex items-center gap-1.5">
+            {/* Thin divider */}
+            <div className="w-px h-5 bg-white/10 mx-1" aria-hidden="true" />
+
+            {/* Indicators Dropdown */}
             <div className="relative">
               <button
                 type="button"
                 aria-haspopup="true"
                 aria-expanded={indicatorsOpen}
+                aria-label={indicatorsOpen ? "Close indicators" : "Open indicators"}
                 onClick={() => setIndicatorsOpen((v) => !v)}
-                className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line bg-ink px-3 py-1.5 text-xs font-medium text-muted transition hover:bg-white/[0.05] hover:text-fg"
+                className="flex h-9 items-center gap-1.5 rounded-lg border border-line bg-ink/80 px-3 text-xs font-medium text-muted transition hover:bg-white/[0.05] hover:text-fg hover:border-mint/30"
               >
-                <IconLayers className="h-4 w-4" />
-                <span className="hidden sm:inline">Indicators</span>
-                <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-muted" fill="none" aria-hidden="true">
+                <IconLayers className="h-4 w-4 shrink-0" />
+                <span>Indicators</span>
+                <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-muted shrink-0" fill="none" aria-hidden="true">
                   <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
               {indicatorsOpen && (
                 <div
-                  className="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[200px] rounded-2xl border border-white/10 bg-[#0d1117]/96 p-2 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+                  className="absolute right-0 top-[calc(100%+6px)] z-50 min-w-[200px] rounded-xl border border-white/10 bg-[#0d1117]/96 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl"
                   role="menu"
                 >
-                  <label className="flex items-center gap-2 px-2 py-2 text-sm text-muted">
+                  <label className="flex items-center gap-2 px-2 py-1.5 text-sm text-muted hover:bg-white/[0.03] rounded-lg">
                     <input
                       type="checkbox"
                       checked={showEma200}
@@ -349,7 +391,7 @@ export function TerminalWorkspace({
                   <button
                     type="button"
                     role="menuitem"
-                    className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-sm text-muted transition hover:bg-white/[0.05] hover:text-fg"
+                    className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-muted hover:bg-white/[0.05] hover:text-fg"
                   >
                     <IconLayers className="h-4 w-4" />
                     Manage Indicators…
@@ -362,48 +404,58 @@ export function TerminalWorkspace({
             <button
               type="button"
               disabled
-              className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line bg-ink px-3 py-1.5 text-xs font-medium text-muted cursor-not-allowed hidden md:flex"
+              className="flex h-9 items-center gap-1.5 rounded-lg border border-line bg-ink/80 px-3 text-xs font-medium text-muted/60 cursor-not-allowed"
               aria-label="Alerts (Coming Soon)"
             >
-              <IconBell className="h-4 w-4" />
+              <IconBell className="h-4 w-4 shrink-0" />
               <span>Alerts</span>
+              <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber/20 text-amber-300 font-medium">Soon</span>
             </button>
 
             {/* Replay (Coming Soon) */}
             <button
               type="button"
               disabled
-              className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line bg-ink px-3 py-1.5 text-xs font-medium text-muted cursor-not-allowed hidden md:flex"
+              className="flex h-9 items-center gap-1.5 rounded-lg border border-line bg-ink/80 px-3 text-xs font-medium text-muted/60 cursor-not-allowed"
               aria-label="Replay (Coming Soon)"
             >
-              <IconRefreshCw className="h-4 w-4" />
+              <IconRefreshCw className="h-4 w-4 shrink-0" />
               <span>Replay</span>
+              <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber/20 text-amber-300 font-medium">Soon</span>
             </button>
 
             {/* Save Layout */}
             <button
               type="button"
-              className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line bg-ink px-3 py-1.5 text-xs font-medium text-muted transition hover:bg-white/[0.05] hover:text-fg hidden md:flex"
+              className="flex h-9 items-center gap-1.5 rounded-lg border border-line bg-ink/80 px-3 text-xs font-medium text-muted transition hover:bg-white/[0.05] hover:text-fg hover:border-mint/30"
               aria-label="Save Layout"
             >
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+              <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
                 <path d="M17 21v-7a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v7" />
               </svg>
               <span>Save Layout</span>
             </button>
+          </div>
+
+          {/* ============================================================
+              GROUP 3 (RIGHT): Fullscreen, Status Badge, Wallet, Members/Sign in
+              ============================================================ */}
+          <div className="flex shrink-0 items-center gap-2 lg:justify-end">
+            {/* Thin divider */}
+            <div className="hidden lg:block w-px h-5 bg-white/10 mx-1" aria-hidden="true" />
 
             {/* Fullscreen */}
             <button
               type="button"
               onClick={() => setShowFullscreen((v) => !v)}
-              className="grid min-h-[44px] w-11 place-items-center rounded-xl border border-line bg-ink text-muted transition hover:bg-white/[0.05] hover:text-fg"
+              className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-ink/80 text-muted transition hover:bg-white/[0.05] hover:text-fg hover:border-mint/30"
               aria-label={showFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
             >
               <IconMaximize className="h-5 w-5" />
             </button>
 
-            {/* Global data status badge */}
+            {/* Global Data Status Badge */}
             <div className="hidden md:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] bg-white/[0.02]">
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-mint animate-pulse-dot" aria-hidden="true" />
@@ -416,19 +468,21 @@ export function TerminalWorkspace({
               </span>
             </div>
 
-            {/* Auth */}
+            {/* Auth / Wallet */}
             <div className="flex items-center gap-2">
               {isAuthenticated ? (
                 <>
+                  {/* Wallet Chip */}
                   <span
                     className="inline-flex items-center gap-1 rounded-full border border-mint/25 bg-mint/10 px-2.5 py-1.5 text-[10px] font-semibold text-mint hidden sm:inline-flex"
                     aria-label={`Main Wallet: ${credits.toFixed(2)} BVcredit`}
                   >
-                    <span>{credits.toFixed(0)} BVc</span>
+                    <span>{credits.toFixed(0)} BVC</span>
                   </span>
+                  {/* Single Members Button */}
                   <Link
                     href="/members"
-                    className="btn btn-ghost min-h-[44px] !px-3 !py-1.5 text-xs hidden sm:inline-flex"
+                    className="btn btn-ghost h-9 !px-3 text-xs font-medium"
                   >
                     Members
                   </Link>
@@ -436,33 +490,12 @@ export function TerminalWorkspace({
               ) : (
                 <Link
                   href="/login?next=/terminal"
-                  className="btn btn-primary min-h-[44px] !px-3.5 !py-2 text-xs"
+                  className="btn btn-primary h-9 !px-3.5 !py-0 text-xs font-medium"
                 >
                   Sign in
                 </Link>
               )}
             </div>
-          </div>
-        </div>
-
-        {/* Mobile symbol pills */}
-        <div className="lg:hidden border-t border-white/10 pt-2">
-          <div className="flex gap-2 overflow-x-auto pb-2 px-3 -mx-3" role="tablist" aria-label="Quick symbol switch">
-            {INSTRUMENTS.slice(0, 12).map((inst) => (
-              <button
-                key={inst.symbol}
-                type="button"
-                role="tab"
-                aria-selected={symbol === inst.symbol}
-                onClick={() => setSymbol(inst.symbol)}
-                className={cn(
-                  "shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap",
-                  symbol === inst.symbol ? "bg-mint text-ink border-mint/30" : "border-line bg-ink text-muted hover:text-fg",
-                )}
-              >
-                {inst.symbol}
-              </button>
-            ))}
           </div>
         </div>
       </header>
@@ -474,7 +507,8 @@ export function TerminalWorkspace({
           aria-label="Close terminal menu"
           className="absolute inset-0 bg-black/60 backdrop-blur-sm"
           onClick={() => setDrawerOpen(false)}
-        />
+        >
+        </button>
         <aside
           ref={drawerRef}
           id="terminal-mobile-nav"
