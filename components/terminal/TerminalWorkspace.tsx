@@ -6,7 +6,7 @@ import Link from "next/link";
 import { cn, formatCompact, formatPct, formatPrice, formatUpdatedTime } from "@/lib/format";
 import { INSTRUMENTS, TIMEFRAMES, getInstrument } from "@/lib/instruments";
 import type { Instrument, Market, SignalType, Timeframe, DataMode, Analysis } from "@/lib/types";
-import { TerminalToolsLeftRail } from "./TerminalToolsLeftRail";
+import { TerminalHeatmapSidebar } from "./TerminalHeatmapSidebar";
 import { TerminalRightPanel } from "./TerminalRightPanel";
 import { TerminalChart } from "./TerminalChart";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
@@ -543,8 +543,8 @@ export function TerminalWorkspace({
           MAIN LAYOUT - 3 Column Flex (Left Rail | Center | Right Panel)
           ============================================================ */}
       <main id="main-content" className="flex-1 flex min-h-0 w-full overflow-hidden">
-        {/* Left Rail - Drawing Tools */}
-        <TerminalToolsLeftRail activeTool={activeTool} onToolChange={setActiveTool} />
+        {/* Left Sidebar - Watchlist Heatmap */}
+        <TerminalHeatmapSidebar activeSymbol={symbol} onSymbolChange={setSymbol} />
 
         {/* Center Panel - Chart + Bottom Dock */}
         <section className="flex-1 min-w-0 flex flex-col bg-ink overflow-hidden" role="main" aria-label="Chart workspace">
