@@ -71,6 +71,8 @@ const MARKET_LABELS: Record<Market, string> = {
   stocks: "STOCKS",
 };
 
+type MarketFilter = "all" | "crypto" | "forex" | "stocks";
+
 export function TerminalRightPanel({
   activeSymbol,
   onSymbolChange,
@@ -81,30 +83,67 @@ export function TerminalRightPanel({
 }: TerminalRightPanelProps) {
   const [activeTab, setActiveTab] = useState<"watchlist" | "detail">("watchlist");
   const [rightRailActive, setRightRailActive] = useState<"watchlist" | "analyst" | "alerts" | "saved" | "settings">("watchlist");
+  const [marketFilter, setMarketFilter] = useState<MarketFilter>("all");
+
+  // Filter watchlist by market
+  const filteredWatchlist = watchlist.filter((item) => {
+    if (marketFilter === "all") return true;
+    return item.market === marketFilter;
+  });
+
+  const MARKET_FILTERS: { id: MarketFilter; label: string }[] = [
+    { id: "all", label: "All" },
+    { id: "crypto", label: "Crypto" },
+    { id: "forex", label: "FX" },
+    { id: "stocks", label: "Stocks" },
+  ];
 
   return (
     <aside className="w-[300px] shrink-0 border-l border-white/10 bg-[#07090B] flex flex-col overflow-hidden" aria-label="Watchlist and instrument detail">
       {/* Top tab bar for right panel */}
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2 bg-[#050807]">
-        <div className="flex gap-1" role="tablist" aria-label="Right panel main tabs">
-          {["watchlist", "detail"].map((tab) => (
+      <div className="flex flex-col gap-2 border-b border-white/10 px-3 py-2 bg-[#050807]">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex gap-1" role="tablist" aria-label="Right panel main tabs">
+            {["watchlist", "detail"].map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab}
+                onClick={() => setActiveTab(tab as "watchlist" | "detail")}
+                className={cn(
+                  "rounded-lg px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.1em] transition-colors",
+                  activeTab === tab ? "bg-mint/15 text-mint" : "text-muted hover:text-fg hover:bg-white/[0.04]",
+                )}
+              >
+                {tab === "watchlist" ? "Watchlist" : "Detail"}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-1">
+            <BlackVantLogo variant="mark" size={20} />
+          </div>
+        </div>
+
+        {/* Market filter tabs */}
+        <div className="flex gap-1 overflow-x-auto pb-1" role="tablist" aria-label="Market filter">
+          {MARKET_FILTERS.map((filter) => (
             <button
-              key={tab}
+              key={filter.id}
               type="button"
               role="tab"
-              aria-selected={activeTab === tab}
-              onClick={() => setActiveTab(tab as "watchlist" | "detail")}
+              aria-selected={marketFilter === filter.id}
+              onClick={() => setMarketFilter(filter.id)}
               className={cn(
-                "rounded-lg px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.1em] transition-colors",
-                activeTab === tab ? "bg-mint/15 text-mint" : "text-muted hover:text-fg hover:bg-white/[0.04]",
+                "shrink-0 rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors whitespace-nowrap",
+                marketFilter === filter.id
+                  ? "bg-mint/15 text-mint border-mint/30"
+                  : "border-line bg-ink/80 text-muted hover:text-fg hover:border-mint/30 hover:bg-white/[0.03]",
               )}
             >
-              {tab === "watchlist" ? "Watchlist" : "Detail"}
+              {filter.label}
             </button>
           ))}
-        </div>
-        <div className="flex items-center gap-1">
-          <BlackVantLogo variant="mark" size={20} />
         </div>
       </div>
 
@@ -119,10 +158,10 @@ export function TerminalRightPanel({
         >
           <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2.5">
             <h3 className="font-display text-sm font-bold tracking-tight text-white">Watchlist</h3>
-            <span className="text-[10px] font-medium text-faint">{watchlist.length} symbols</span>
+            <span className="text-[10px] font-medium text-faint">{filteredWatchlist.length} symbols</span>
           </div>
-          <div className="flex-1 overflow-y-auto" role="list" aria-label="Watchlist items">
-            {watchlist.map((item) => {
+          <div className="flex-1 min-h-0 overflow-y-auto" role="list" aria-label="Watchlist items">
+            {filteredWatchlist.map((item) => {
               const isActive = item.symbol === activeSymbol;
               const up = item.changePct >= 0;
               return (
@@ -133,9 +172,9 @@ export function TerminalRightPanel({
                   aria-current={isActive ? "true" : "false"}
                   onClick={() => onSymbolChange(item.symbol)}
                   className={cn(
-                    "w-full flex items-center gap-2 px-3 py-2 text-left transition-colors",
+                    "w-full flex items-center gap-2 px-3 py-2 text-left transition-colors relative",
                     isActive
-                      ? "bg-mint/[0.06] text-fg"
+                      ? "bg-mint/[0.06] text-fg before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[2px] before:bg-mint before:rounded-r"
                       : "hover:bg-white/[0.03]",
                   )}
                 >
@@ -148,8 +187,8 @@ export function TerminalRightPanel({
                     </div>
                     <p className="text-[11px] text-muted truncate">{item.name}</p>
                   </div>
-                  <div className="flex flex-col items-end gap-1 text-right">
-                    <span className={cn("num font-semibold", up ? "text-mint" : "text-bear")}>
+                  <div className="flex flex-col items-end gap-1 text-right font-mono tabular-nums">
+                    <span className={cn("num font-semibold text-[13px]", up ? "text-mint" : "text-bear")}>
                       {formatPrice(item.price, item.decimals, item.prefix)}
                     </span>
                     <span className={cn("num text-[11px] font-medium", up ? "text-mint" : "text-bear")}>

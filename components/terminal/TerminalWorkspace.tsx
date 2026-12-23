@@ -230,6 +230,19 @@ export function TerminalWorkspace({
     };
   }, []);
 
+  // Hide global BackToTop button on terminal route
+  useEffect(() => {
+    const backToTop = document.querySelector('button[aria-label="Back to top"]') as HTMLElement;
+    if (backToTop) {
+      backToTop.style.display = "none";
+    }
+    return () => {
+      if (backToTop) {
+        backToTop.style.display = "";
+      }
+    };
+  }, []);
+
   const inst = getInstrument(symbol);
   const liveQuote = liveQuotes.find((q) => q.symbol === symbol);
   const up = (liveQuote?.changePct ?? 0) >= 0;
