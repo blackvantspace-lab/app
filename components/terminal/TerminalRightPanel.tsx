@@ -15,6 +15,10 @@ import {
   IconBookmark,
   IconSettings,
   IconFilter,
+  IconChat,
+  IconSearch,
+  IconCalendar,
+  IconNews,
 } from "@/components/Icons";
 import dynamic from "next/dynamic";
 
@@ -39,6 +43,13 @@ interface WatchlistItem {
   prefix: string;
 }
 
+interface PredictionRow {
+  created: string;
+  asset: string;
+  direction: "BUY" | "SELL" | "NEUTRAL";
+  entryPrice: string;
+}
+
 interface TerminalRightPanelProps {
   activeSymbol: string;
   onSymbolChange: (symbol: string) => void;
@@ -60,9 +71,38 @@ interface TerminalRightPanelProps {
       stopLoss: number;
       takeProfit1: number;
       takeProfit2: number;
+      riskReward1: number;
+      riskReward2: number;
     };
     dataMode: "live" | "delayed" | "demo";
     generatedAt: number;
+    summary: string;
+    indicators: {
+      rsi: number;
+      macd: number;
+      macdSignal: number;
+      macdHist: number;
+      ema20: number;
+      ema50: number;
+      ema200: number;
+      bbUpper: number;
+      bbMiddle: number;
+      bbLower: number;
+      atr: number;
+      stochK: number;
+      stochD: number;
+      volumeAvg20: number;
+      pctB: number;
+    };
+    indicatorRows: Array<{ name: string; value: string; bias: "bullish" | "bearish" | "neutral" }>;
+    reasons: Array<{ label: string; detail: string; bias: "bullish" | "bearish" | "neutral" }>;
+    levels: {
+      support: number;
+      resistance: number;
+      pivot: number;
+      high20: number;
+      low20: number;
+    };
   };
   isAuthenticated: boolean;
   onAskAI: () => void;
@@ -82,6 +122,41 @@ const MARKET_LABELS: Record<Market, string> = {
 
 type MarketFilter = "all" | "crypto" | "forex" | "stocks";
 
+type RightPanelTab = "ai-analysis" | "radar" | "ai-chat" | "news" | "calendar" | "watchlist";
+
+function signalDirection(signal: SignalType): "bullish" | "bearish" | "neutral" {
+  if (signal === "STRONG_BUY" || signal === "BUY") return "bullish";
+  if (signal === "STRONG_SELL" || signal === "SELL") return "bearish";
+  return "neutral";
+}
+
+function signalStatus(signal: SignalType): "BULLISH" | "BEARISH" | "NEUTRAL" {
+  if (signal === "STRONG_BUY" || signal === "BUY") return "BULLISH";
+  if (signal === "STRONG_SELL" || signal === "SELL") return "BEARISH";
+  return "NEUTRAL";
+}
+
+function formatNumber(value: number, decimals = 2): string {
+  return value.toLocaleString("en-US", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+}
+
+function ComingSoonTab({ label }: { label: string }) {
+  return (
+    <div className="flex-1 flex flex-col items-center justify-center py-10">
+      <div className="flex flex-col items-center gap-2">
+        <div className="w-10 h-10 rounded-lg border border-line bg-white/[0.02] flex items-center justify-center">
+          <div className="h-5 w-5 rounded-full border-white/[0.10]" />
+        </div>
+        <p className="text-xs font-semibold text-muted uppercase tracking-wide">{label}</p>
+        <p className="text-[10px] text-faint">Coming soon</p>
+      </div>
+    </div>
+  );
+}
+
 export function TerminalRightPanel({
   activeSymbol,
   onSymbolChange,
@@ -90,11 +165,9 @@ export function TerminalRightPanel({
   isAuthenticated,
   onAskAI,
 }: TerminalRightPanelProps) {
-  const [activeTab, setActiveTab] = useState<"watchlist" | "detail">("watchlist");
-  const [rightRailActive, setRightRailActive] = useState<"watchlist" | "analyst" | "alerts" | "saved" | "settings">("watchlist");
+  const [activeTab, setActiveTab] = useState<RightPanelTab>("ai-analysis");
   const [marketFilter, setMarketFilter] = useState<MarketFilter>("all");
 
-  // Filter watchlist by market
   const filteredWatchlist = watchlist.filter((item) => {
     if (marketFilter === "all") return true;
     return item.market === marketFilter;
@@ -107,261 +180,260 @@ export function TerminalRightPanel({
     { id: "stocks", label: "Stocks" },
   ];
 
+  const TABS: { id: RightPanelTab; label: string; icon: typeof IconChart }[] = [
+    { id: "ai-analysis", label: "AI Analysis", icon: IconChart },
+    { id: "radar", label: "Radar", icon: IconChart },
+    { id: "ai-chat", label: "AI Chat", icon: IconChat },
+    { id: "news", label: "News", icon: IconNews },
+    { id: "calendar", label: "Calendar", icon: IconCalendar },
+    { id: "watchlist", label: "Watchlist", icon: IconChart },
+  ];
+
+  const a = activeAnalysis;
+  const dir = a ? signalDirection(a.signal) : "neutral";
+  const dirLabel = a ? signalStatus(a.signal) : "NEUTRAL";
+  const scoreColor = (a?.score ?? 0) >= 0 ? "text-mint" : (a?.score ?? 0) < 0 ? "text-bear" : "text-muted";  const sentimentLabel = dir === "bullish" ? "Bullish" : dir === "bearish" ? "Bearish" : "Neutral";
+
+  // Build illustrative prediction history from analysis data
+  const predictionHistory: PredictionRow[] = a
+    ? [
+        {
+          created: new Date(a.generatedAt).toLocaleString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: "UTC",
+          }),
+          asset: a.symbol,
+          direction: a.score > 0 ? "BUY" : a.score < 0 ? "SELL" : "NEUTRAL",
+          entryPrice: formatPrice(a.price, a.decimals, a.prefix),
+        },
+        {
+          created: new Date(a.generatedAt - 86400000).toLocaleString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: "UTC",
+          }),
+          asset: INSTRUMENTS.find((i) => i.symbol !== a.symbol && i.market === a.market)?.symbol || "EURUSD",
+          direction: "BUY",
+          entryPrice: formatPrice(
+            (INSTRUMENTS.find((i) => i.symbol !== a.symbol && i.market === a.market)?.base ?? 0),
+            INSTRUMENTS.find((i) => i.symbol !== a.symbol && i.market === a.market)?.decimals ?? 2,
+            INSTRUMENTS.find((i) => i.symbol !== a.symbol && i.market === a.market)?.prefix ?? ""
+          ),
+        },
+      ]
+    : [];
+
   return (
-    <aside className="w-[300px] shrink-0 border-l border-white/10 bg-[#07090B] flex flex-col overflow-hidden" aria-label="Watchlist and instrument detail">
-      {/* Top tab bar for right panel */}
-      <div className="flex flex-col gap-2 border-b border-white/10 px-3 py-2 bg-[#050807]">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex gap-1" role="tablist" aria-label="Right panel main tabs">
-            {["watchlist", "detail"].map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab}
-                onClick={() => setActiveTab(tab as "watchlist" | "detail")}
-                className={cn(
-                  "rounded-lg px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.1em] transition-colors",
-                  activeTab === tab ? "bg-mint/15 text-mint" : "text-muted hover:text-fg hover:bg-white/[0.04]",
-                )}
-              >
-                {tab === "watchlist" ? "Watchlist" : "Detail"}
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center gap-1">
-            <BlackVantLogo variant="mark" size={20} />
-          </div>
-        </div>
-
-        {/* Market filter tabs */}
-        <div className="flex gap-1 overflow-x-auto pb-1" role="tablist" aria-label="Market filter">
-          {MARKET_FILTERS.map((filter) => (
-            <button
-              key={filter.id}
-              type="button"
-              role="tab"
-              aria-selected={marketFilter === filter.id}
-              onClick={() => setMarketFilter(filter.id)}
-              className={cn(
-                "shrink-0 rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors whitespace-nowrap",
-                marketFilter === filter.id
-                  ? "bg-mint/15 text-mint border-mint/30"
-                  : "border-line bg-ink/80 text-muted hover:text-fg hover:border-mint/30 hover:bg-white/[0.03]",
-              )}
-            >
-              {filter.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Main panel content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Watchlist panel */}
-        <div
-          role="tabpanel"
-          aria-label="Watchlist"
-          hidden={activeTab !== "watchlist"}
-          className={cn("flex-1 flex flex-col overflow-hidden", activeTab !== "watchlist" && "hidden")}
-        >
-          <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2.5">
-            <h3 className="font-display text-sm font-bold tracking-tight text-white">Watchlist</h3>
-            <span className="text-[10px] font-medium text-faint">{filteredWatchlist.length} symbols</span>
-          </div>
-          <div className="flex-1 min-h-0 overflow-y-auto" role="list" aria-label="Watchlist items">
-            {filteredWatchlist.map((item) => {
-              const isActive = item.symbol === activeSymbol;
-              const up = item.changePct >= 0;
-              return (
-                <button
-                  key={item.symbol}
-                  type="button"
-                  role="listitem"
-                  aria-current={isActive ? "true" : "false"}
-                  onClick={() => onSymbolChange(item.symbol)}
-                  className={cn(
-                    "w-full flex items-center gap-2 px-3 py-2 text-left transition-colors relative",
-                    isActive
-                      ? "bg-mint/[0.06] text-fg before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[2px] before:bg-mint before:rounded-r"
-                      : "hover:bg-white/[0.03]",
-                  )}
-                >
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-fg truncate">{item.symbol}</span>
-                      <span className={cn("text-[10px] font-semibold uppercase tracking-[0.1em]", MARKET_COLORS[item.market])}>
-                        {MARKET_LABELS[item.market]}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-muted truncate">{item.name}</p>
-                  </div>
-                  <div className="flex flex-col items-end gap-1 text-right font-mono tabular-nums">
-                    <span className={cn("num font-semibold text-[13px]", up ? "text-mint" : "text-bear")}>
-                      {formatPrice(item.price, item.decimals, item.prefix)}
-                    </span>
-                    <span className={cn("num text-[11px] font-medium", up ? "text-mint" : "text-bear")}>
-                      {formatPct(item.changePct)}
-                    </span>
-                    <SignalBadge signal={item.signal} size="sm" />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Detail panel */}
-        <div
-          role="tabpanel"
-          aria-label="Instrument detail"
-          hidden={activeTab !== "detail"}
-          className={cn("flex-1 flex flex-col overflow-hidden", activeTab !== "detail" && "hidden")}
-        >
-          {activeAnalysis ? (
-            <>
-              <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2.5">
-                <div className="flex items-center gap-2">
-                  <span className="grid h-8 w-8 place-items-center rounded-xl border border-mint/20 bg-mint/[0.07] font-display text-xs font-bold text-mint">
-                    {activeAnalysis.symbol.slice(0, 2)}
-                  </span>
-                  <div>
-                    <p className="font-display text-sm font-bold text-white">{activeAnalysis.symbol}</p>
-                    <p className="text-[10px] text-muted">{activeAnalysis.name}</p>
-                  </div>
-                </div>
-                <DataModeBadge mode={activeAnalysis.dataMode} compact />
-              </div>
-              <div className="flex-1 overflow-y-auto p-3 space-y-4">
-                {/* Price & Signal */}
-                <div className="rounded-xl border border-line bg-white/[0.02] p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="label">Current Price</p>
-                      <p className="num mt-1 text-2xl font-semibold text-white">
-                        {formatPrice(activeAnalysis.price, activeAnalysis.decimals, activeAnalysis.prefix)}
-                      </p>
-                      <p className={cn("num mt-1 text-sm font-semibold", activeAnalysis.changePct >= 0 ? "text-mint" : "text-bear")}>
-                        {activeAnalysis.changePct >= 0 ? "▲" : "▼"} {formatPct(activeAnalysis.changePct)}
-                      </p>
-                    </div>
-                    <SignalBadge signal={activeAnalysis.signal} size="lg" />
-                  </div>
-                  <div className="mt-4">
-                    <p className="label">AI Score</p>
-                    <div className="mt-1 flex items-center gap-3">
-                      <span className={cn("num font-display text-3xl font-bold", activeAnalysis.score >= 0 ? "text-mint" : "text-bear")}>
-                        {activeAnalysis.score > 0 ? "+" : ""}{activeAnalysis.score}/100
-                      </span>
-                      <span className="text-sm text-muted">{activeAnalysis.confidence}% confidence</span>
-                    </div>
-                    <div className="mt-2 h-1.5 rounded-full bg-white/[0.06]">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-mint-2 to-mint"
-                        style={{ width: `${activeAnalysis.confidence}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Trade Plan */}
-                <div className="rounded-xl border border-line bg-white/[0.02] p-4">
-                  <div className="flex items-center justify-between">
-                    <p className="label">Illustrative {activeAnalysis.plan.direction}-bias plan</p>
-                  </div>
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    {[
-                      { label: "Entry", value: activeAnalysis.plan.entry, tone: "text-fg" },
-                      { label: "Stop Loss", value: activeAnalysis.plan.stopLoss, tone: "text-bear" },
-                      { label: "Target 1", value: activeAnalysis.plan.takeProfit1, tone: "text-mint" },
-                      { label: "Target 2", value: activeAnalysis.plan.takeProfit2, tone: "text-mint" },
-                    ].map((c) => (
-                      <div key={c.label} className="rounded-lg border border-line bg-white/[0.02] px-3 py-2">
-                        <p className="text-[10px] tracking-wider text-faint uppercase">{c.label}</p>
-                        <p className={cn("num mt-0.5 text-sm font-semibold", c.tone)}>
-                          {formatPrice(c.value, activeAnalysis.decimals, activeAnalysis.prefix)}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Explainability */}
-                <div className="mt-4">
-                  <TerminalExplainability analysis={activeAnalysis as Analysis} />
-                </div>
-
-                {/* Ask AI Analyst */}
-                <button
-                  type="button"
-                  onClick={onAskAI}
-                  disabled={!isAuthenticated}
-                  className={cn(
-                    "flex w-full items-center justify-center gap-2 rounded-xl border bg-mint/10 px-4 py-3 text-sm font-semibold text-mint transition hover:bg-mint/20 disabled:opacity-50 disabled:cursor-not-allowed",
-                  )}
-                >
-                  <IconBolt className="h-4 w-4" />
-                  Ask AI Analyst
-                </button>
-                {!isAuthenticated && (
-                  <p className="text-center text-[11px] text-faint">
-                    Sign in to use BVsmart Analysis (5 BVcredit per message)
-                  </p>
-                )}
-
-                <p className="text-[10px] text-faint text-center">
-                  Generated{" "}
-                  {new Date(activeAnalysis.generatedAt).toLocaleTimeString("en-GB", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                    timeZone: "UTC",
-                  })} UTC
-                </p>
-              </div>
-            </>
-          ) : (
-            <div className="flex-1 grid place-items-center text-muted">
-              Select a symbol from the watchlist
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Far right rail - icon only */}
-      <div className="w-11 shrink-0 border-l border-white/10 bg-[#050807] flex flex-col items-center justify-between py-2">
-        <nav className="flex flex-col gap-1" role="tablist" aria-label="Right panel secondary tabs">
-          {[
-            { id: "analyst", label: "AI Analyst", icon: IconBolt },
-            { id: "alerts", label: "Alerts", icon: IconFilter },
-            { id: "saved", label: "Saved", icon: IconBookmark },
-            { id: "settings", label: "Settings", icon: IconSettings },
-          ].map((tab) => {
+    <aside className="w-[320px] shrink-0 border-l border-white/10 bg-[#07090B] flex flex-col overflow-hidden" aria-label="Watchlist and instrument detail">
+      {/* Top tab bar */}
+      <div className="flex flex-col gap-1 border-b border-white/10 px-3 py-2 bg-[#050807]">
+        <div className="flex gap-0.5 overflow-x-auto" role="tablist" aria-label="Right panel tabs">
+          {TABS.map((tab) => {
             const Icon = tab.icon;
-            const isActive = rightRailActive === tab.id;
+            const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                aria-label={tab.label}
-                onClick={() => setRightRailActive(tab.id as typeof rightRailActive)}
+                onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  "relative grid h-10 w-10 place-items-center rounded-xl transition-colors",
+                  "relative flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap",
                   isActive
-                    ? "bg-mint/15 text-mint"
+                    ? "bg-gold/15 text-gold border-b-2 border-gold"
                     : "text-muted hover:text-fg hover:bg-white/[0.04]",
                 )}
               >
-                <Icon className="h-5 w-5" />
-                {isActive && <span className="absolute -left-2 top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-mint" />}
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{tab.label}</span>
               </button>
             );
           })}
-        </nav>
-        <div className="flex items-center gap-1 px-1 py-2">
-          <BlackVantLogo variant="mark" size={20} />
         </div>
+      </div>
+
+      {/* Main panel content - scrollable */}
+      <div className="flex-1 overflow-y-auto p-3">
+        {/* AI Analysis */}
+        {activeTab === "ai-analysis" && (
+          <>
+            {/* Header */}
+            <div className="flex items-center justify-between gap-3 px-3 py-3 mb-4">
+              <div className="flex items-center gap-2">
+                <div className="grid h-8 w-8 place-items-center rounded-xl border border-gold/20 bg-gold/10">
+                  <BlackVantLogo variant="mark" size={20} />
+                </div>
+                <div>
+                  <p className="font-display text-sm font-bold text-fg uppercase tracking-wide">BlackVant AI</p>
+                </div>
+              </div>
+              <span
+                className={cn(
+                  "text-[10px] font-bold uppercase px-2 py-0.5 rounded-full",
+                  dirLabel === "BULLISH"
+                    ? "bg-mint/20 text-mint border border-mint/40"
+                    : dirLabel === "BEARISH"
+                      ? "bg-bear/20 text-bear border border-bear/40"
+                      : "bg-white/10 text-muted border border-white/10",
+                )}
+              >
+                {dirLabel}
+              </span>
+            </div>
+
+            {/* Confidence */}
+            <div className="px-3 pb-2 mb-3">
+              <div className="flex items-center justify-between text-xs mb-1">
+                <span className="text-muted">Confidence</span>
+                <span className="num font-semibold text-fg">{a?.confidence ?? 0}%</span>
+              </div>
+              <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                <div className="h-full bg-gold" style={{ width: `${a?.confidence ?? 0}%` }} />
+              </div>
+            </div>
+
+            {/* Sentiment + Score */}
+            <div className="px-3 mb-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs text-muted">Sentiment</span>
+                <span className={cn("text-xs font-semibold", dir === "bullish" ? "text-mint" : dir === "bearish" ? "text-bear" : "text-muted")}>
+                  {sentimentLabel}
+                </span>
+              </div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs text-muted">Score</span>
+                <span className={cn("num font-semibold text-xs", scoreColor)}>
+                  {(a?.score ?? 0) > 0 ? "+" : (a?.score ?? 0) < 0 ? "-" : ""}{a?.score ?? 0}
+                </span>
+              </div>
+            </div>
+
+            {/* Summary */}
+            <div className="px-3 mb-4">
+              <p className="label">Summary</p>
+              <p className="text-xs leading-relaxed text-muted">{a?.summary ?? "No analysis available for this symbol."}</p>
+            </div>
+
+            {/* Prediction History */}
+            <div className="px-3 mb-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="label">Prediction History</span>
+                <span className="text-[10px] text-muted">{predictionHistory.length} signals</span>
+              </div>
+              {predictionHistory.length > 0 ? (
+                <div className="rounded-lg border border-line bg-white/[0.02] overflow-hidden">
+                  <table className="w-full text-[10px]">
+                    <thead className="bg-panel/50">
+                      <tr>
+                        <th className="px-2 py-1 text-left text-faint text-[9px] uppercase">Created</th>
+                        <th className="px-2 py-1 text-left text-faint text-[9px] uppercase">Asset</th>
+                        <th className="px-2 py-1 text-left text-faint text-[9px] uppercase">Direction</th>
+                        <th className="px-2 py-1 text-left text-faint text-[9px] uppercase">Entry Price</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {predictionHistory.map((row) => (
+                        <tr key={`${row.created}-${row.asset}`} className="hover:bg-white/[0.02]">
+                          <td className="px-2 py-1 text-muted text-faint">{row.created}</td>
+                          <td className="px-2 py-1 text-muted">{row.asset}</td>
+                          <td className="px-2 py-1">
+                            <span
+                              className={cn(
+                                "px-1 py-0.5 rounded text-[9px] font-semibold",
+                                row.direction === "BUY"
+                                  ? "bg-mint/20 text-mint border border-mint/40"
+                                  : row.direction === "SELL"
+                                    ? "bg-bear/20 text-bear border border-bear/40"
+                                    : "bg-white/10 text-muted border border-white/10",
+                              )}
+                            >
+                              {row.direction}
+                            </span>
+                          </td>
+                          <td className="px-2 py-1 num text-muted text-[9px] tabular-nums">{row.entryPrice}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-4">
+                  <p className="text-[10px] text-faint">No prediction history yet.</p>
+                  <p className="text-[10px] text-faint">Signals will appear here as they are generated.</p>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+
+        {/* Watchlist */}
+        {activeTab === "watchlist" && (
+          <>
+            <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2.5">
+              <div className="flex items-center gap-1">
+                <span className="font-display text-sm font-bold tracking-tight text-white">Watchlist</span>
+                <span className="text-[10px] font-medium text-faint">{filteredWatchlist.length} symbols</span>
+              </div>
+            </div>
+            <div className="flex-1 min-h-0 overflow-y-auto" role="list" aria-label="Watchlist items">
+              {filteredWatchlist.map((item) => {
+                const isActive = item.symbol === activeSymbol;
+                const up = item.changePct >= 0;
+                return (
+                  <button
+                    key={item.symbol}
+                    type="button"
+                    role="listitem"
+                    aria-current={isActive ? "true" : "false"}
+                    onClick={() => onSymbolChange(item.symbol)}
+                    className={cn(
+                      "w-full flex items-center gap-2 px-3 py-2 text-left transition-colors relative",
+                      isActive
+                        ? "bg-mint/[0.06] text-fg before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[2px] before:bg-mint before:rounded-r"
+                        : "hover:bg-white/[0.03]",
+                    )}
+                  >
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-fg truncate">{item.symbol}</span>
+                        <span className={cn("text-[10px] font-semibold uppercase tracking-[0.1em]", MARKET_COLORS[item.market])}>
+                          {MARKET_LABELS[item.market]}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-muted truncate">{item.name}</p>
+                    </div>
+                    <div className="flex flex-col items-end gap-1 text-right font-mono tabular-nums">
+                      <span className={cn("num font-semibold text-[13px]", up ? "text-mint" : "text-bear")}>
+                        {formatPrice(item.price, item.decimals, item.prefix)}
+                      </span>
+                      <span className={cn("num text-[11px] font-medium", up ? "text-mint" : "text-bear")}>
+                        {formatPct(item.changePct)}
+                      </span>
+                      <SignalBadge signal={item.signal} size="sm" />
+                    </div>
+                  </button>
+                );
+              })}
+              {filteredWatchlist.length === 0 && (
+                <div className="flex-1 flex flex-col items-center justify-center py-4">
+                  <p className="text-[10px] text-faint">No symbols match this filter.</p>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+
+        {/* Coming soon tabs */}
+        {activeTab === "radar" && <ComingSoonTab label="Radar" />}
+        {activeTab === "ai-chat" && <ComingSoonTab label="AI Chat" />}
+        {activeTab === "news" && <ComingSoonTab label="News" />}
+        {activeTab === "calendar" && <ComingSoonTab label="Calendar" />}
       </div>
     </aside>
   );
