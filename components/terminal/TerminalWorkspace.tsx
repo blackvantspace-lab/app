@@ -77,6 +77,8 @@ export function TerminalWorkspace({
   initialDataMode,
 }: TerminalWorkspaceProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [heatmapDrawerOpen, setHeatmapDrawerOpen] = useState(false);
+  const [rightPanelDrawerOpen, setRightPanelDrawerOpen] = useState(false);
   const [symbol, setSymbol] = useState("BTCUSD");
   const [timeframe, setTimeframe] = useState<"1m" | "5m" | "15m" | "1H" | "4H" | "1D">("15m");
   const [chartType, setChartType] = useState<"candles" | "line">("candles");
@@ -95,6 +97,7 @@ export function TerminalWorkspace({
   const headerRef = useRef<HTMLElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const reqId = useRef(0);
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 1024;
 
   // Live clock update
   useEffect(() => {
@@ -261,11 +264,8 @@ export function TerminalWorkspace({
         role="banner"
       >
         <div className="flex h-full w-full max-w-full min-w-0 items-center justify-between gap-2 px-3 lg:px-5">
-          {/* ============================================================
-              LEFT GROUP: Logo + Active Symbol Pill + Live Price
-              ============================================================ */}
+          {/* LEFT GROUP: Logo + Symbol Pill + Live Price */}
           <div className="flex min-w-0 items-center gap-2 overflow-x-auto lg:flex-1 lg:justify-start">
-            {/* Mobile menu button */}
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
@@ -277,7 +277,6 @@ export function TerminalWorkspace({
               <IconMenu className="h-5 w-5" />
             </button>
 
-            {/* Logo - compact */}
             <Link href="/" aria-label="BlackVant home" className="shrink-0 flex items-center gap-1.5 px-1.5">
               <BlackVantLogo variant="mark" size={22} priority />
               <span className="hidden sm:inline font-display text-sm font-bold tracking-[0.18em] text-fg uppercase">
@@ -285,7 +284,16 @@ export function TerminalWorkspace({
               </span>
             </Link>
 
-            {/* Thin divider */}
+            {/* Heatmap button (mobile only) */}
+            <button
+              type="button"
+              onClick={() => setHeatmapDrawerOpen(true)}
+              aria-label="Open watchlist heatmap"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line bg-panel/50 text-fg transition hover:bg-panel hover:border-gold/30 lg:hidden"
+            >
+              <IconChart className="h-5 w-5" />
+            </button>
+
             <div className="hidden lg:block w-px h-5 bg-line mx-1" aria-hidden="true" />
 
             {/* Active Symbol Pill + Live Price */}
@@ -305,9 +313,7 @@ export function TerminalWorkspace({
             </div>
           </div>
 
-          {/* ============================================================
-              CENTER GROUP: Timeframe Pills (1m, 5m, 15m, 1H, 4H, 1D)
-              ============================================================ */}
+          {/* CENTER GROUP: Timeframe Pills */}
           <div className="hidden lg:flex items-center gap-1">
             <div className="w-px h-5 bg-line mx-1" aria-hidden="true" />
             <div className="flex gap-0.5 rounded-lg border border-line bg-ink/60 p-0.5" role="tablist" aria-label="Timeframe">
@@ -322,7 +328,7 @@ export function TerminalWorkspace({
                     "h-8 rounded-md px-3 text-xs font-semibold transition-all duration-150 whitespace-nowrap",
                     timeframe === tf
                       ? "bg-gold/15 text-gold border border-gold/30 shadow-[0_0_0_1px_rgba(240,185,11,0.3)]"
-                      : "text-muted hover:text-fg hover:bg-panel/50"
+                      : "text-muted hover:text-fg hover:bg-panel/50",
                   )}
                 >
                   {tf}
@@ -331,15 +337,11 @@ export function TerminalWorkspace({
             </div>
           </div>
 
-          {/* ============================================================
-              RIGHT GROUP: Search, Refresh, Live Clock, Profile/Auth
-              ============================================================ */}
+          {/* RIGHT GROUP: Search, Refresh, Live Clock, Profile/Auth */}
           <div className="flex shrink-0 items-center gap-2 lg:justify-end">
             <div className="hidden lg:flex items-center gap-1.5">
-              {/* Thin divider */}
               <div className="w-px h-5 bg-line mx-1" aria-hidden="true" />
 
-              {/* Search Icon */}
               <button
                 type="button"
                 className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-panel/50 text-muted transition hover:bg-panel hover:text-gold hover:border-gold/30"
@@ -348,7 +350,6 @@ export function TerminalWorkspace({
                 <IconSearch className="h-4.5 w-4.5" />
               </button>
 
-              {/* Refresh Icon */}
               <button
                 type="button"
                 className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-panel/50 text-muted transition hover:bg-panel hover:text-gold hover:border-gold/30"
@@ -357,10 +358,8 @@ export function TerminalWorkspace({
                 <IconRefreshCw className="h-4.5 w-4.5" />
               </button>
 
-              {/* Thin divider */}
               <div className="w-px h-5 bg-line mx-1" aria-hidden="true" />
 
-              {/* Live Clock Badge */}
               <div className="flex items-center gap-1.5 rounded-lg border border-gold/30 bg-gold/5 px-3 py-1.5">
                 <IconClock className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
                 <span className="font-mono tabular-nums text-xs font-semibold text-gold">
@@ -368,43 +367,49 @@ export function TerminalWorkspace({
                 </span>
                 <span className="text-[10px] text-faint">UTC</span>
               </div>
-            </div>
 
-            {/* Auth / Profile */}
-            <div className="flex items-center gap-2">
-              {isAuthenticated ? (
-                <>
-                  {/* Wallet Chip */}
-                  <span
-                    className="inline-flex items-center gap-1 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1.5 text-[10px] font-semibold text-gold hidden sm:inline-flex"
-                    aria-label={`Main Wallet: ${credits.toFixed(2)} BVcredit`}
-                  >
-                    <span>{credits.toFixed(0)} BVC</span>
-                  </span>
-                  {/* Profile Button */}
+              <div className="hidden lg:block w-px h-5 bg-line mx-1" aria-hidden="true" />
+
+              <button
+                type="button"
+                onClick={() => setRightPanelDrawerOpen(true)}
+                aria-label="Open AI analysis panel"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line bg-panel/50 text-fg transition hover:bg-panel hover:border-gold/30 lg:hidden"
+              >
+                <IconLayers className="h-5 w-5" />
+              </button>
+
+              <div className="flex items-center gap-2">
+                {isAuthenticated ? (
+                  <>
+                    <span
+                      className="inline-flex items-center gap-1 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1.5 text-[10px] font-semibold text-gold hidden sm:inline-flex"
+                      aria-label={`Main Wallet: ${credits.toFixed(2)} BVcredit`}
+                    >
+                      <span>{credits.toFixed(0)} BVC</span>
+                    </span>
+                    <Link
+                      href="/members"
+                      className="btn btn-ghost h-9 !px-3 text-xs font-medium"
+                    >
+                      {name}
+                    </Link>
+                  </>
+                ) : (
                   <Link
-                    href="/members"
-                    className="btn btn-ghost h-9 !px-3 text-xs font-medium"
+                    href="/login?next=/terminal"
+                    className="btn btn-primary h-9 !px-3.5 !py-0 text-xs font-medium"
                   >
-                    {name}
+                    Sign in
                   </Link>
-                </>
-              ) : (
-                <Link
-                  href="/login?next=/terminal"
-                  className="btn btn-primary h-9 !px-3.5 !py-0 text-xs font-medium"
-                >
-                  Sign in
-                </Link>
-              )}
+                )}
+              </div>
             </div>
           </div>
         </div>
       </header>
 
-      {/* ============================================================
-          TOPBAR LEVEL 2 - Ticker Strip / Marquee (h-10)
-          ============================================================ */}
+      {/* TOPBAR LEVEL 2 - Ticker Strip / Marquee (h-10) */}
       <div className="h-10 border-b border-line bg-ink/80 shrink-0 overflow-hidden" role="marquee" aria-label="Market ticker">
         <div className="animate-marquee flex items-center gap-6 whitespace-nowrap px-3 lg:px-5" style={{ width: "max-content" }}>
           {TICKER_SYMBOLS.flatMap((sym, idx) => {
@@ -522,15 +527,13 @@ export function TerminalWorkspace({
         </aside>
       </div>
 
-      {/* ============================================================
-          MAIN LAYOUT - 3 Column Flex (Left Rail | Center | Right Panel)
-          ============================================================ */}
-      <main id="main-content" className="flex-1 flex min-h-0 w-full overflow-hidden">
-        {/* Left Sidebar - Watchlist Heatmap */}
-        <TerminalHeatmapSidebar activeSymbol={symbol} onSymbolChange={setSymbol} />
+      {/* MAIN LAYOUT */}
+      <main id="main-content" className={cn("flex min-h-0 w-full overflow-hidden", isMobile ? "flex-col" : "flex-row")}>
+        {/* Left Sidebar - Watchlist Heatmap (desktop only) */}
+        {!isMobile && <TerminalHeatmapSidebar activeSymbol={symbol} onSymbolChange={setSymbol} />}
 
         {/* Center Panel - Chart + Bottom Dock */}
-        <section className="flex-1 min-w-0 flex flex-col bg-ink overflow-hidden" role="main" aria-label="Chart workspace">
+        <section className={cn("flex-1 min-w-0 flex flex-col bg-ink overflow-hidden", isMobile ? "h-full" : "")} role="main" aria-label="Chart workspace">
           {analysis && (
             <>
               {/* Chart Header */}
@@ -564,7 +567,7 @@ export function TerminalWorkspace({
               </div>
 
               {/* Chart Area */}
-              <div className="flex-1 min-h-0 relative p-4 lg:p-6 overflow-hidden">
+              <div className={`flex-1 min-h-0 relative overflow-hidden ${isMobile ? "h-[55vh] p-2" : "h-full p-4 lg:p-6"}`}>
                 <TerminalChart
                   candles={analysis.candles}
                   ema20={analysis.overlays.ema20}
@@ -572,7 +575,7 @@ export function TerminalWorkspace({
                   ema200={analysis.indicators.ema200 ? new Array(analysis.candles.length).fill(analysis.indicators.ema200) : undefined}
                   decimals={analysis.decimals}
                   prefix={analysis.prefix}
-                  height={560}
+                  height={isMobile ? 380 : 560}
                   showEma200={showEma200}
                   watermark={true}
                   priceLines={{
@@ -688,17 +691,64 @@ export function TerminalWorkspace({
           )}
         </section>
 
-        {/* Right Panel - Watchlist & Detail */}
-        <TerminalRightPanel
-          activeSymbol={symbol}
-          onSymbolChange={setSymbol}
-          watchlist={watchlist}
-          activeAnalysis={analysis ?? undefined}
-          isAuthenticated={isAuthenticated}
-          onAskAI={handleAskAI}
-        />
+        {/* Right Panel - Watchlist & Detail (desktop only; mobile via drawer */}
+        {!isMobile && (
+          <TerminalRightPanel
+            activeSymbol={symbol}
+            onSymbolChange={setSymbol}
+            watchlist={watchlist}
+            activeAnalysis={analysis ?? undefined}
+            isAuthenticated={isAuthenticated}
+            onAskAI={handleAskAI}
+          />
+        )}
       </main>
 
+      {/* Mobile Drawers */}
+      {heatmapDrawerOpen && (
+        <div className="fixed inset-0 z-[80] lg:hidden" onClick={() => setHeatmapDrawerOpen(false)}>
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+          <aside className="absolute inset-y-0 right-0 w-[min(320px,100%)] flex flex-col bg-[#07090B] border-l border-line shadow-2xl transform translate-x-0 transition-transform duration-300">
+            <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
+              <h3 className="text-sm font-bold text-fg uppercase tracking-wide">Watchlist</h3>
+              <button
+                type="button"
+                onClick={() => setHeatmapDrawerOpen(false)}
+                className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-white/[0.03] text-muted hover:text-fg"
+              >
+                <IconX className="h-5 w-5" />
+              </button>
+            </div>
+            <TerminalHeatmapSidebar activeSymbol={symbol} onSymbolChange={setSymbol} />
+          </aside>
+        </div>
+      )}
+
+      {rightPanelDrawerOpen && (
+        <div className="fixed inset-0 z-[80] lg:hidden" onClick={() => setRightPanelDrawerOpen(false)}>
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+          <aside className="absolute inset-y-0 right-0 w-[min(320px,100%)] flex flex-col bg-[#07090B] border-l border-line shadow-2xl transform translate-x-0 transition-transform duration-300">
+            <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
+              <h3 className="text-sm font-bold text-fg uppercase tracking-wide">AI Analysis</h3>
+              <button
+                type="button"
+                onClick={() => setRightPanelDrawerOpen(false)}
+                className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-white/[0.03] text-muted hover:text-fg"
+              >
+                <IconX className="h-5 w-5" />
+              </button>
+            </div>
+            <TerminalRightPanel
+              activeSymbol={symbol}
+              onSymbolChange={setSymbol}
+              watchlist={watchlist}
+              activeAnalysis={analysis ?? undefined}
+              isAuthenticated={isAuthenticated}
+              onAskAI={handleAskAI}
+            />
+          </aside>
+        </div>
+      )}
       {/* AI Analyst Modal */}
       {aiAnalystOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="AI Analyst">
