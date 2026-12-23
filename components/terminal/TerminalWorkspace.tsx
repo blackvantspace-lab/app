@@ -102,6 +102,7 @@ export function TerminalWorkspace({
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [aiAnalystOpen, setAiAnalystOpen] = useState(false);
+  const [analysisTab, setAnalysisTab] = useState<"explain" | "indicators">("explain");
 
   const headerRef = useRef<HTMLElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
@@ -662,38 +663,55 @@ export function TerminalWorkspace({
                 />
               </div>
 
-              {/* Bottom Panels: AI Signal Card + Explainability / Indicator Dashboard */}
-              <div className="border-t border-white/10 bg-[#050807] p-4 lg:p-6 shrink-0">
-                <div className="grid gap-5 lg:grid-cols-12">
-                  {/* AI Signal Card */}
+              {/* Bottom Dock: AI Signal + Analysis Tabs (Explainability / Indicator Dashboard) */}
+              <div className="border-t border-white/10 bg-[#050807] p-4 shrink-0">
+                <div className="grid gap-4 lg:grid-cols-12">
+                  {/* AI Signal & Risk Card */}
                   <TerminalAiSignalCard
                     analysis={analysis}
                     livePrice={liveQuote?.price ?? analysis.price}
-                    className="lg:col-span-5"
+                    className="lg:col-span-5 h-full"
                   />
 
                   {/* Explainability / Indicator Dashboard Tabs */}
-                  <div className="lg:col-span-7 min-w-0">
-                    <div className="flex gap-1 rounded-full border border-line bg-ink/60 p-1 mb-4" role="tablist" aria-label="Analysis tabs">
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={true}
-                        className="rounded-full px-4 py-2 text-xs font-semibold bg-mint text-ink"
-                      >
-                        Explainability
-                      </button>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={false}
-                        className="rounded-full px-4 py-2 text-xs font-semibold text-muted hover:text-fg"
-                      >
-                        Indicator Dashboard
-                      </button>
+                  <div className="lg:col-span-7 min-w-0 h-full">
+                    <div className="flex h-full">
+                      <div className="w-full h-full">
+                        <div className="flex gap-1 rounded-lg border border-line bg-ink/60 p-1 mb-3" role="tablist" aria-label="Analysis tabs">
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={analysisTab === "explain"}
+                            onClick={() => setAnalysisTab("explain")}
+                            className={cn(
+                              "rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap",
+                              analysisTab === "explain" ? "bg-mint text-ink" : "text-muted hover:text-fg hover:bg-white/[0.04]",
+                            )}
+                          >
+                            Explainability
+                          </button>
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={analysisTab === "indicators"}
+                            onClick={() => setAnalysisTab("indicators")}
+                            className={cn(
+                              "rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap",
+                              analysisTab === "indicators" ? "bg-mint text-ink" : "text-muted hover:text-fg hover:bg-white/[0.04]",
+                            )}
+                          >
+                            Indicator Dashboard
+                          </button>
+                        </div>
+                        <div className="h-[calc(100%-40px)] overflow-y-auto">
+                          {analysisTab === "explain" ? (
+                            <TerminalExplainability analysis={analysis} />
+                          ) : (
+                            <TerminalIndicatorDashboard analysis={analysis} />
+                          )}
+                        </div>
+                      </div>
                     </div>
-                    <TerminalExplainability analysis={analysis} />
-                    <TerminalIndicatorDashboard analysis={analysis} />
                   </div>
                 </div>
               </div>
