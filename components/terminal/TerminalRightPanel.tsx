@@ -82,55 +82,11 @@ export function TerminalRightPanel({
   const [activeTab, setActiveTab] = useState<"watchlist" | "detail">("watchlist");
   const [rightRailActive, setRightRailActive] = useState<"watchlist" | "analyst" | "alerts" | "saved" | "settings">("watchlist");
 
-  const activeItem = watchlist.find((w) => w.symbol === activeSymbol);
-
   return (
-    <aside className="fixed right-0 top-0 z-30 h-[calc(100dvh-56px)] w-80 min-w-0 border-l border-white/10 bg-[#07090B] flex flex-col overflow-hidden"
-      style={{ top: "56px" }}
-      aria-label="Watchlist and instrument detail"
-    >
-      {/* Right rail (far right) */}
-      <div className="absolute right-0 top-0 h-full w-11 border-l border-white/10 bg-[#050807] flex flex-col items-center justify-between py-2">
-        <nav className="flex flex-col gap-1" role="tablist" aria-label="Right panel tabs">
-          {[
-            { id: "watchlist", label: "Watchlist", icon: IconChart },
-            { id: "analyst", label: "AI Analyst", icon: IconBolt },
-            { id: "alerts", label: "Alerts", icon: IconFilter },
-            { id: "saved", label: "Saved", icon: IconBookmark },
-            { id: "settings", label: "Settings", icon: IconSettings },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const isActive = rightRailActive === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                aria-label={tab.label}
-                onClick={() => setRightRailActive(tab.id as typeof rightRailActive)}
-                className={cn(
-                  "relative grid h-10 w-10 place-items-center rounded-xl transition-colors",
-                  isActive
-                    ? "bg-mint/15 text-mint"
-                    : "text-muted hover:text-fg hover:bg-white/[0.04]",
-                )}
-              >
-                <Icon className="h-5 w-5" />
-                {isActive && <span className="absolute -left-2 top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-mint" />}
-              </button>
-            );
-          })}
-        </nav>
-        <div className="flex items-center gap-1 px-1 py-2">
-          <BlackVantLogo variant="mark" size={24} />
-        </div>
-      </div>
-
-      {/* Main panel content */}
-      <div className="flex-1 flex flex-col overflow-hidden mr-11">
-        {/* Tab switcher for mobile */}
-        <div className="flex border-b border-white/10 bg-[#050807] px-3 lg:hidden">
+    <aside className="w-[300px] shrink-0 border-l border-white/10 bg-[#07090B] flex flex-col overflow-hidden" aria-label="Watchlist and instrument detail">
+      {/* Top tab bar for right panel */}
+      <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2 bg-[#050807]">
+        <div className="flex gap-1" role="tablist" aria-label="Right panel main tabs">
           {["watchlist", "detail"].map((tab) => (
             <button
               key={tab}
@@ -139,21 +95,27 @@ export function TerminalRightPanel({
               aria-selected={activeTab === tab}
               onClick={() => setActiveTab(tab as "watchlist" | "detail")}
               className={cn(
-                "flex-1 py-3 text-center text-xs font-semibold uppercase tracking-[0.1em] transition-colors",
-                activeTab === tab ? "text-mint border-b-2 border-mint" : "text-muted hover:text-fg",
+                "rounded-lg px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.1em] transition-colors",
+                activeTab === tab ? "bg-mint/15 text-mint" : "text-muted hover:text-fg hover:bg-white/[0.04]",
               )}
             >
               {tab === "watchlist" ? "Watchlist" : "Detail"}
             </button>
           ))}
         </div>
+        <div className="flex items-center gap-1">
+          <BlackVantLogo variant="mark" size={20} />
+        </div>
+      </div>
 
+      {/* Main panel content */}
+      <div className="flex-1 flex flex-col overflow-hidden">
         {/* Watchlist panel */}
         <div
           role="tabpanel"
           aria-label="Watchlist"
           hidden={activeTab !== "watchlist"}
-          className={cn("flex-1 flex flex-col overflow-hidden", activeTab !== "watchlist" && "hidden lg:block")}
+          className={cn("flex-1 flex flex-col overflow-hidden", activeTab !== "watchlist" && "hidden")}
         >
           <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2.5">
             <h3 className="font-display text-sm font-bold tracking-tight text-white">Watchlist</h3>
@@ -206,7 +168,7 @@ export function TerminalRightPanel({
           role="tabpanel"
           aria-label="Instrument detail"
           hidden={activeTab !== "detail"}
-          className={cn("flex-1 flex flex-col overflow-hidden", activeTab !== "detail" && "hidden lg:block")}
+          className={cn("flex-1 flex flex-col overflow-hidden", activeTab !== "detail" && "hidden")}
         >
           {activeAnalysis ? (
             <>
@@ -309,6 +271,43 @@ export function TerminalRightPanel({
               Select a symbol from the watchlist
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Far right rail - icon only */}
+      <div className="w-11 shrink-0 border-l border-white/10 bg-[#050807] flex flex-col items-center justify-between py-2">
+        <nav className="flex flex-col gap-1" role="tablist" aria-label="Right panel secondary tabs">
+          {[
+            { id: "analyst", label: "AI Analyst", icon: IconBolt },
+            { id: "alerts", label: "Alerts", icon: IconFilter },
+            { id: "saved", label: "Saved", icon: IconBookmark },
+            { id: "settings", label: "Settings", icon: IconSettings },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = rightRailActive === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={tab.label}
+                onClick={() => setRightRailActive(tab.id as typeof rightRailActive)}
+                className={cn(
+                  "relative grid h-10 w-10 place-items-center rounded-xl transition-colors",
+                  isActive
+                    ? "bg-mint/15 text-mint"
+                    : "text-muted hover:text-fg hover:bg-white/[0.04]",
+                )}
+              >
+                <Icon className="h-5 w-5" />
+                {isActive && <span className="absolute -left-2 top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-mint" />}
+              </button>
+            );
+          })}
+        </nav>
+        <div className="flex items-center gap-1 px-1 py-2">
+          <BlackVantLogo variant="mark" size={20} />
         </div>
       </div>
     </aside>

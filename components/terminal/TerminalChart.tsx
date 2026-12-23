@@ -67,7 +67,7 @@ export function TerminalChart({
   const n = candles.length;
 
   const geo = useMemo(() => {
-    const padL = 4;
+    const padL = 52;  // Increased left padding for VOLUME label and price labels
     const padR = 82;
     const padT = 8;
     const padB = 24;
@@ -235,22 +235,21 @@ export function TerminalChart({
           </g>
         ))}
 
-        {/* Watermark logo */}
+        {/* Watermark logo - clean text only, no circle background */}
         {watermark && (
-          <g opacity="0.06" transform={`translate(${padL + plotW / 2 - 60}, ${padT + priceH / 2 - 20})`}>
-            <circle cx="30" cy="30" r="28" fill="currentColor" />
-            <text
-              x="30"
-              y="34"
-              textAnchor="middle"
-              fontSize="10"
-              fontWeight="700"
-              fill="currentColor"
-              style={{ fontFamily: "var(--font-display)", letterSpacing: "0.18em" }}
-            >
-              BLACKVANT
-            </text>
-          </g>
+          <text
+            x={padL + plotW / 2}
+            y={padT + priceH / 2 + 4}
+            textAnchor="middle"
+            fontSize="24"
+            fontWeight="700"
+            fill="currentColor"
+            opacity="0.05"
+            style={{ fontFamily: "var(--font-display)", letterSpacing: "0.18em" }}
+            pointerEvents="none"
+          >
+            BLACKVANT
+          </text>
         )}
 
         {/* Volume bars */}
@@ -270,12 +269,13 @@ export function TerminalChart({
           );
         })}
         <text
-          x={padL}
+          x={padL - 4}
           y={volTop - 5}
           fontSize={9.5}
           fill="#8b949e"
           style={{ fontFamily: "var(--font-mono)" }}
           letterSpacing="0.08em"
+          textAnchor="end"
         >
           VOLUME
         </text>

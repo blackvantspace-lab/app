@@ -236,16 +236,16 @@ export function TerminalWorkspace({
   };
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-ink text-fg">
-      {/* TOPBAR */}
+    <div className="flex flex-col min-h-screen w-full max-w-full overflow-x-hidden bg-ink text-fg">
+      {/* TOPBAR - simplified */}
       <header
         ref={headerRef}
-        className="sticky top-0 z-50 h-14 border-b border-white/10 bg-[#030405]"
+        className="sticky top-0 z-50 h-14 border-b border-white/10 bg-[#030405] shrink-0"
         role="banner"
       >
-        <div className="flex h-full w-full max-w-full min-w-0 flex-wrap items-center justify-between gap-2 px-3 lg:px-5">
-          {/* Left: Logo + navigation */}
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <div className="flex h-full w-full max-w-full min-w-0 items-center justify-between gap-2 px-3 lg:px-5">
+          {/* Left: Logo + symbol + timeframe + chart type */}
+          <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
@@ -256,44 +256,13 @@ export function TerminalWorkspace({
             >
               <IconMenu className="h-5 w-5" />
             </button>
-            <Link href="/" aria-label="BlackVant home" className="min-w-0 shrink-0">
+            <Link href="/" aria-label="BlackVant home" className="shrink-0">
               <BlackVantLogo variant="horizontal" showSubtitle={true} wordmarkClassName="text-sm" priority />
             </Link>
-            {isAuthenticated ? (
-              <Link
-                href="/members"
-                className="btn btn-ghost min-h-[44px] !px-2.5 !py-1.5 text-[11px] sm:!px-3 sm:text-xs hidden lg:inline-flex"
-              >
-                ← Members Dashboard
-              </Link>
-            ) : (
-              <Link
-                href="/"
-                className="btn btn-ghost min-h-[44px] !px-2.5 !py-1.5 text-[11px] sm:!px-3 sm:text-xs hidden lg:inline-flex"
-              >
-                ← Back to Home
-              </Link>
-            )}
-            <span
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] hidden sm:inline-flex",
-                isAuthenticated
-                  ? "border-mint/25 bg-mint/10 text-mint"
-                  : "border-amber-400/30 bg-amber-400/10 text-amber-200",
-              )}
-            >
-              <span className={cn("h-1.5 w-1.5 rounded-full", isAuthenticated ? "bg-mint" : "bg-amber")} />
-              {isAuthenticated ? "Member Terminal" : "Public Workspace"}
-            </span>
-          </div>
 
-          {/* Center: Symbol selector, Timeframe pills, Chart type */}
-          <div className="order-3 flex w-full max-w-full min-w-0 items-center gap-2 overflow-x-auto pb-0.5 lg:order-none lg:w-auto lg:overflow-visible lg:pb-0">
-            {/* Symbol search/select */}
-            <div className="relative shrink-0">
-              <label className="sr-only" htmlFor="terminal-symbol-search">
-                Symbol
-              </label>
+            {/* Symbol selector */}
+            <div className="relative shrink-0 hidden sm:block">
+              <label className="sr-only" htmlFor="terminal-symbol-search">Symbol</label>
               <div className="relative">
                 <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
                 <select
@@ -304,9 +273,7 @@ export function TerminalWorkspace({
                   aria-label="Select trading symbol"
                 >
                   {INSTRUMENTS.map((inst) => (
-                    <option key={inst.symbol} value={inst.symbol}>
-                      {inst.symbol}
-                    </option>
+                    <option key={inst.symbol} value={inst.symbol}>{inst.symbol}</option>
                   ))}
                 </select>
               </div>
@@ -347,7 +314,7 @@ export function TerminalWorkspace({
             </div>
           </div>
 
-          {/* Right: Indicators, Alerts, Replay, Save, Fullscreen, Data status, Auth */}
+          {/* Right: Toolbar + status + auth */}
           <div className="flex shrink-0 items-center gap-2">
             {/* Indicators dropdown */}
             <div className="relative">
@@ -395,35 +362,35 @@ export function TerminalWorkspace({
             <button
               type="button"
               disabled
-              className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line bg-ink px-3 py-1.5 text-xs font-medium text-muted cursor-not-allowed"
+              className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line bg-ink px-3 py-1.5 text-xs font-medium text-muted cursor-not-allowed hidden md:flex"
               aria-label="Alerts (Coming Soon)"
             >
               <IconBell className="h-4 w-4" />
-              <span className="hidden sm:inline">Alerts</span>
+              <span>Alerts</span>
             </button>
 
             {/* Replay (Coming Soon) */}
             <button
               type="button"
               disabled
-              className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line bg-ink px-3 py-1.5 text-xs font-medium text-muted cursor-not-allowed"
+              className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line bg-ink px-3 py-1.5 text-xs font-medium text-muted cursor-not-allowed hidden md:flex"
               aria-label="Replay (Coming Soon)"
             >
               <IconRefreshCw className="h-4 w-4" />
-              <span className="hidden sm:inline">Replay</span>
+              <span>Replay</span>
             </button>
 
             {/* Save Layout */}
             <button
               type="button"
-              className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line bg-ink px-3 py-1.5 text-xs font-medium text-muted transition hover:bg-white/[0.05] hover:text-fg"
+              className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line bg-ink px-3 py-1.5 text-xs font-medium text-muted transition hover:bg-white/[0.05] hover:text-fg hidden md:flex"
               aria-label="Save Layout"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
                 <path d="M17 21v-7a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v7" />
               </svg>
-              <span className="hidden sm:inline">Save Layout</span>
+              <span>Save Layout</span>
             </button>
 
             {/* Fullscreen */}
@@ -437,7 +404,7 @@ export function TerminalWorkspace({
             </button>
 
             {/* Global data status badge */}
-            <div className="hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] bg-white/[0.02]">
+            <div className="hidden md:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] bg-white/[0.02]">
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-mint animate-pulse-dot" aria-hidden="true" />
                 LIVE CRYPTO
@@ -449,40 +416,37 @@ export function TerminalWorkspace({
               </span>
             </div>
 
-            {/* Auth / Members link */}
+            {/* Auth */}
             <div className="flex items-center gap-2">
               {isAuthenticated ? (
                 <>
+                  <span
+                    className="inline-flex items-center gap-1 rounded-full border border-mint/25 bg-mint/10 px-2.5 py-1.5 text-[10px] font-semibold text-mint hidden sm:inline-flex"
+                    aria-label={`Main Wallet: ${credits.toFixed(2)} BVcredit`}
+                  >
+                    <span>{credits.toFixed(0)} BVc</span>
+                  </span>
                   <Link
                     href="/members"
                     className="btn btn-ghost min-h-[44px] !px-3 !py-1.5 text-xs hidden sm:inline-flex"
                   >
-                    Members Area
+                    Members
                   </Link>
-                  <span
-                    className="inline-flex items-center gap-1 rounded-full border border-mint/25 bg-mint/10 px-2.5 py-1.5 text-[10px] font-semibold text-mint"
-                    aria-label={`Main Wallet: ${credits.toFixed(2)} BVcredit`}
-                  >
-                    <span className="hidden sm:inline">Wallet</span>
-                    <span>{credits.toFixed(0)} BVc</span>
-                  </span>
                 </>
               ) : (
-                <>
-                  <Link
-                    href="/login?next=/terminal"
-                    className="btn btn-primary min-h-[44px] !px-3.5 !py-2 text-xs"
-                  >
-                    Sign in
-                  </Link>
-                </>
+                <Link
+                  href="/login?next=/terminal"
+                  className="btn btn-primary min-h-[44px] !px-3.5 !py-2 text-xs"
+                >
+                  Sign in
+                </Link>
               )}
             </div>
           </div>
         </div>
 
         {/* Mobile symbol pills */}
-        <div className="lg:hidden">
+        <div className="lg:hidden border-t border-white/10 pt-2">
           <div className="flex gap-2 overflow-x-auto pb-2 px-3 -mx-3" role="tablist" aria-label="Quick symbol switch">
             {INSTRUMENTS.slice(0, 12).map((inst) => (
               <button
@@ -591,26 +555,26 @@ export function TerminalWorkspace({
         </aside>
       </div>
 
-      {/* MAIN LAYOUT */}
-      <main id="main-content" className="relative w-full max-w-full min-h-[calc(100dvh-56px)] flex" style={{ marginTop: "56px" }}>
-        {/* Left Rail - Drawing Tools */}
+      {/* MAIN LAYOUT - proper flex structure, no fixed positioning overlaps */}
+      <main id="main-content" className="flex-1 flex min-h-0 w-full overflow-hidden">
+        {/* Left Rail - Drawing Tools (in normal flex flow) */}
         <TerminalToolsLeftRail activeTool={activeTool} onToolChange={setActiveTool} />
 
-        {/* Center Panel - Chart */}
-        <section className="flex-1 min-w-0 flex flex-col bg-[#030405]" role="main" aria-label="Chart workspace">
+        {/* Center Panel - Chart + Bottom Panels */}
+        <section className="flex-1 min-w-0 flex flex-col bg-[#030405] overflow-hidden" role="main" aria-label="Chart workspace">
           {analysis && (
             <>
               {/* Chart Header */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3 bg-[#050807]">
-                <div className="flex items-center gap-3">
-                  <div>
-                    <p className="label">Price action · {analysis.timeframe}</p>
-                    <p className="mt-1 text-sm text-fg">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3 bg-[#050807] shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="min-w-0">
+                    <p className="label truncate">Price action · {analysis.timeframe}</p>
+                    <p className="mt-1 text-sm text-fg truncate">
                       {analysis.name} <span className="text-faint">· {analysis.candles.length} candles · EMA 20, 50{showEma200 ? ", 200" : ""}</span>
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   {loadingAnalysis && (
                     <span className="inline-flex items-center gap-2 text-xs text-muted">
                       <span className="h-3.5 w-3.5 rounded-full border-2 border-white/20 border-t-mint animate-spin-slow" />
@@ -630,8 +594,8 @@ export function TerminalWorkspace({
                 </div>
               </div>
 
-              {/* Chart */}
-              <div className="flex-1 min-w-0 p-4 lg:p-6 overflow-hidden">
+              {/* Chart Area - takes remaining height */}
+              <div className="flex-1 min-h-0 relative p-4 lg:p-6 overflow-hidden">
                 <TerminalChart
                   candles={analysis.candles}
                   ema20={analysis.overlays.ema20}
@@ -651,8 +615,8 @@ export function TerminalWorkspace({
                 />
               </div>
 
-              {/* AI Signal & Risk Card + Explainability / Indicator Dashboard tabs */}
-              <div className="border-t border-white/10 bg-[#050807] p-4 lg:p-6">
+              {/* Bottom Panels: AI Signal Card + Explainability / Indicator Dashboard */}
+              <div className="border-t border-white/10 bg-[#050807] p-4 lg:p-6 shrink-0">
                 <div className="grid gap-5 lg:grid-cols-12">
                   {/* AI Signal Card */}
                   <TerminalAiSignalCard
@@ -662,7 +626,7 @@ export function TerminalWorkspace({
                   />
 
                   {/* Explainability / Indicator Dashboard Tabs */}
-                  <div className="lg:col-span-7">
+                  <div className="lg:col-span-7 min-w-0">
                     <div className="flex gap-1 rounded-full border border-line bg-ink/60 p-1 mb-4" role="tablist" aria-label="Analysis tabs">
                       <button
                         type="button"
@@ -705,7 +669,7 @@ export function TerminalWorkspace({
           )}
         </section>
 
-        {/* Right Panel - Watchlist & Detail */}
+        {/* Right Panel - Watchlist & Detail (in normal flex flow) */}
         <TerminalRightPanel
           activeSymbol={symbol}
           onSymbolChange={setSymbol}

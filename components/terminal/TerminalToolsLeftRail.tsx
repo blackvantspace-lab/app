@@ -97,8 +97,7 @@ function LockIcon(props: React.SVGProps<SVGSVGElement>) {
 export function TerminalToolsLeftRail({ activeTool, onToolChange }: TerminalToolsLeftRailProps) {
   return (
     <aside
-      className="fixed left-0 top-0 z-40 h-[calc(100dvh-56px)] w-12 min-h-0 border-r border-white/10 bg-[#050807] flex flex-col"
-      style={{ top: "56px" }}
+      className="w-12 shrink-0 border-r border-white/10 bg-[#050807] flex flex-col"
       aria-label="Chart drawing tools"
     >
       <nav className="flex-1 flex flex-col items-center gap-1 p-2 overflow-y-auto" role="toolbar">
