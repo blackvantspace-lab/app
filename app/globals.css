@@ -1,25 +1,25 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-ink: #030405;
-  --color-ink-2: #07090b;
-  --color-panel: #0d1117;
-  --color-panel-2: #141a21;
+  /* Obsidian + Amber/Gold Institutional Terminal Colors */
+  --color-ink: #070A0E;              /* Main background - deep obsidian */
+  --color-ink-2: #0B0F14;            /* Secondary background */
+  --color-panel: #10151C;            /* Panel background */
+  --color-panel-2: #161C24;          /* Elevated panel */
   --color-line: rgba(255, 255, 255, 0.08);
   --color-line-strong: rgba(255, 255, 255, 0.16);
-  --color-line-hover: rgba(0, 229, 204, 0.35);
-  --color-fg: #e6edf3;
-  --color-muted: #8b949e;
-  --color-faint: #7d8895;
-  --color-mint: #00e5cc;
-  --color-mint-2: #10b981;
-  --color-mint-hover: #00f5d4;
-  --color-mint-soft: #34d399;
-  --color-bronze: #c8a262;
-  --color-bronze-2: #e2c07d;
-  --color-bear: #ff5c7a;
-  --color-amber: #e2c07d;
-  --color-violet: #8b7bff;
+  --color-line-hover: rgba(240, 185, 11, 0.35);  /* Gold hover */
+  --color-fg: #F1F5F9;               /* Primary text - slate-100 */
+  --color-muted: #8B949E;            /* Muted text */
+  --color-faint: #6B7280;            /* Faint text */
+  --color-gold: #F0B90B;             /* Primary accent - gold/amber */
+  --color-gold-2: #D4AF37;           /* Secondary gold */
+  --color-gold-hover: #FFD600;       /* Gold hover */
+  --color-bull: #10B981;             /* Bullish/positive - emerald */
+  --color-bull-2: #059669;           /* Bullish hover */
+  --color-bear: #F43F5E;             /* Bearish/negative - rose/red */
+  --color-bear-2: #E11D48;           /* Bearish hover */
+  --color-violet: #8B7BFF;           /* Violet accent */
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -47,7 +47,7 @@
   }
 
   body {
-    background-color: var(--color-ink-2);
+    background-color: var(--color-ink);
     color: var(--color-fg);
     font-family: var(--font-sans);
     width: 100%;
@@ -70,8 +70,8 @@
   }
 
   ::selection {
-    background: rgba(0, 229, 204, 0.28);
-    color: #fff;
+    background: rgba(240, 185, 11, 0.35);
+    color: #070A0E;
   }
 
   button,
@@ -80,7 +80,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-mint);
+    outline: 2px solid var(--color-gold);
     outline-offset: 2px;
   }
 
@@ -89,15 +89,15 @@
     height: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: #030405;
+    background: var(--color-ink);
   }
   ::-webkit-scrollbar-thumb {
-    background: #1b232d;
+    background: #1E293B;
     border-radius: 999px;
-    border: 2px solid #030405;
+    border: 2px solid var(--color-ink);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #2c3744;
+    background: #334155;
   }
 }
 
@@ -106,9 +106,9 @@
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    background: linear-gradient(180deg, rgba(20, 26, 33, 0.78), rgba(13, 17, 23, 0.86));
+    background: linear-gradient(180deg, rgba(22, 28, 36, 0.85), rgba(16, 21, 28, 0.92));
     border: 1px solid var(--color-line);
-    border-radius: 1rem;
+    border-radius: 0.75rem;
   }
 
   .card-hover {
@@ -118,9 +118,9 @@
       background 0.2s ease;
   }
   .card-hover:hover {
-    border-color: rgba(0, 229, 204, 0.35);
+    border-color: var(--color-line-hover);
     transform: translateY(-2px);
-    box-shadow: 0 16px 40px -24px rgba(0, 229, 204, 0.35);
+    box-shadow: 0 16px 40px -24px rgba(240, 185, 11, 0.25);
   }
 
   .btn {
@@ -130,8 +130,8 @@
     gap: 0.5rem;
     border-radius: 999px;
     max-width: 100%;
-    padding: 0.72rem 1.25rem;
-    font-size: 0.875rem;
+    padding: 0.65rem 1.15rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.1;
     transition:
@@ -148,18 +148,18 @@
   }
 
   .btn-primary {
-    background: linear-gradient(180deg, #00f5d4, #00e5cc);
-    color: #030405;
+    background: linear-gradient(180deg, var(--color-gold-hover), var(--color-gold));
+    color: var(--color-ink);
     box-shadow:
-      0 0 0 1px rgba(0, 229, 204, 0.35),
-      0 10px 30px -10px rgba(0, 229, 204, 0.5);
+      0 0 0 1px rgba(240, 185, 11, 0.45),
+      0 10px 30px -10px rgba(240, 185, 11, 0.4);
   }
   .btn-primary:hover {
-    background: linear-gradient(180deg, #34d399, #10b981);
-    color: #030405;
+    background: linear-gradient(180deg, #FFE600, var(--color-gold-hover));
+    color: var(--color-ink);
     box-shadow:
-      0 0 0 1px rgba(0, 229, 204, 0.55),
-      0 12px 36px -8px rgba(0, 229, 204, 0.6);
+      0 0 0 1px rgba(240, 185, 11, 0.65),
+      0 12px 36px -8px rgba(240, 185, 11, 0.5);
     transform: translateY(-1px);
   }
 
@@ -170,7 +170,7 @@
   }
   .btn-ghost:hover {
     background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(0, 229, 204, 0.35);
+    border-color: var(--color-line-hover);
     transform: translateY(-1px);
   }
 
@@ -178,15 +178,15 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.6875rem;
+    font-size: 0.625rem;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--color-mint);
+    color: var(--color-gold);
   }
 
   .label {
-    font-size: 0.6875rem;
+    font-size: 0.625rem;
     font-weight: 600;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -200,7 +200,7 @@
   }
 
   .text-gradient {
-    background: linear-gradient(100deg, #ffffff 10%, #b6fff2 45%, #00e5cc 90%);
+    background: linear-gradient(100deg, var(--color-gold) 10%, var(--color-gold-2) 45%, var(--color-gold-hover) 90%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -210,13 +210,13 @@
 @layer utilities {
   .bg-grid {
     background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-    background-size: 56px 56px;
+      linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
   }
 
-  .bg-radial-mint {
-    background: radial-gradient(600px circle at var(--x, 50%) var(--y, 0%), rgba(0, 229, 204, 0.15), transparent 65%);
+  .bg-radial-gold {
+    background: radial-gradient(600px circle at var(--x, 50%) var(--y, 0%), rgba(240, 185, 11, 0.12), transparent 65%);
   }
 
   .mask-fade-x {
@@ -237,7 +237,7 @@
   }
 
   .animate-marquee {
-    animation: bv-marquee 55s linear infinite;
+    animation: bv-marquee 60s linear infinite;
   }
   .animate-marquee:hover {
     animation-play-state: paused;
@@ -293,11 +293,11 @@
   0%,
   100% {
     opacity: 1;
-    box-shadow: 0 0 0 0 rgba(0, 229, 204, 0.55);
+    box-shadow: 0 0 0 0 rgba(240, 185, 11, 0.55);
   }
   50% {
     opacity: 0.75;
-    box-shadow: 0 0 0 6px rgba(0, 229, 204, 0);
+    box-shadow: 0 0 0 6px rgba(240, 185, 11, 0);
   }
 }
 
@@ -328,7 +328,6 @@
   html {
     scroll-behavior: auto;
   }
-  /* Custom cursor is fully disabled for reduced motion */
   .bv-cursor {
     display: none !important;
   }

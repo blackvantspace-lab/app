@@ -6,9 +6,6 @@ import Link from "next/link";
 import { cn, formatCompact, formatPct, formatPrice, formatUpdatedTime } from "@/lib/format";
 import { INSTRUMENTS, TIMEFRAMES, getInstrument } from "@/lib/instruments";
 import type { Instrument, Market, SignalType, Timeframe, DataMode, Analysis } from "@/lib/types";
-
-// Terminal-specific timeframes (extends base Timeframe with 15m)
-type TerminalTimeframe = Timeframe | "15m";
 import { TerminalToolsLeftRail } from "./TerminalToolsLeftRail";
 import { TerminalRightPanel } from "./TerminalRightPanel";
 import { TerminalChart } from "./TerminalChart";
@@ -24,6 +21,7 @@ import {
   IconMaximize,
   IconMenu,
   IconX,
+  IconClock,
 } from "@/components/Icons";
 import { useLiveQuotes } from "@/hooks/useLiveQuotes";
 
@@ -80,6 +78,12 @@ interface TerminalWorkspaceProps {
   initialDataMode?: DataMode;
 }
 
+// Extended timeframes for institutional terminal
+const TERMINAL_TIMEFRAMES: ("1m" | "5m" | "15m" | "1H" | "4H" | "1D")[] = ["1m", "5m", "15m", "1H", "4H", "1D"];
+
+// Ticker strip symbols - major instruments for marquee
+const TICKER_SYMBOLS = ["BTCUSD", "ETHUSD", "SOLUSD", "XRPUSD", "BNBUSD", "EURUSD", "GBPUSD", "XAUUSD", "USDJPY", "SPY", "QQQ", "NVDA", "AAPL", "TSLA", "MSFT"];
+
 export function TerminalWorkspace({
   isAuthenticated,
   name,
@@ -90,7 +94,7 @@ export function TerminalWorkspace({
 }: TerminalWorkspaceProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [symbol, setSymbol] = useState("BTCUSD");
-  const [timeframe, setTimeframe] = useState<TerminalTimeframe>("1D");
+  const [timeframe, setTimeframe] = useState<"1m" | "5m" | "15m" | "1H" | "4H" | "1D">("15m");
   const [chartType, setChartType] = useState<"candles" | "line">("candles");
   const [showEma200, setShowEma200] = useState(false);
   const [dataMode, setDataMode] = useState<DataMode | null>(initialDataMode ?? null);
@@ -103,10 +107,19 @@ export function TerminalWorkspace({
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [aiAnalystOpen, setAiAnalystOpen] = useState(false);
   const [analysisTab, setAnalysisTab] = useState<"explain" | "indicators">("explain");
+  const [liveTime, setLiveTime] = useState(() => new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" }));
 
   const headerRef = useRef<HTMLElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const reqId = useRef(0);
+
+  // Live clock update
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setLiveTime(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" }));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   // Build watchlist from live quotes
   const watchlistQuotes = useMemo<Instrument[]>(() => INSTRUMENTS, []);
@@ -141,7 +154,6 @@ export function TerminalWorkspace({
   const watchlist: WatchlistItem[] = useMemo(() => {
     return liveQuotes.map((q) => {
       const inst = getInstrument(q.symbol)!;
-      // Generate mock signal data for watchlist
       const signals: SignalType[] = ["STRONG_BUY", "BUY", "NEUTRAL", "SELL", "STRONG_SELL"];
       const signal = signals[Math.floor(Math.random() * signals.length)];
       return {
@@ -252,20 +264,22 @@ export function TerminalWorkspace({
     setAiAnalystOpen(true);
   };
 
-  // Extended timeframes for trading terminal (15m, 1H, 4H, 1D)
-  const TERMINAL_TIMEFRAMES: TerminalTimeframe[] = ["15m", "1H", "4H", "1D"];
+  // Helper to get live quote for ticker strip
+  const getTickerQuote = (sym: string) => liveQuotes.find((q) => q.symbol === sym);
 
   return (
     <div className="flex flex-col min-h-screen w-full max-w-full overflow-x-hidden bg-ink text-fg">
-      {/* TOPBAR - TradingView/Binance style */}
+      {/* ============================================================
+          TOPBAR LEVEL 1 - Main Toolbar (h-12)
+          ============================================================ */}
       <header
         ref={headerRef}
-        className="sticky top-0 z-50 h-12 border-b border-white/10 bg-[#030405] shrink-0"
+        className="sticky top-0 z-50 h-12 border-b border-line bg-ink/95 backdrop-blur-sm shrink-0"
         role="banner"
       >
         <div className="flex h-full w-full max-w-full min-w-0 items-center justify-between gap-2 px-3 lg:px-5">
           {/* ============================================================
-              GROUP 1 (LEFT): Logo + Symbol + Timeframe + Chart Type
+              LEFT GROUP: Logo + Active Symbol Pill + Live Price
               ============================================================ */}
           <div className="flex min-w-0 items-center gap-2 overflow-x-auto lg:flex-1 lg:justify-start">
             {/* Mobile menu button */}
@@ -275,61 +289,44 @@ export function TerminalWorkspace({
               aria-label="Open terminal menu"
               aria-expanded={drawerOpen}
               aria-controls="terminal-mobile-nav"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line bg-white/[0.03] text-fg transition hover:bg-white/[0.06] hover:border-mint/30 lg:hidden"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line bg-panel/50 text-fg transition hover:bg-panel hover:border-gold/30 lg:hidden"
             >
               <IconMenu className="h-5 w-5" />
             </button>
 
             {/* Logo - compact */}
             <Link href="/" aria-label="BlackVant home" className="shrink-0 flex items-center gap-1.5 px-1.5">
-              <BlackVantLogo variant="mark" size={24} priority />
-              <span className="hidden sm:inline font-display text-sm font-bold tracking-[0.18em] text-white uppercase">
-                BLACKVANT
+              <BlackVantLogo variant="mark" size={22} priority />
+              <span className="hidden sm:inline font-display text-sm font-bold tracking-[0.18em] text-fg uppercase">
+                BlackVant
               </span>
             </Link>
 
             {/* Thin divider */}
-            <div className="hidden lg:block w-px h-5 bg-white/10 mx-1" aria-hidden="true" />
+            <div className="hidden lg:block w-px h-5 bg-line mx-1" aria-hidden="true" />
 
-            {/* Symbol Selector - searchable dropdown */}
-            <div className="relative shrink-0 hidden sm:block">
-              <label className="sr-only" htmlFor="terminal-symbol-search">Symbol</label>
-              <div className="relative">
-                <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
-                <select
-                  id="terminal-symbol-search"
-                  value={symbol}
-                  onChange={(e) => setSymbol(e.target.value)}
-                  className="h-9 w-[190px] sm:w-[230px] rounded-lg border border-line bg-ink/80 pl-10 pr-36 text-xs font-semibold text-fg outline-none focus:border-mint/50 appearance-none bg-clip-padding"
-                  aria-label="Select trading symbol"
-                >
-                  {INSTRUMENTS.map((inst) => (
-                    <option key={inst.symbol} value={inst.symbol}>{inst.symbol}</option>
-                  ))}
-                </select>
-              </div>
+            {/* Active Symbol Pill + Live Price */}
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-panel/50 border border-line shrink-0">
+              <span className="font-display text-xs font-semibold text-gold uppercase tracking-wide">
+                {symbol}
+              </span>
+              <span className="text-[10px] text-muted px-2 py-0.5 rounded bg-ink/50">
+                {timeframe}
+              </span>
+              <span className={cn("font-mono tabular-nums text-sm font-semibold", up ? "text-bull" : "text-bear")}>
+                {liveQuote ? formatPrice(liveQuote.price, liveQuote.decimals, liveQuote.prefix) : "—"}
+              </span>
+              <span className={cn("font-mono tabular-nums text-[11px] font-medium", up ? "text-bull" : "text-bear")}>
+                {liveQuote ? formatPct(liveQuote.changePct) : "—"}
+              </span>
             </div>
+          </div>
 
-            {/* Mobile symbol pills */}
-            <div className="lg:hidden flex gap-1.5 overflow-x-auto pb-1 px-1.5 -mx-1.5" role="tablist" aria-label="Quick symbol switch">
-              {INSTRUMENTS.slice(0, 12).map((inst) => (
-                <button
-                  key={inst.symbol}
-                  type="button"
-                  role="tab"
-                  aria-selected={symbol === inst.symbol}
-                  onClick={() => setSymbol(inst.symbol)}
-                  className={cn(
-                    "shrink-0 h-8 rounded-full border px-3 text-xs font-semibold transition-colors whitespace-nowrap",
-                    symbol === inst.symbol ? "bg-mint text-ink border-mint/30" : "border-line bg-ink/80 text-muted hover:text-fg hover:border-mint/30",
-                  )}
-                >
-                  {inst.symbol}
-                </button>
-              ))}
-            </div>
-
-            {/* Timeframe Pills (15m, 1H, 4H, 1D) */}
+          {/* ============================================================
+              CENTER GROUP: Timeframe Pills (1m, 5m, 15m, 1H, 4H, 1D)
+              ============================================================ */}
+          <div className="hidden lg:flex items-center gap-1">
+            <div className="w-px h-5 bg-line mx-1" aria-hidden="true" />
             <div className="flex gap-0.5 rounded-lg border border-line bg-ink/60 p-0.5" role="tablist" aria-label="Timeframe">
               {TERMINAL_TIMEFRAMES.map((tf) => (
                 <button
@@ -337,168 +334,76 @@ export function TerminalWorkspace({
                   type="button"
                   role="tab"
                   aria-selected={timeframe === tf}
-                  onClick={() => setTimeframe(tf)}
+                  onClick={() => setTimeframe(tf as "1m" | "5m" | "15m" | "1H" | "4H" | "1D")}
                   className={cn(
-                    "h-8 rounded-md px-3 text-xs font-semibold transition-colors whitespace-nowrap",
-                    timeframe === tf ? "bg-mint text-ink shadow-[0_0_0_1px_rgba(0,229,204,0.4)]" : "text-muted hover:text-fg hover:bg-white/[0.03]",
+                    "h-8 rounded-md px-3 text-xs font-semibold transition-all duration-150 whitespace-nowrap",
+                    timeframe === tf
+                      ? "bg-gold/15 text-gold border border-gold/30 shadow-[0_0_0_1px_rgba(240,185,11,0.3)]"
+                      : "text-muted hover:text-fg hover:bg-panel/50"
                   )}
                 >
                   {tf}
                 </button>
               ))}
             </div>
-
-            {/* Chart Type Dropdown - fixed width, no truncation */}
-            <div className="relative hidden sm:block">
-              <label className="sr-only" htmlFor="terminal-chart-type">Chart type</label>
-              <select
-                id="terminal-chart-type"
-                value={chartType}
-                onChange={(e) => setChartType(e.target.value as "candles" | "line")}
-                className="h-9 w-[120px] rounded-lg border border-line bg-ink/80 px-3 pr-8 text-xs font-semibold text-fg outline-none focus:border-mint/50 appearance-none bg-clip-padding whitespace-nowrap"
-                aria-label="Chart type"
-              >
-                <option value="candles">Candles ▾</option>
-                <option value="line">Line ▾</option>
-              </select>
-            </div>
           </div>
 
           {/* ============================================================
-              GROUP 2 (CENTER): Indicators, Alerts, Replay, Save Layout
-              ============================================================ */}
-          <div className="hidden lg:flex items-center gap-1.5">
-            {/* Thin divider */}
-            <div className="w-px h-5 bg-white/10 mx-1" aria-hidden="true" />
-
-            {/* Indicators Dropdown */}
-            <div className="relative">
-              <button
-                type="button"
-                aria-haspopup="true"
-                aria-expanded={indicatorsOpen}
-                aria-label={indicatorsOpen ? "Close indicators" : "Open indicators"}
-                onClick={() => setIndicatorsOpen((v) => !v)}
-                className="flex h-9 items-center gap-1.5 rounded-lg border border-line bg-ink/80 px-3 text-xs font-medium text-muted transition hover:bg-white/[0.05] hover:text-fg hover:border-mint/30"
-              >
-                <IconLayers className="h-4 w-4 shrink-0" />
-                <span>Indicators</span>
-                <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-muted shrink-0" fill="none" aria-hidden="true">
-                  <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-              {indicatorsOpen && (
-                <div
-                  className="absolute right-0 top-[calc(100%+6px)] z-50 min-w-[200px] rounded-xl border border-white/10 bg-[#0d1117]/96 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl"
-                  role="menu"
-                >
-                  <label className="flex items-center gap-2 px-2 py-1.5 text-sm text-muted hover:bg-white/[0.03] rounded-lg">
-                    <input
-                      type="checkbox"
-                      checked={showEma200}
-                      onChange={(e) => setShowEma200(e.target.checked)}
-                      className="h-4 w-4 rounded border-line bg-ink text-mint focus:ring-mint"
-                    />
-                    EMA 200
-                  </label>
-                  <div className="my-1 h-px bg-white/[0.06]" />
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-muted hover:bg-white/[0.05] hover:text-fg"
-                  >
-                    <IconLayers className="h-4 w-4" />
-                    Manage Indicators…
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Alerts (Coming Soon) */}
-            <button
-              type="button"
-              disabled
-              className="flex h-9 items-center gap-1.5 rounded-lg border border-line bg-ink/80 px-3 text-xs font-medium text-muted/60 cursor-not-allowed"
-              aria-label="Alerts (Coming Soon)"
-            >
-              <IconBell className="h-4 w-4 shrink-0" />
-              <span>Alerts</span>
-              <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber/20 text-amber-300 font-medium">Soon</span>
-            </button>
-
-            {/* Replay (Coming Soon) */}
-            <button
-              type="button"
-              disabled
-              className="flex h-9 items-center gap-1.5 rounded-lg border border-line bg-ink/80 px-3 text-xs font-medium text-muted/60 cursor-not-allowed"
-              aria-label="Replay (Coming Soon)"
-            >
-              <IconRefreshCw className="h-4 w-4 shrink-0" />
-              <span>Replay</span>
-              <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber/20 text-amber-300 font-medium">Soon</span>
-            </button>
-
-            {/* Save Layout */}
-            <button
-              type="button"
-              className="flex h-9 items-center gap-1.5 rounded-lg border border-line bg-ink/80 px-3 text-xs font-medium text-muted transition hover:bg-white/[0.05] hover:text-fg hover:border-mint/30"
-              aria-label="Save Layout"
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
-                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-                <path d="M17 21v-7a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v7" />
-              </svg>
-              <span>Save Layout</span>
-            </button>
-          </div>
-
-          {/* ============================================================
-              GROUP 3 (RIGHT): Fullscreen, Status Badge, Wallet, Members/Sign in
+              RIGHT GROUP: Search, Refresh, Live Clock, Profile/Auth
               ============================================================ */}
           <div className="flex shrink-0 items-center gap-2 lg:justify-end">
-            {/* Thin divider */}
-            <div className="hidden lg:block w-px h-5 bg-white/10 mx-1" aria-hidden="true" />
+            <div className="hidden lg:flex items-center gap-1.5">
+              {/* Thin divider */}
+              <div className="w-px h-5 bg-line mx-1" aria-hidden="true" />
 
-            {/* Fullscreen */}
-            <button
-              type="button"
-              onClick={() => setShowFullscreen((v) => !v)}
-              className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-ink/80 text-muted transition hover:bg-white/[0.05] hover:text-fg hover:border-mint/30"
-              aria-label={showFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-            >
-              <IconMaximize className="h-5 w-5" />
-            </button>
+              {/* Search Icon */}
+              <button
+                type="button"
+                className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-panel/50 text-muted transition hover:bg-panel hover:text-gold hover:border-gold/30"
+                aria-label="Search symbols"
+              >
+                <IconSearch className="h-4.5 w-4.5" />
+              </button>
 
-            {/* Global Data Status Badge */}
-            <div className="hidden md:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] bg-white/[0.02]">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-mint animate-pulse-dot" aria-hidden="true" />
-                LIVE CRYPTO
-              </span>
-              <span className="text-faint">·</span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber" aria-hidden="true" />
-                INDICATIVE FX/STOCKS
-              </span>
+              {/* Refresh Icon */}
+              <button
+                type="button"
+                className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-panel/50 text-muted transition hover:bg-panel hover:text-gold hover:border-gold/30"
+                aria-label="Refresh data"
+              >
+                <IconRefreshCw className="h-4.5 w-4.5" />
+              </button>
+
+              {/* Thin divider */}
+              <div className="w-px h-5 bg-line mx-1" aria-hidden="true" />
+
+              {/* Live Clock Badge */}
+              <div className="flex items-center gap-1.5 rounded-lg border border-gold/30 bg-gold/5 px-3 py-1.5">
+                <IconClock className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+                <span className="font-mono tabular-nums text-xs font-semibold text-gold">
+                  {liveTime}
+                </span>
+                <span className="text-[10px] text-faint">UTC</span>
+              </div>
             </div>
 
-            {/* Auth / Wallet */}
+            {/* Auth / Profile */}
             <div className="flex items-center gap-2">
               {isAuthenticated ? (
                 <>
                   {/* Wallet Chip */}
                   <span
-                    className="inline-flex items-center gap-1 rounded-full border border-mint/25 bg-mint/10 px-2.5 py-1.5 text-[10px] font-semibold text-mint hidden sm:inline-flex"
+                    className="inline-flex items-center gap-1 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1.5 text-[10px] font-semibold text-gold hidden sm:inline-flex"
                     aria-label={`Main Wallet: ${credits.toFixed(2)} BVcredit`}
                   >
                     <span>{credits.toFixed(0)} BVC</span>
                   </span>
-                  {/* Single Members Button */}
+                  {/* Profile Button */}
                   <Link
                     href="/members"
                     className="btn btn-ghost h-9 !px-3 text-xs font-medium"
                   >
-                    Members
+                    {name}
                   </Link>
                 </>
               ) : (
@@ -514,6 +419,38 @@ export function TerminalWorkspace({
         </div>
       </header>
 
+      {/* ============================================================
+          TOPBAR LEVEL 2 - Ticker Strip / Marquee (h-10)
+          ============================================================ */}
+      <div className="h-10 border-b border-line bg-ink/80 shrink-0 overflow-hidden" role="marquee" aria-label="Market ticker">
+        <div className="animate-marquee flex items-center gap-6 whitespace-nowrap px-3 lg:px-5" style={{ width: "max-content" }}>
+          {TICKER_SYMBOLS.flatMap((sym, idx) => {
+            const q = getTickerQuote(sym);
+            if (!q) return [];
+            const isUp = q.changePct >= 0;
+            return [
+              <button
+                key={`${sym}-${idx}`}
+                type="button"
+                onClick={() => setSymbol(sym)}
+                className="flex items-center gap-2 shrink-0 px-2 py-1 rounded-lg bg-panel/50 border border-line hover:bg-panel hover:border-gold/30 transition-colors cursor-pointer"
+                aria-label={`${sym}: ${formatPrice(q.price, q.decimals, q.prefix)} (${formatPct(q.changePct)})`}
+              >
+                <span className="font-display text-[11px] font-bold text-fg uppercase">{sym}</span>
+                <span className={cn("font-mono tabular-nums text-xs font-semibold", isUp ? "text-bull" : "text-bear")}>
+                  {formatPrice(q.price, q.decimals, q.prefix)}
+                </span>
+                <span className={cn("font-mono tabular-nums text-[10px] font-medium", isUp ? "text-bull" : "text-bear")}>
+                  {formatPct(q.changePct)}
+                </span>
+                <span className="text-[9px] text-faint uppercase">Vol: {formatCompact(q.volume || 0)}</span>
+              </button>,
+              <span key={`sep-${sym}-${idx}`} className="text-line shrink-0 px-2">•</span>
+            ];
+          })}
+        </div>
+      </div>
+
       {/* Mobile drawer */}
       <div className={cn("fixed inset-0 z-[70] lg:hidden", !drawerOpen && "hidden")}>
         <button
@@ -521,15 +458,14 @@ export function TerminalWorkspace({
           aria-label="Close terminal menu"
           className="absolute inset-0 bg-black/60 backdrop-blur-sm"
           onClick={() => setDrawerOpen(false)}
-        >
-        </button>
+        />
         <aside
           ref={drawerRef}
           id="terminal-mobile-nav"
           role="dialog"
           aria-modal="true"
           aria-label="Terminal menu"
-          className="absolute inset-y-0 left-0 flex h-[100dvh] w-[min(290px,88vw)] flex-col overflow-hidden border-r border-line bg-[#07090b] pb-[env(safe-area-inset-bottom)] shadow-2xl"
+          className="absolute inset-y-0 left-0 flex h-[100dvh] w-[min(290px,88vw)] flex-col overflow-hidden border-r border-line bg-[#0B0F14] pb-[env(safe-area-inset-bottom)] shadow-2xl"
         >
           <div className="flex h-16 items-center justify-between gap-2 border-b border-line px-4">
             <BlackVantLogo variant="horizontal" showSubtitle={false} wordmarkClassName="text-sm" />
@@ -577,7 +513,7 @@ export function TerminalWorkspace({
                 <Link href="/pricing" onClick={() => setDrawerOpen(false)} className="flex min-h-[44px] items-center rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/[0.05] hover:text-fg">
                   Pricing
                 </Link>
-                <Link href="/login?next=/terminal" onClick={() => setDrawerOpen(false)} className="mt-2 flex min-h-[44px] items-center justify-center rounded-xl bg-mint px-3 py-2.5 text-sm font-semibold text-ink">
+                <Link href="/login?next=/terminal" onClick={() => setDrawerOpen(false)} className="mt-2 flex min-h-[44px] items-center justify-center rounded-xl bg-gold px-3 py-2.5 text-sm font-semibold text-ink">
                   Sign in
                 </Link>
               </>
@@ -603,17 +539,19 @@ export function TerminalWorkspace({
         </aside>
       </div>
 
-      {/* MAIN LAYOUT - proper flex structure, no fixed positioning overlaps */}
+      {/* ============================================================
+          MAIN LAYOUT - 3 Column Flex (Left Rail | Center | Right Panel)
+          ============================================================ */}
       <main id="main-content" className="flex-1 flex min-h-0 w-full overflow-hidden">
-        {/* Left Rail - Drawing Tools (in normal flex flow) */}
+        {/* Left Rail - Drawing Tools */}
         <TerminalToolsLeftRail activeTool={activeTool} onToolChange={setActiveTool} />
 
-        {/* Center Panel - Chart + Bottom Panels */}
-        <section className="flex-1 min-w-0 flex flex-col bg-[#030405] overflow-hidden" role="main" aria-label="Chart workspace">
+        {/* Center Panel - Chart + Bottom Dock */}
+        <section className="flex-1 min-w-0 flex flex-col bg-ink overflow-hidden" role="main" aria-label="Chart workspace">
           {analysis && (
             <>
               {/* Chart Header */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3 bg-[#050807] shrink-0">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 bg-panel/50 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="min-w-0">
                     <p className="label truncate">Price action · {analysis.timeframe}</p>
@@ -625,7 +563,7 @@ export function TerminalWorkspace({
                 <div className="flex items-center gap-2 shrink-0">
                   {loadingAnalysis && (
                     <span className="inline-flex items-center gap-2 text-xs text-muted">
-                      <span className="h-3.5 w-3.5 rounded-full border-2 border-white/20 border-t-mint animate-spin-slow" />
+                      <span className="h-3.5 w-3.5 rounded-full border-2 border-white/20 border-t-gold animate-spin-slow" />
                       Loading {timeframe}…
                     </span>
                   )}
@@ -642,7 +580,7 @@ export function TerminalWorkspace({
                 </div>
               </div>
 
-              {/* Chart Area - takes remaining height */}
+              {/* Chart Area */}
               <div className="flex-1 min-h-0 relative p-4 lg:p-6 overflow-hidden">
                 <TerminalChart
                   candles={analysis.candles}
@@ -663,8 +601,8 @@ export function TerminalWorkspace({
                 />
               </div>
 
-              {/* Bottom Dock: AI Signal + Analysis Tabs (Explainability / Indicator Dashboard) */}
-              <div className="border-t border-white/10 bg-[#050807] p-4 shrink-0">
+              {/* Bottom Dock: AI Signal + Analysis Tabs */}
+              <div className="border-t border-line bg-panel/50 p-4 shrink-0">
                 <div className="grid gap-4 lg:grid-cols-12">
                   {/* AI Signal & Risk Card */}
                   <TerminalAiSignalCard
@@ -685,7 +623,7 @@ export function TerminalWorkspace({
                             onClick={() => setAnalysisTab("explain")}
                             className={cn(
                               "rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap",
-                              analysisTab === "explain" ? "bg-mint text-ink" : "text-muted hover:text-fg hover:bg-white/[0.04]",
+                              analysisTab === "explain" ? "bg-gold text-ink" : "text-muted hover:text-fg hover:bg-panel/50",
                             )}
                           >
                             Explainability
@@ -697,7 +635,7 @@ export function TerminalWorkspace({
                             onClick={() => setAnalysisTab("indicators")}
                             className={cn(
                               "rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap",
-                              analysisTab === "indicators" ? "bg-mint text-ink" : "text-muted hover:text-fg hover:bg-white/[0.04]",
+                              analysisTab === "indicators" ? "bg-gold text-ink" : "text-muted hover:text-fg hover:bg-panel/50",
                             )}
                           >
                             Indicator Dashboard
@@ -727,14 +665,14 @@ export function TerminalWorkspace({
           {loadingAnalysis && (
             <div className="flex-1 grid place-items-center">
               <div className="text-center">
-                <div className="h-8 w-8 rounded-full border-2 border-white/20 border-t-mint animate-spin-slow mx-auto mb-4" />
+                <div className="h-8 w-8 rounded-full border-2 border-white/20 border-t-gold animate-spin-slow mx-auto mb-4" />
                 <p className="text-muted">Loading {timeframe} analysis for {symbol}…</p>
               </div>
             </div>
           )}
         </section>
 
-        {/* Right Panel - Watchlist & Detail (in normal flex flow) */}
+        {/* Right Panel - Watchlist & Detail */}
         <TerminalRightPanel
           activeSymbol={symbol}
           onSymbolChange={setSymbol}
@@ -745,16 +683,16 @@ export function TerminalWorkspace({
         />
       </main>
 
-      {/* AI Analyst Modal (placeholder) */}
+      {/* AI Analyst Modal */}
       {aiAnalystOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="AI Analyst">
-          <div className="w-full max-w-2xl rounded-2xl border border-white/10 bg-[#0d1117] p-6 shadow-2xl max-h-[80dvh] overflow-y-auto">
+          <div className="w-full max-w-2xl rounded-2xl border border-line bg-panel p-6 shadow-2xl max-h-[80dvh] overflow-y-auto">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="font-display text-xl font-bold text-white">Ask AI Analyst</h2>
+              <h2 className="font-display text-xl font-bold text-fg">Ask AI Analyst</h2>
               <button
                 type="button"
                 onClick={() => setAiAnalystOpen(false)}
-                className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-white/[0.03] text-muted hover:text-fg"
+                className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-panel/50 text-muted hover:text-fg"
                 aria-label="Close"
               >
                 <IconX className="h-5 w-5" />
@@ -766,7 +704,7 @@ export function TerminalWorkspace({
                 This uses BVsmart Analysis (5 BVcredit per message).
               </p>
               <textarea
-                className="w-full min-h-[120px] rounded-xl border border-line bg-ink px-4 py-3 text-sm text-fg placeholder:text-faint focus:border-mint/50 focus:outline-none resize-none"
+                className="w-full min-h-[120px] rounded-xl border border-line bg-ink px-4 py-3 text-sm text-fg placeholder:text-faint focus:border-gold/50 focus:outline-none resize-none"
                 placeholder="e.g., What's your view on BTCUSD given the current EMA alignment and RSI level?"
                 aria-label="Your question for the AI Analyst"
               />
