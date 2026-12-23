@@ -80,7 +80,7 @@ export function TerminalWorkspace({
   const [heatmapDrawerOpen, setHeatmapDrawerOpen] = useState(false);
   const [rightPanelDrawerOpen, setRightPanelDrawerOpen] = useState(false);
   const [symbol, setSymbol] = useState("BTCUSD");
-  const [timeframe, setTimeframe] = useState<"1m" | "5m" | "15m" | "1H" | "4H" | "1D">("15m");
+  const [timeframe, setTimeframe] = useState<"1m" | "5m" | "15m" | "1H" | "4H" | "1D">("1D");
   const [chartType, setChartType] = useState<"candles" | "line">("candles");
   const [showEma200, setShowEma200] = useState(false);
   const [dataMode, setDataMode] = useState<DataMode | null>(initialDataMode ?? null);
