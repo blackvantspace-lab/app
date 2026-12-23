@@ -40,22 +40,6 @@ const TerminalAiSignalCard = dynamic(
   }
 );
 
-const TerminalExplainability = dynamic(
-  () => import("@/components/terminal/TerminalExplainability").then((m) => m.TerminalExplainability),
-  {
-    ssr: false,
-    loading: () => <div className="card p-4 sm:p-5 animate-pulse space-y-3"><div className="h-4 w-1/3 bg-white/[0.04] rounded" /><div className="h-3 w-full bg-white/[0.04] rounded" /><div className="h-3 w-2/3 bg-white/[0.04] rounded" /></div>,
-  }
-);
-
-const TerminalIndicatorDashboard = dynamic(
-  () => import("@/components/terminal/TerminalIndicatorDashboard").then((m) => m.TerminalIndicatorDashboard),
-  {
-    ssr: false,
-    loading: () => <div className="card p-4 sm:p-5 animate-pulse space-y-3"><div className="h-4 w-1/3 bg-white/[0.04] rounded" /><div className="h-3 w-full bg-white/[0.04] rounded" /><div className="h-3 w-2/3 bg-white/[0.04] rounded" /></div>,
-  }
-);
-
 interface WatchlistItem {
   symbol: string;
   name: string;
@@ -106,7 +90,6 @@ export function TerminalWorkspace({
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [aiAnalystOpen, setAiAnalystOpen] = useState(false);
-  const [analysisTab, setAnalysisTab] = useState<"explain" | "indicators">("explain");
   const [liveTime, setLiveTime] = useState(() => new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" }));
 
   const headerRef = useRef<HTMLElement>(null);
@@ -601,56 +584,89 @@ export function TerminalWorkspace({
                 />
               </div>
 
-              {/* Bottom Dock: AI Signal + Analysis Tabs */}
-              <div className="border-t border-line bg-panel/50 p-4 shrink-0">
-                <div className="grid gap-4 lg:grid-cols-12">
-                  {/* AI Signal & Risk Card */}
-                  <TerminalAiSignalCard
-                    analysis={analysis}
-                    livePrice={liveQuote?.price ?? analysis.price}
-                    className="lg:col-span-5 h-full"
-                  />
-
-                  {/* Explainability / Indicator Dashboard Tabs */}
-                  <div className="lg:col-span-7 min-w-0 h-full">
-                    <div className="flex h-full">
-                      <div className="w-full h-full">
-                        <div className="flex gap-1 rounded-lg border border-line bg-ink/60 p-1 mb-3" role="tablist" aria-label="Analysis tabs">
-                          <button
-                            type="button"
-                            role="tab"
-                            aria-selected={analysisTab === "explain"}
-                            onClick={() => setAnalysisTab("explain")}
-                            className={cn(
-                              "rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap",
-                              analysisTab === "explain" ? "bg-gold text-ink" : "text-muted hover:text-fg hover:bg-panel/50",
-                            )}
-                          >
-                            Explainability
-                          </button>
-                          <button
-                            type="button"
-                            role="tab"
-                            aria-selected={analysisTab === "indicators"}
-                            onClick={() => setAnalysisTab("indicators")}
-                            className={cn(
-                              "rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap",
-                              analysisTab === "indicators" ? "bg-gold text-ink" : "text-muted hover:text-fg hover:bg-panel/50",
-                            )}
-                          >
-                            Indicator Dashboard
-                          </button>
-                        </div>
-                        <div className="h-[calc(100%-40px)] overflow-y-auto">
-                          {analysisTab === "explain" ? (
-                            <TerminalExplainability analysis={analysis} />
-                          ) : (
-                            <TerminalIndicatorDashboard analysis={analysis} />
+              {/* Bottom Dock: Compact Indicator Breakdown */}
+              <div className="border-t border-line bg-panel/50 p-3 shrink-0">
+                <div className="flex items-center justify-between gap-3 px-3 py-2">
+                  <h3 className="label">Indicator breakdown</h3>
+                  <span className="text-[10px] text-muted">{analysis.candles.length} candles · {analysis.timeframe}</span>
+                </div>
+                <div className="divide-y divide-white/[0.05]">
+                  {(() => {
+                    const a = analysis;
+                    const fmt = (v: number) => formatPrice(v, analysis.decimals, analysis.prefix);
+                    const last = analysis.candles[analysis.candles.length - 1];
+                    return [
+                      {
+                        name: "RSI (14)",
+                        value: a.indicators.rsi.toFixed(1),
+                        bias:
+                          a.indicators.rsi > 70
+                            ? "Bearish"
+                            : a.indicators.rsi < 30
+                              ? "Bullish"
+                              : "Neutral",
+                      },
+                      {
+                        name: "MACD (12,26,9)",
+                        value: a.indicators.macd.toFixed(2),
+                        bias: a.indicators.macdHist > 0 ? "Bullish" : "Bearish",
+                      },
+                      {
+                        name: "MACD Signal",
+                        value: a.indicators.macdSignal.toFixed(2),
+                        bias: a.indicators.macdHist < 0 ? "Bearish" : "Bullish",
+                      },
+                      {
+                        name: "MA 20",
+                        value: fmt(a.indicators.ema20),
+                        bias: last.close > a.indicators.ema20 ? "Above" : "Below",
+                      },
+                      {
+                        name: "MA 50",
+                        value: fmt(a.indicators.ema50),
+                        bias: last.close > a.indicators.ema50 ? "Above" : "Below",
+                      },
+                      {
+                        name: "Volume",
+                        value: formatCompact(last.volume ?? 0),
+                        bias:
+                          last.volume <
+                          (a.indicators.volumeAvg20 ?? last.volume ?? 1)
+                            ? "Low"
+                            : "High",
+                      },
+                    ];
+                  })().map((row) => (
+                    <div
+                      key={row.name}
+                      className="flex items-center justify-between gap-3 px-3 py-1.5"
+                    >
+                      <span className="text-xs text-muted">{row.name}</span>
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={cn(
+                            "flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold",
+                            row.bias === "Bullish"
+                              ? "border-bull/25 bg-bull/10 text-bull"
+                              : row.bias === "Bearish"
+                                ? "border-bear/25 bg-bear/10 text-bear"
+                                : row.bias === "Above"
+                                  ? "border-bull/25 bg-bull/10 text-bull"
+                                  : row.bias === "Below"
+                                    ? "border-bear/25 bg-bear/10 text-bear"
+                                    : row.bias === "Low"
+                                      ? "border-bear/25 bg-bear/10 text-bear"
+                                      : "border-white/10 bg-white/5 text-muted",
                           )}
-                        </div>
+                        >
+                          {row.bias}
+                        </span>
+                        <span className={cn("num text-xs font-semibold", row.bias === "Bullish" ? "text-bull" : row.bias === "Bearish" ? "text-bear" : "text-fg")}>
+                          {row.value}
+                        </span>
                       </div>
                     </div>
-                  </div>
+                  ))}
                 </div>
               </div>
             </>

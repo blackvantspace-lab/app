@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { cn, formatCompact, formatPct, formatPrice } from "@/lib/format";
 import { INSTRUMENTS } from "@/lib/instruments";
-import type { Instrument, Market, SignalType } from "@/lib/types";
+import type { Instrument, Market, SignalType, Analysis } from "@/lib/types";
 import { SignalBadge } from "@/components/SignalBadge";
 import { DataModeBadge } from "@/components/DataModeBadge";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
@@ -16,6 +16,15 @@ import {
   IconSettings,
   IconFilter,
 } from "@/components/Icons";
+import dynamic from "next/dynamic";
+
+const TerminalExplainability = dynamic(
+  () => import("@/components/terminal/TerminalExplainability").then((m) => m.TerminalExplainability),
+  {
+    ssr: false,
+    loading: () => <div className="card p-4 sm:p-5 animate-pulse space-y-3"><div className="h-4 w-1/3 bg-white/[0.04] rounded" /><div className="h-3 w-full bg-white/[0.04] rounded" /><div className="h-3 w-2/3 bg-white/[0.04] rounded" /></div>,
+  }
+);
 
 interface WatchlistItem {
   symbol: string;
@@ -275,6 +284,11 @@ export function TerminalRightPanel({
                       </div>
                     ))}
                   </div>
+                </div>
+
+                {/* Explainability */}
+                <div className="mt-4">
+                  <TerminalExplainability analysis={activeAnalysis as Analysis} />
                 </div>
 
                 {/* Ask AI Analyst */}

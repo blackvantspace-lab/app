@@ -240,21 +240,18 @@ export function TerminalChart({
           </g>
         ))}
 
-        {/* ===== WATERMARK: Emblem + Wordmark, very subtle ===== */}
+        {/* ===== WATERMARK: Large BV Emblem, very subtle ===== */}
         {watermark && (
-          <g opacity="0.045" pointerEvents="none">
-            {/* Centered in price pane */}
-            <text
-              x={padL + plotW / 2}
-              y={padT + priceH / 2 + 6}
-              textAnchor="middle"
-              fontSize="22"
-              fontWeight="700"
-              fill="currentColor"
-              style={{ fontFamily: "var(--font-display)", letterSpacing: "0.18em" }}
-            >
-              BLACKVANT
-            </text>
+          <g opacity="0.08" pointerEvents="none">
+            <image
+              href="/brand/blackvant-emblem-circle.png"
+              x={padL + plotW / 2 - 150}
+              y={padT + priceH / 2 - 150}
+              width={300}
+              height={300}
+              opacity="0.08"
+              style={{ pointerEvents: "none" }}
+            />
           </g>
         )}
 
