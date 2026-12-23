@@ -7,15 +7,31 @@ interface TerminalToolsLeftRailProps {
   onToolChange: (tool: string) => void;
 }
 
-const TOOLS = [
-  { id: "cursor", label: "Cursor / Crosshair", icon: CursorIcon },
-  { id: "crosshair", label: "Crosshair", icon: CrosshairIcon },
-  { id: "trend", label: "Trend Line", icon: TrendLineIcon },
-  { id: "horizontal", label: "Horizontal Line", icon: HorizontalLineIcon },
-  { id: "vertical", label: "Vertical Line", icon: VerticalLineIcon },
-  { id: "rectangle", label: "Rectangle", icon: RectangleIcon },
-  { id: "measure", label: "Measure", icon: MeasureIcon },
-  { id: "lock", label: "Lock / Delete Drawings", icon: LockIcon },
+// Grouped tools for visual separation
+const TOOL_GROUPS = [
+  {
+    label: "Navigate",
+    tools: [
+      { id: "cursor", label: "Cursor / Crosshair", icon: CursorIcon },
+      { id: "crosshair", label: "Crosshair", icon: CrosshairIcon },
+    ],
+  },
+  {
+    label: "Drawings",
+    tools: [
+      { id: "trend", label: "Trend Line", icon: TrendLineIcon },
+      { id: "horizontal", label: "Horizontal Line", icon: HorizontalLineIcon },
+      { id: "vertical", label: "Vertical Line", icon: VerticalLineIcon },
+      { id: "rectangle", label: "Rectangle", icon: RectangleIcon },
+    ],
+  },
+  {
+    label: "Measure & Manage",
+    tools: [
+      { id: "measure", label: "Measure", icon: MeasureIcon },
+      { id: "lock", label: "Lock / Delete Drawings", icon: LockIcon },
+    ],
+  },
 ] as const;
 
 function CursorIcon(props: React.SVGProps<SVGSVGElement>) {
@@ -101,31 +117,44 @@ export function TerminalToolsLeftRail({ activeTool, onToolChange }: TerminalTool
       aria-label="Chart drawing tools"
     >
       <nav className="flex-1 flex flex-col items-center gap-1 p-2 overflow-y-auto" role="toolbar">
-        {TOOLS.map((tool) => {
-          const isActive = activeTool === tool.id;
-          const Icon = tool.icon;
-          return (
-            <button
-              key={tool.id}
-              type="button"
-              role="button"
-              aria-pressed={isActive}
-              aria-label={tool.label}
-              onClick={() => onToolChange(tool.id)}
-              className={cn(
-                "relative grid h-10 w-10 place-items-center rounded-xl transition-colors",
-                isActive
-                  ? "bg-mint/15 text-mint ring-1 ring-mint/30"
-                  : "text-muted hover:text-fg hover:bg-white/[0.04]",
-              )}
-            >
-              <Icon className="h-5 w-5" />
-              {isActive && (
-                <span className="absolute -right-2 top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-mint" />
-              )}
-            </button>
-          );
-        })}
+        {TOOL_GROUPS.map((group, groupIdx) => (
+          <div key={group.label} className="w-full flex flex-col items-center gap-1">
+            {/* Group label */}
+            <span className="px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.15em] text-faint">
+              {group.label}
+            </span>
+            {group.tools.map((tool) => {
+              const isActive = activeTool === tool.id;
+              const Icon = tool.icon;
+              return (
+                <button
+                  key={tool.id}
+                  type="button"
+                  role="button"
+                  aria-pressed={isActive}
+                  aria-label={tool.label}
+                  onClick={() => onToolChange(tool.id)}
+                  className={cn(
+                    "relative grid h-10 w-10 place-items-center rounded-xl transition-all duration-150",
+                    isActive
+                      ? "bg-mint/15 text-mint ring-2 ring-mint/40 shadow-[0_0_0_1px_rgba(0,229,204,0.3)]"
+                      : "text-muted hover:text-fg hover:bg-white/[0.04]",
+                  )}
+                >
+                  <Icon className="h-5 w-5" />
+                  {/* Active indicator on right edge */}
+                  {isActive && (
+                    <span className="absolute right-0 top-1/2 -translate-y-1/2 h-6 w-0.5 bg-mint rounded-r-xl" />
+                  )}
+                </button>
+              );
+            })}
+            {/* Group separator */}
+            {groupIdx < TOOL_GROUPS.length - 1 && (
+              <div className="w-8 h-px bg-white/5 my-1" aria-hidden="true" />
+            )}
+          </div>
+        ))}
       </nav>
       <div className="border-t border-white/10 p-2">
         <button

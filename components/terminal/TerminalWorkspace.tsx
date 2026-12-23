@@ -637,7 +637,7 @@ export function TerminalWorkspace({
                   ema200={analysis.indicators.ema200 ? new Array(analysis.candles.length).fill(analysis.indicators.ema200) : undefined}
                   decimals={analysis.decimals}
                   prefix={analysis.prefix}
-                  height={520}
+                  height={560}
                   showEma200={showEma200}
                   watermark={true}
                   priceLines={{

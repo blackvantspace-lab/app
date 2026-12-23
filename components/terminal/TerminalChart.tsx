@@ -57,7 +57,7 @@ export function TerminalChart({
   ema200,
   decimals,
   prefix = "",
-  height = 520,
+  height = 560,
   showEma200 = false,
   watermark = true,
   signalMarkers = [],
@@ -67,12 +67,14 @@ export function TerminalChart({
   const n = candles.length;
 
   const geo = useMemo(() => {
-    const padL = 52;  // Increased left padding for VOLUME label and price labels
-    const padR = 82;
+    const padL = 60;
+    const padR = 84;
     const padT = 8;
     const padB = 24;
-    const volH = Math.round(height * 0.14);
-    const gap = 14;
+    // Volume pane: 20% of height, tight gap (4px)
+    const volRatio = 0.20;
+    const gap = 4;
+    const volH = Math.round(height * volRatio);
     const plotW = W - padL - padR;
     const priceH = height - padT - padB - volH - gap;
     const volTop = padT + priceH + gap;
@@ -95,6 +97,7 @@ export function TerminalChart({
     const x = (i: number) => padL + step * (i + 0.5);
     const y = (v: number) => padT + (1 - (v - min) / range) * priceH;
 
+    // 5 horizontal grid levels (6 divisions)
     const gridPrices = Array.from({ length: 5 }, (_, k) => min + (range * (k + 1)) / 6);
     const labelEvery = Math.max(1, Math.round(n / 6));
     const timeIdx: number[] = [];
@@ -180,9 +183,9 @@ export function TerminalChart({
 
   return (
     <div className="w-full">
-      {/* OHLC readout */}
-      <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[11px]">
-        <span className="num text-muted">
+      {/* OHLC readout - top left, tabular-nums */}
+      <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-[11px] font-mono tabular-nums">
+        <span className="text-muted">
           {isIntraday ? TIME_FMT.format(shown.time) : DATE_FMT.format(shown.time)} UTC
         </span>
         <span className="text-faint">O <span className="num text-fg">{formatPrice(shown.open, decimals, prefix)}</span></span>
@@ -202,15 +205,16 @@ export function TerminalChart({
         onMouseMove={handleMove}
         onMouseLeave={() => setHover(null)}
       >
-        {/* Background grid */}
+        {/* ===== BACKGROUND: Fine grid pattern (both horizontal + vertical) ===== */}
         <defs>
-          <pattern id="grid-pattern" width="56" height="56" patternUnits="userSpaceOnUse">
-            <path d="M 56 0 L 0 0 0 56" fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
+          <pattern id="grid-pattern" width="28" height="28" patternUnits="userSpaceOnUse">
+            <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(255,255,255,0.03)" strokeWidth="0.5" />
           </pattern>
         </defs>
         <rect x={padL} y={padT} width={plotW} height={priceH} fill="url(#grid-pattern)" />
+        <rect x={padL} y={volTop} width={plotW} height={volH} fill="url(#grid-pattern)" opacity="0.3" />
 
-        {/* Horizontal grid lines + price labels */}
+        {/* ===== HORIZONTAL GRID LINES + RIGHT AXIS PRICE LABELS ===== */}
         {gridPrices.map((p) => (
           <g key={p}>
             <line
@@ -218,41 +222,43 @@ export function TerminalChart({
               x2={padL + plotW}
               y1={y(p)}
               y2={y(p)}
-              stroke="rgba(255,255,255,0.055)"
-              strokeDasharray="3 4"
+              stroke="rgba(255,255,255,0.04)"
+              strokeWidth="0.5"
+              strokeDasharray="2 4"
             />
-            {Math.abs(y(p) - lastY) > 22 && (
-              <text
-                x={padL + plotW + 10}
-                y={y(p) + 3.5}
-                fontSize={10.5}
-                fill="#94a3b8"
-                style={{ fontFamily: "var(--font-mono)" }}
-              >
-                {formatPrice(p, ad, prefix)}
-              </text>
-            )}
+            {/* Right axis price label - colored by direction vs last close */}
+            <text
+              x={padL + plotW + 8}
+              y={y(p) + 3.5}
+              fontSize={10}
+              fill={p > last.close ? "#00e5cc" : p < last.close ? "#ff5c7a" : "#8b949e"}
+              fontWeight={p === gridPrices[2] ? 600 : 400}
+              style={{ fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}
+            >
+              {formatPrice(p, ad, prefix)}
+            </text>
           </g>
         ))}
 
-        {/* Watermark logo - clean text only, no circle background */}
+        {/* ===== WATERMARK: Emblem + Wordmark, very subtle ===== */}
         {watermark && (
-          <text
-            x={padL + plotW / 2}
-            y={padT + priceH / 2 + 4}
-            textAnchor="middle"
-            fontSize="24"
-            fontWeight="700"
-            fill="currentColor"
-            opacity="0.05"
-            style={{ fontFamily: "var(--font-display)", letterSpacing: "0.18em" }}
-            pointerEvents="none"
-          >
-            BLACKVANT
-          </text>
+          <g opacity="0.045" pointerEvents="none">
+            {/* Centered in price pane */}
+            <text
+              x={padL + plotW / 2}
+              y={padT + priceH / 2 + 6}
+              textAnchor="middle"
+              fontSize="22"
+              fontWeight="700"
+              fill="currentColor"
+              style={{ fontFamily: "var(--font-display)", letterSpacing: "0.18em" }}
+            >
+              BLACKVANT
+            </text>
+          </g>
         )}
 
-        {/* Volume bars */}
+        {/* ===== VOLUME PANE (tight below candles) ===== */}
         {candles.map((c, i) => {
           const h = Math.max(1, (c.volume / maxVol) * volH);
           const isUp = c.close >= c.open;
@@ -264,23 +270,23 @@ export function TerminalChart({
               width={bodyW}
               height={h}
               fill={isUp ? "#00e5cc" : "#ff5c7a"}
-              opacity={hover === i ? 0.75 : 0.28}
+              opacity={hover === i ? 0.85 : 0.22}
             />
           );
         })}
+        {/* VOLUME label - top-left of volume pane */}
         <text
-          x={padL - 4}
-          y={volTop - 5}
-          fontSize={9.5}
-          fill="#8b949e"
-          style={{ fontFamily: "var(--font-mono)" }}
-          letterSpacing="0.08em"
+          x={padL - 2}
+          y={volTop - 3}
+          fontSize={8.5}
+          fill="#7d8895"
+          style={{ fontFamily: "var(--font-mono)", letterSpacing: "0.1em", fontVariantNumeric: "tabular-nums" }}
           textAnchor="end"
         >
-          VOLUME
+          VOL
         </text>
 
-        {/* EMA overlays (clipped to the price plot area) */}
+        {/* ===== EMA OVERLAYS (clipped to price plot area) ===== */}
         <defs>
           <clipPath id="bv-price-clip">
             <rect x={padL} y={padT - 2} width={plotW} height={priceH + 4} />
@@ -291,32 +297,35 @@ export function TerminalChart({
             points={emaLine(ema20)}
             fill="none"
             stroke="#00e5cc"
-            strokeWidth={1.5}
-            strokeOpacity={0.9}
+            strokeWidth={1.4}
+            strokeOpacity={0.95}
             strokeLinejoin="round"
+            strokeLinecap="round"
           />
           <polyline
             points={emaLine(ema50)}
             fill="none"
             stroke="#e2c07d"
-            strokeWidth={1.5}
-            strokeOpacity={0.85}
+            strokeWidth={1.4}
+            strokeOpacity={0.9}
             strokeLinejoin="round"
+            strokeLinecap="round"
           />
           {showEma200 && ema200 && (
             <polyline
               points={emaLine(ema200)}
               fill="none"
               stroke="#8b7bff"
-              strokeWidth={1.3}
+              strokeWidth={1.2}
               strokeOpacity={0.75}
               strokeLinejoin="round"
+              strokeLinecap="round"
               strokeDasharray="6 4"
             />
           )}
         </g>
 
-        {/* Price lines (Entry, SL, TP) */}
+        {/* ===== PRICE LINES (Entry, SL, TP) ===== */}
         {priceLines && (
           <g clipPath="url(#bv-price-clip)">
             {priceLines.entry != null && (
@@ -327,15 +336,16 @@ export function TerminalChart({
                   y1={y(priceLines.entry)}
                   y2={y(priceLines.entry)}
                   stroke="#00e5cc"
-                  strokeWidth={1.5}
+                  strokeWidth={1.3}
                   strokeDasharray="4 4"
-                  opacity={0.8}
+                  opacity={0.85}
                 />
                 <text
                   x={padL + plotW + 6}
                   y={y(priceLines.entry) + 3.5}
-                  fontSize={10}
+                  fontSize={9.5}
                   fill="#00e5cc"
+                  fontWeight={600}
                   style={{ fontFamily: "var(--font-mono)" }}
                 >
                   Entry
@@ -350,15 +360,16 @@ export function TerminalChart({
                   y1={y(priceLines.stopLoss)}
                   y2={y(priceLines.stopLoss)}
                   stroke="#ff5c7a"
-                  strokeWidth={1.5}
+                  strokeWidth={1.3}
                   strokeDasharray="4 4"
-                  opacity={0.8}
+                  opacity={0.85}
                 />
                 <text
                   x={padL + plotW + 6}
                   y={y(priceLines.stopLoss) + 3.5}
-                  fontSize={10}
+                  fontSize={9.5}
                   fill="#ff5c7a"
+                  fontWeight={600}
                   style={{ fontFamily: "var(--font-mono)" }}
                 >
                   SL
@@ -373,15 +384,16 @@ export function TerminalChart({
                   y1={y(priceLines.takeProfit1)}
                   y2={y(priceLines.takeProfit1)}
                   stroke="#10b981"
-                  strokeWidth={1.5}
+                  strokeWidth={1.3}
                   strokeDasharray="4 4"
-                  opacity={0.8}
+                  opacity={0.85}
                 />
                 <text
                   x={padL + plotW + 6}
                   y={y(priceLines.takeProfit1) + 3.5}
-                  fontSize={10}
+                  fontSize={9.5}
                   fill="#10b981"
+                  fontWeight={600}
                   style={{ fontFamily: "var(--font-mono)" }}
                 >
                   TP1
@@ -396,15 +408,16 @@ export function TerminalChart({
                   y1={y(priceLines.takeProfit2)}
                   y2={y(priceLines.takeProfit2)}
                   stroke="#10b981"
-                  strokeWidth={1.5}
+                  strokeWidth={1.3}
                   strokeDasharray="8 4"
-                  opacity={0.6}
+                  opacity={0.65}
                 />
                 <text
                   x={padL + plotW + 6}
                   y={y(priceLines.takeProfit2) + 3.5}
-                  fontSize={10}
+                  fontSize={9.5}
                   fill="#10b981"
+                  fontWeight={600}
                   style={{ fontFamily: "var(--font-mono)" }}
                 >
                   TP2
@@ -414,7 +427,7 @@ export function TerminalChart({
           </g>
         )}
 
-        {/* Candles */}
+        {/* ===== CANDLESTICKS ===== */}
         {candles.map((c, i) => {
           const isUp = c.close >= c.open;
           const color = isUp ? "#00e5cc" : "#ff5c7a";
@@ -423,7 +436,7 @@ export function TerminalChart({
           const bottom = y(Math.min(c.open, c.close));
           const h = Math.max(1.1, bottom - top);
           return (
-            <g key={c.time} opacity={hover === null || hover === i ? 1 : 0.55}>
+            <g key={c.time} opacity={hover === null || hover === i ? 1 : 0.5}>
               <line x1={cx} x2={cx} y1={y(c.high)} y2={y(c.low)} stroke={color} strokeWidth={1.1} />
               <rect
                 x={cx - bodyW / 2}
@@ -431,13 +444,13 @@ export function TerminalChart({
                 width={bodyW}
                 height={h}
                 fill={isUp ? color : "#ff5c7a"}
-                rx={0.6}
+                rx={0.5}
               />
             </g>
           );
         })}
 
-        {/* Signal markers */}
+        {/* ===== SIGNAL MARKERS ===== */}
         {signalMarkers.map((marker, idx) => {
           const cx = x(
             candles.findIndex((c) => c.time >= marker.time)
@@ -449,15 +462,15 @@ export function TerminalChart({
           return (
             <g key={`signal-${idx}`} pointerEvents="none">
               <path
-                d={`M${cx} ${cy - 12} L${cx - 6} ${cy + 2} L${cx + 6} ${cy + 2} Z`}
+                d={`M${cx} ${cy - 10} L${cx - 5} ${cy + 2} L${cx + 5} ${cy + 2} Z`}
                 fill={isBuy ? "#00e5cc" : isSell ? "#ff5c7a" : "#e2c07d"}
-                opacity={0.9}
+                opacity={0.95}
               />
               <text
                 x={cx}
-                y={cy - 16}
+                y={cy - 14}
                 textAnchor="middle"
-                fontSize={9}
+                fontSize={8.5}
                 fontWeight={600}
                 fill={isBuy ? "#00e5cc" : isSell ? "#ff5c7a" : "#e2c07d"}
                 style={{ fontFamily: "var(--font-mono)" }}
@@ -468,7 +481,7 @@ export function TerminalChart({
           );
         })}
 
-        {/* Last price line */}
+        {/* ===== LAST PRICE LINE + LABEL ===== */}
         <line
           x1={padL}
           x2={padL + plotW}
@@ -477,39 +490,39 @@ export function TerminalChart({
           stroke={lastUp ? "#00e5cc" : "#ff5c7a"}
           strokeWidth={1}
           strokeDasharray="4 4"
-          opacity={0.75}
+          opacity={0.8}
         />
         <g transform={`translate(${padL + plotW + 4}, ${chipY})`}>
-          <rect width={labelW} height={19} rx={4} fill={lastUp ? "#00e5cc" : "#ff5c7a"} />
+          <rect width={labelW} height={18} rx={3} fill={lastUp ? "#00e5cc" : "#ff5c7a"} />
           <text
             x={labelW / 2}
-            y={13}
+            y={12.5}
             textAnchor="middle"
-            fontSize={10.5}
+            fontSize={10}
             fontWeight={700}
             fill="#030405"
-            style={{ fontFamily: "var(--font-mono)" }}
+            style={{ fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}
           >
             {lastLabel}
           </text>
         </g>
 
-        {/* Time labels */}
+        {/* ===== TIME LABELS (bottom axis) ===== */}
         {timeIdx.map((i) => (
           <text
             key={`t-${i}`}
             x={x(i)}
-            y={height - 6}
+            y={height - 5}
             textAnchor="middle"
-            fontSize={10}
-            fill="#8b949e"
-            style={{ fontFamily: "var(--font-mono)" }}
+            fontSize={9.5}
+            fill="#7d8895"
+            style={{ fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}
           >
             {isIntraday ? TIME_FMT.format(candles[i].time) : DATE_FMT.format(candles[i].time)}
           </text>
         ))}
 
-        {/* Crosshair */}
+        {/* ===== CROSSHAIR ===== */}
         {hover !== null && hover < n && (
           <g pointerEvents="none">
             <line
@@ -517,36 +530,38 @@ export function TerminalChart({
               x2={x(hover)}
               y1={padT}
               y2={height - padB}
-              stroke="rgba(255,255,255,0.28)"
-              strokeDasharray="3 3"
+              stroke="rgba(255,255,255,0.25)"
+              strokeWidth={0.5}
+              strokeDasharray="2 3"
             />
             <line
               x1={padL}
               x2={padL + plotW}
               y1={y(candles[hover].close)}
               y2={y(candles[hover].close)}
-              stroke="rgba(255,255,255,0.18)"
-              strokeDasharray="3 3"
+              stroke="rgba(255,255,255,0.15)"
+              strokeWidth={0.5}
+              strokeDasharray="2 3"
             />
-            <circle cx={x(hover)} cy={y(candles[hover].close)} r={3} fill="#fff" />
+            <circle cx={x(hover)} cy={y(candles[hover].close)} r={2.5} fill="#fff" opacity={0.9} />
           </g>
         )}
       </svg>
 
-      {/* Legend */}
-      <div className="mt-2 flex flex-wrap items-center gap-5 px-1 text-[11px] text-muted">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4 rounded bg-mint" /> EMA 20
+      {/* ===== BOTTOM LEGEND: EMA indicators ===== */}
+      <div className="mt-1.5 flex flex-wrap items-center gap-4 px-1 text-[10px] text-muted font-mono tabular-nums">
+        <span className="inline-flex items-center gap-1">
+          <span className="h-0.5 w-3.5 rounded bg-mint" /> EMA 20
         </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4 rounded bg-amber" /> EMA 50
+        <span className="inline-flex items-center gap-1">
+          <span className="h-0.5 w-3.5 rounded bg-amber" /> EMA 50
         </span>
         {showEma200 && (
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-0.5 w-4 rounded bg-violet" style={{ borderRadius: "2px" }} /> EMA 200
+          <span className="inline-flex items-center gap-1">
+            <span className="h-0.5 w-3.5 rounded bg-violet" style={{ borderRadius: "1px" }} /> EMA 200
           </span>
         )}
-        <span className="ml-auto hidden text-faint sm:inline">Hover the chart to inspect candles</span>
+        <span className="ml-auto hidden text-faint sm:inline">Hover for crosshair</span>
       </div>
     </div>
   );
