@@ -1,7 +1,7 @@
-import { TerminalShell } from "@/components/terminal/TerminalShell";
 import { createClient } from "@/lib/supabase/server";
 import { displayName, getProfile, getUser, isAdminUser } from "@/lib/auth/session";
 import { getQuote } from "@/lib/market";
+import { TerminalWorkspace } from "@/components/terminal/TerminalWorkspace";
 
 export default async function TerminalLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
@@ -27,15 +27,13 @@ export default async function TerminalLayout({ children }: { children: React.Rea
   }
 
   return (
-    <TerminalShell
+    <TerminalWorkspace
       isAuthenticated={!!user}
       name={name}
       email={email}
       credits={credits}
       isAdmin={isAdmin}
       initialDataMode={initialQuote?.dataMode ?? "demo"}
-    >
-      {children}
-    </TerminalShell>
+    />
   );
 }
