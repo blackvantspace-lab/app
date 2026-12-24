@@ -1,26 +1,37 @@
 /**
  * BlackVant AI provider layer — white-label "BVsmart AI" in the UI.
  *
- * Two supported surfaces:
+ * Tiered model router (see lib/ai/router.ts for the failover loop):
  *
- * 1. Gemini — selected when the API key starts with "AQ." or when
- *    AI_BASE_URL points at generativelanguage.googleapis.com.
- *    "AQ." keys are rejected by Gemini's OpenAI-compatible surface
- *    (`/v1beta/openai/...`): that surface only authenticates via
- *    `Authorization: Bearer` and answers "Missing or invalid Authorization
- *    header" when given `x-goog-api-key` alone. Gemini keys must therefore
- *    be sent as `x-goog-api-key` on the native generativeLanguage API
- *    (`/v1beta/models/{model}:generateContent`). No `Authorization: Bearer`
- *    header is ever sent on that path.
+ *   Tier 1 — Gemini (primary): AI_PROVIDER_PRIMARY, GEMINI_BASE_URL,
+ *           GEMINI_MODEL, GEMINI_API_KEY; falls back to the legacy
+ *           AI_BASE_URL / AI_MODEL / AI_API_KEY when the GEMINI_* vars
+ *           are absent.
+ *   Tier 2 — Groq (secondary): GROQ_BASE_URL, GROQ_MODEL, GROQ_API_KEY.
+ *   Tier 3 — DeepSeek (optional): DEEPSEEK_BASE_URL, DEEPSEEK_MODEL,
+ *           DEEPSEEK_API_KEY. The tier is skipped entirely when the key
+ *           is empty/missing.
  *
- * 2. Any other provider (DeepSeek, Groq, OpenRouter, …) — OpenAI-compatible
- *    `/chat/completions` authenticated with `Authorization: Bearer <key>`.
+ * Auth header rules (exactly one header is ever sent per call):
  *
- * Vendor names never reach the UI (the chat labels itself "BVsmart AI") and
- * the system prompt instructs the model to do the same.
+ * - Gemini surfaces — key starts with "AQ." or the base URL contains
+ *   generativelanguage.googleapis.com — authenticate with the
+ *   `x-goog-api-key` header on the native generativeLanguage API
+ *   (`/v1beta/models/{model}:generateContent`). The OpenAI-compatible
+ *   surface rejects "AQ." keys via `Authorization: Bearer` ("Missing or
+ *   invalid Authorization header"), and `x-goog-api-key` is never paired
+ *   with Bearer here.
+ * - Groq & DeepSeek (and any other OpenAI-compatible endpoint) use
+ *   `/chat/completions` with `Authorization: Bearer <key>`.
+ *
+ * Vendor names never reach the UI (the chat labels itself "BVsmart AI")
+ * and the system prompt instructs the model to do the same. Provider
+ * names are for server logs and the ai_usage table only.
  */
 
 export const AI_LABEL = "BVsmart AI";
+
+export type AiProviderName = "gemini" | "groq" | "deepseek";
 
 export class AiProviderError extends Error {
   readonly status?: number;
@@ -31,47 +42,94 @@ export class AiProviderError extends Error {
   }
 }
 
-export interface AiProviderConfig {
-  provider: string;
-  /** Normalized base URL without trailing slash ("" → default endpoint). */
+/** One router tier. */
+export interface AiTier {
+  name: AiProviderName;
+  /** Normalized base URL without trailing slash. */
   baseUrl: string;
   model: string;
   apiKey: string;
-  /** True when the key must travel in `x-goog-api-key` (Gemini surfaces). */
+  /** True when the tier must authenticate with `x-goog-api-key` (Gemini surfaces). */
   useGoogApiKeyHeader: boolean;
 }
 
-export function getAiProviderConfig(): AiProviderConfig {
-  const apiKey = (process.env.AI_API_KEY ?? process.env.OPENAI_API_KEY ?? "").trim();
-  const baseUrl = (process.env.AI_BASE_URL ?? "").trim().replace(/\/+$/, "");
-  const model = (process.env.AI_MODEL ?? "").trim();
-  const provider = (process.env.AI_PROVIDER ?? "").trim().toLowerCase();
+/** A tier plus whether its env requirements are satisfied. */
+type ResolvedTier = AiTier & { configured: boolean };
 
-  // Format-specific rules (take precedence over URL-matching):
-  // - Keys starting with "AIza" (classic Google API key format) always use
-  //   Authorization: Bearer, even if the base URL points at Gemini.
-  // - Keys starting with "AQ." always use the native x-goog-api-key header on
-  //   the generativelanguage endpoint (the OpenAI-compatible surface rejects
-  //   Bearer and returns "Missing or invalid Authorization header").
-  const isAQ = apiKey.startsWith("AQ.");
-  const isLegacyGoogle = apiKey.startsWith("AIza");
-  const useGoogApiKeyHeader =
-    !isLegacyGoogle && (isAQ || baseUrl.includes("generativelanguage.googleapis.com") || provider === "gemini");
+const env = (name: string): string => (process.env[name] ?? "").trim();
 
+const GOOGLE_AI_ORIGIN = "https://generativelanguage.googleapis.com";
+
+/** Native generativeLanguage origin derived from a (possibly OpenAI-compatible) base URL. */
+function geminiOrigin(baseUrl: string): string {
+  if (!baseUrl.includes("generativelanguage.googleapis.com")) return GOOGLE_AI_ORIGIN;
+  const cut = baseUrl.search(/\/v1beta/);
+  return cut > 0 ? baseUrl.slice(0, cut) : GOOGLE_AI_ORIGIN;
+}
+
+/**
+ * Tier 1 — Gemini. Configured when a key + model resolve from the
+ * GEMINI_* vars or the legacy AI_* fallback. "AQ." keys (or any
+ * generativelanguage base URL) always use the x-goog-api-key header.
+ */
+function geminiTier(): ResolvedTier {
+  const apiKey = env("GEMINI_API_KEY") || env("AI_API_KEY");
+  const baseUrl = env("GEMINI_BASE_URL") || env("AI_BASE_URL");
+  const model = env("GEMINI_MODEL") || env("AI_MODEL");
   return {
-    provider: provider || (useGoogApiKeyHeader ? "gemini" : "openai"),
-    baseUrl,
+    name: "gemini",
+    baseUrl: baseUrl.replace(/\/+$/, ""),
     model,
     apiKey,
-    useGoogApiKeyHeader,
+    configured: Boolean(apiKey && model),
+    useGoogApiKeyHeader: apiKey.startsWith("AQ.") || baseUrl.includes("generativelanguage.googleapis.com"),
   };
 }
-// Safety: only one auth header is ever sent per call — the Gemini path
-// uses x-goog-api-key exclusively, the OpenAI-compatible path uses
-// Authorization: Bearer exclusively. No overlap.
+
+/** Tier 2 — Groq (OpenAI-compatible, Bearer). Skipped when the key is missing. */
+function groqTier(): ResolvedTier {
+  const apiKey = env("GROQ_API_KEY");
+  return {
+    name: "groq",
+    baseUrl: (env("GROQ_BASE_URL") || "https://api.groq.com/openai/v1").replace(/\/+$/, ""),
+    model: env("GROQ_MODEL") || "llama-3.3-70b-versatile",
+    apiKey,
+    configured: Boolean(apiKey),
+    useGoogApiKeyHeader: false,
+  };
+}
+
+/** Tier 3 — DeepSeek (optional, OpenAI-compatible, Bearer). Skipped when the key is empty/missing. */
+function deepseekTier(): ResolvedTier {
+  const apiKey = env("DEEPSEEK_API_KEY");
+  return {
+    name: "deepseek",
+    baseUrl: (env("DEEPSEEK_BASE_URL") || "https://api.deepseek.com/v1").replace(/\/+$/, ""),
+    model: env("DEEPSEEK_MODEL") || "deepseek-chat",
+    apiKey,
+    configured: Boolean(apiKey),
+    useGoogApiKeyHeader: false,
+  };
+}
+
+/**
+ * Configured tiers in failover order. Default order is Gemini → Groq →
+ * DeepSeek; when AI_PROVIDER_PRIMARY names a configured tier, that tier
+ * moves to the front.
+ */
+export function getAiTiers(): AiTier[] {
+  const tiers: AiTier[] = [geminiTier(), groqTier(), deepseekTier()].filter((t) => t.configured);
+  const primary = env("AI_PROVIDER_PRIMARY").toLowerCase();
+  if (primary === "groq" || primary === "deepseek") {
+    const i = tiers.findIndex((t) => t.name === primary);
+    if (i > 0) tiers.unshift(...tiers.splice(i, 1));
+  }
+  return tiers;
+}
+
+/** True when at least one router tier can serve a request. */
 export function isAiConfigured(): boolean {
-  const c = getAiProviderConfig();
-  return c.apiKey.length > 0 && c.model.length > 0;
+  return getAiTiers().length > 0;
 }
 
 const AI_TIMEOUT_MS = 45_000;
@@ -95,16 +153,12 @@ async function readErrorDetail(res: Response): Promise<string> {
   }
 }
 
-/** Native Gemini: POST /v1beta/models/{model}:generateContent (x-goog-api-key). */
-async function chatGemini(system: string, user: string): Promise<string> {
-  const c = getAiProviderConfig();
-  const origin = c.baseUrl.includes("generativelanguage.googleapis.com")
-    ? c.baseUrl.split("/v1beta")[0]
-    : "https://generativelanguage.googleapis.com";
-  const url = `${origin}/v1beta/models/${encodeURIComponent(c.model)}:generateContent`;
+/** Native Gemini: POST /v1beta/models/{model}:generateContent (x-goog-api-key only). */
+export async function callGeminiTier(tier: AiTier, system: string, user: string): Promise<string> {
+  const url = `${geminiOrigin(tier.baseUrl)}/v1beta/models/${encodeURIComponent(tier.model)}:generateContent`;
   const res = await fetch(url, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": c.apiKey },
+    headers: { "content-type": "application/json", "x-goog-api-key": tier.apiKey },
     signal: AbortSignal.timeout(AI_TIMEOUT_MS),
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: system }] },
@@ -127,16 +181,15 @@ async function chatGemini(system: string, user: string): Promise<string> {
   return text;
 }
 
-/** OpenAI-compatible: POST {base}/chat/completions (Authorization: Bearer). */
-async function chatOpenAiCompatible(system: string, user: string): Promise<string> {
-  const c = getAiProviderConfig();
-  const base = c.baseUrl || "https://api.openai.com/v1";
+/** OpenAI-compatible: POST {base}/chat/completions (Authorization: Bearer only). */
+export async function callOpenAiCompatibleTier(tier: AiTier, system: string, user: string): Promise<string> {
+  const base = tier.baseUrl || "https://api.openai.com/v1";
   const res = await fetch(`${base}/chat/completions`, {
     method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${c.apiKey}` },
+    headers: { "content-type": "application/json", authorization: `Bearer ${tier.apiKey}` },
     signal: AbortSignal.timeout(AI_TIMEOUT_MS),
     body: JSON.stringify({
-      model: c.model,
+      model: tier.model,
       temperature: TEMPERATURE,
       max_tokens: MAX_OUTPUT_TOKENS,
       messages: [
@@ -157,15 +210,7 @@ async function chatOpenAiCompatible(system: string, user: string): Promise<strin
   return text;
 }
 
-/**
- * One chat completion.
- *
- * Throws `AiProviderError` on HTTP errors, timeouts or empty replies. Error
- * messages are for server logs — routes must reply to clients with a generic
- * message (white-label).
- */
-export async function aiChat(system: string, user: string): Promise<string> {
-  const c = getAiProviderConfig();
-  if (!c.apiKey || !c.model) throw new AiProviderError("AI is not configured");
-  return c.useGoogApiKeyHeader ? chatGemini(system, user) : chatOpenAiCompatible(system, user);
+/** Dispatch one chat completion to the tier's surface (Gemini-native vs OpenAI-compatible). */
+export function callTier(tier: AiTier, system: string, user: string): Promise<string> {
+  return tier.useGoogApiKeyHeader ? callGeminiTier(tier, system, user) : callOpenAiCompatibleTier(tier, system, user);
 }

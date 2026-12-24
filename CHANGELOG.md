@@ -1,3 +1,17 @@
+## v0.2.1 - 2026-12-24 — AI model router: Gemini primary → Groq failover → optional DeepSeek
+
+### ✅ Completed Features
+- **Tiered AI router** (`lib/ai/router.ts` + `lib/ai/provider.ts`): `/api/ai` now answers through configured tiers in failover order — Tier 1 Gemini (`AI_PROVIDER_PRIMARY`, `GEMINI_*`, falling back to legacy `AI_BASE_URL`/`AI_MODEL`/`AI_API_KEY`), Tier 2 Groq (`GROQ_*`), Tier 3 DeepSeek (optional; skipped safely when `DEEPSEEK_API_KEY` is empty/missing).
+- **Auth header rules**: Gemini surfaces (keys starting with `AQ.` or any `generativelanguage.googleapis.com` base URL) authenticate exclusively with `x-goog-api-key` on the native `:generateContent` endpoint — never `Authorization: Bearer`; Groq & DeepSeek use `Authorization: Bearer` on the OpenAI-compatible `/chat/completions` surface.
+- **Failover + cooldown**: 429/5xx/timeout/auth failures move the request to the next tier; failing providers enter a server-side cooldown (60s rate-limit, 30s server error, 5min auth) so they are not spammed. Success clears the cooldown.
+- **Refund safety net unchanged**: when every tier fails the router throws, the route refunds the 5 BVcredit debit via the idempotent `refund:<requestId>` credit and now also records the attempt in `ai_usage` (`status='refunded'`, or `'failed'` if the refund could not be confirmed).
+- **ai_usage router logging**: success rows now record `provider`, `model`, `failover_from`, `latency_ms`, `request_id`, `ledger_id`, `data_mode`, `status='ok'` via `record_ai_usage` v2; the route falls back to the classic signature when the DB has not been migrated yet.
+- **Verification**: `npx tsc --noEmit` and `npm run build` pass.
+
+### 📦 Changes
+- Added `lib/ai/router.ts` and `supabase/migrations/20261224120000_ai_usage_router_fields.sql` (**pending apply** — `supabase db push`; additive only, no wallet/affiliate/admin RPC changes).
+- Modified `lib/ai/provider.ts` (tier resolution + per-tier calls), `lib/ai.ts` (`llmReply` returns routing metadata), `app/api/ai/route.ts` (router call + full usage recording), `.env.example` (new router env names).
+
 ## v0.2.0 - 2026-12-24 — Task B1: Unit economics, non-withdrawable BVcredit & affiliate rules
 
 ### ✅ Completed Features

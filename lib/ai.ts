@@ -2,14 +2,15 @@ import { formatPct, formatPrice, MARKET_LABEL, SIGNAL_LABELS } from "./format";
 import { findInstruments } from "./instruments";
 import { getAllAnalyses } from "./providers";
 import type { Analysis } from "./types";
-import { aiChat } from "./ai/provider";
+import { aiChatRouted, type AiRouterResult } from "./ai/router";
 
 /**
  * BlackVant AI Analyst — marketed white-label as "BVsmart AI".
  *
- * - If an AI key/model is configured (see lib/ai/provider.ts), the question
- *   is answered by that LLM using fresh engine output as ground-truth
- *   context. Auth header selection (x-goog-api-key vs Bearer) lives there.
+ * - If any AI tier is configured (see lib/ai/provider.ts + lib/ai/router.ts),
+ *   the question is answered by that LLM using fresh engine output as
+ *   ground-truth context, with server-side failover Gemini → Groq → DeepSeek.
+ *   Auth header selection (x-goog-api-key vs Bearer) lives in provider.ts.
  * - Otherwise a built-in rules-based analyst composes the answer directly
  *   from the BlackVant engine, so the feature works with zero API keys.
  */
@@ -137,12 +138,16 @@ export async function buildContextBundle(message: string): Promise<AiContextBund
 }
 
 /**
- * Ask the configured LLM (see lib/ai/provider.ts for endpoint/header logic).
- * Throws `AiProviderError` on any provider failure — the caller is
+ * Ask the AI model router (see lib/ai/router.ts for tier/failover logic and
+ * lib/ai/provider.ts for endpoint/header rules). Returns the reply plus the
+ * routing metadata (provider, model, failover_from, latency) that the route
+ * records in ai_usage.
+ *
+ * Throws `AiRouterError` when every configured tier failed — the caller is
  * responsible for refunding the charge when this throws.
  */
-export async function llmReply(message: string, context: string): Promise<string> {
-  return aiChat(
+export async function llmReply(message: string, context: string): Promise<AiRouterResult> {
+  return aiChatRouted(
     SYSTEM_PROMPT,
     `MARKET CONTEXT (from the BlackVant engine):\n${context}\n\nUser question: ${message}`,
   );
