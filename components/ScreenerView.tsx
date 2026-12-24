@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useActionState } from "react";
 import { cn, formatPct, formatPrice, formatUpdatedTime, MARKET_LABEL, SIGNAL_LABELS } from "@/lib/format";
 import type { DataMode, Levels, Market, SignalType, TradePlan } from "@/lib/types";
 import { DataModeBadge } from "./DataModeBadge";
 import { IconArrow, IconSearch } from "./Icons";
 import { SignalBadge } from "./SignalBadge";
+import { exportScreenerCsvAction, type ExportState, type ScreenerCsvRow } from "@/lib/members/actions";
 
 export interface ScreenerItem {
   symbol: string;
@@ -18,13 +19,15 @@ export interface ScreenerItem {
   prefix: string;
   source: string;
   dataMode: DataMode;
-  signal: SignalType;
-  score: number;
-  confidence: number;
-  rsi: number;
-  levels: Levels;
-  plan: TradePlan;
   updatedAt?: number;
+  /** Locked (preview) rows carry price data only — no engine output. */
+  locked?: boolean;
+  signal?: SignalType;
+  score?: number;
+  confidence?: number;
+  rsi?: number;
+  levels?: Levels;
+  plan?: TradePlan;
 }
 
 type MarketTab = Market | "all";
@@ -57,41 +60,116 @@ const SORTS: Array<{ key: SortKey; label: string }> = [
   { key: "symbol", label: "Symbol A–Z" },
 ];
 
-export function ScreenerView({ items }: { items: ScreenerItem[] }) {
+interface ScreenerViewProps {
+  items: ScreenerItem[];
+  /** True when the member's Analysis Wallet is below the full-view cost. */
+  locked?: boolean;
+  /** feature_pricing.screener_full cost (BVcredit) — shown on the unlock card. */
+  unlockCost?: number;
+  /** Current BVsmart Analysis Wallet balance (BVcredit). */
+  balance?: number;
+  /** Market breadth counts for the free teaser (locked mode). */
+  breadth?: Record<SignalType, number>;
+  /** Total catalog size for the footer ("Showing X of N instruments"). */
+  totalCount?: number;
+  /** feature_pricing.screener_export cost (BVcredit) — shown on the export button. */
+  exportCost?: number;
+}
+
+function buildCsv(rows: ScreenerCsvRow[]) {
+  const header = ["Symbol", "Name", "Market", "Price", "ChangePct", "Signal", "Score", "Confidence", "RSI", "Support", "Resistance", "PlanDirection"];
+  const lines = rows.map((i) =>
+    [
+      i.symbol,
+      `"${i.name.replace(/"/g, '""')}"`,
+      i.market,
+      i.price,
+      i.changePct,
+      i.signal,
+      i.score,
+      i.confidence,
+      i.rsi.toFixed(1),
+      i.support,
+      i.resistance,
+      i.planDirection,
+    ].join(","),
+  );
+  const blob = new Blob([[header.join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "blackvant-screener.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+export function ScreenerView({
+  items,
+  locked = false,
+  unlockCost = 5,
+  balance = 0,
+  breadth,
+  totalCount,
+  exportCost = 10,
+}: ScreenerViewProps) {
   const [market, setMarket] = useState<MarketTab>("all");
   const [signal, setSignal] = useState<SignalFilter>("ALL");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortKey>("score_desc");
+  const [exportId, setExportId] = useState("");
 
-  const counts = useMemo(() => {
+  const [exportState, exportAction, exportPending] = useActionState<ExportState, FormData>(
+    exportScreenerCsvAction,
+    {},
+  );
+
+  // Per-attempt export nonce: retries of the same click never double-charge;
+  // a fresh nonce is issued after every successful export.
+  useEffect(() => {
+    setExportId(crypto.randomUUID());
+  }, []);
+  useEffect(() => {
+    if (exportState.rows?.length) {
+      buildCsv(exportState.rows);
+      setExportId(crypto.randomUUID());
+    }
+  }, [exportState]);
+
+  const counts = useMemo<Record<SignalType, number>>(() => {
+    if (breadth) return breadth;
     const base: Record<SignalType, number> = { STRONG_BUY: 0, BUY: 0, NEUTRAL: 0, SELL: 0, STRONG_SELL: 0 };
-    for (const i of items) base[i.signal] += 1;
+    for (const i of items) if (i.signal) base[i.signal] += 1;
     return base;
-  }, [items]);
+  }, [items, breadth]);
 
   const top = useMemo(() => {
-    if (!items.length) return null;
-    return [...items].sort((a, b) => Math.abs(b.score) - Math.abs(a.score))[0];
-  }, [items]);
+    if (locked || !items.length) return null;
+    const scored = items.filter((i) => typeof i.score === "number");
+    if (!scored.length) return null;
+    return [...scored].sort((a, b) => Math.abs(b.score!) - Math.abs(a.score!))[0];
+  }, [items, locked]);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = items.filter((i) => {
       if (market !== "all" && i.market !== market) return false;
-      if (signal !== "ALL" && i.signal !== signal) return false;
+      if (!locked && signal !== "ALL" && i.signal !== signal) return false;
       if (q && !i.symbol.toLowerCase().includes(q) && !i.name.toLowerCase().includes(q)) return false;
       return true;
     });
+    if (locked) return list; // Preview rows carry no score/confidence — keep catalog order.
     const sorted = [...list];
     switch (sort) {
       case "score_desc":
-        sorted.sort((a, b) => b.score - a.score);
+        sorted.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
         break;
       case "score_asc":
-        sorted.sort((a, b) => a.score - b.score);
+        sorted.sort((a, b) => (a.score ?? 0) - (b.score ?? 0));
         break;
       case "confidence":
-        sorted.sort((a, b) => b.confidence - a.confidence);
+        sorted.sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0));
         break;
       case "gainers":
         sorted.sort((a, b) => b.changePct - a.changePct);
@@ -104,45 +182,34 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
         break;
     }
     return sorted;
-  }, [items, market, signal, query, sort]);
+  }, [items, market, signal, query, sort, locked]);
 
-  function exportCsv() {
-    const header = ["Symbol", "Name", "Market", "Price", "ChangePct", "Signal", "Score", "Confidence", "RSI", "Support", "Resistance", "PlanDirection"];
-    const lines = visible.map((i) =>
-      [
-        i.symbol,
-        `"${i.name.replace(/"/g, '""')}"`,
-        i.market,
-        i.price,
-        i.changePct,
-        i.signal,
-        i.score,
-        i.confidence,
-        i.rsi.toFixed(1),
-        i.levels.support,
-        i.levels.resistance,
-        i.plan.direction,
-      ].join(","),
-    );
-    const blob = new Blob([[header.join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "blackvant-screener.csv";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  }
-
-    const updatedAt = items.reduce((latest, item) => Math.max(latest, item.updatedAt ?? 0), 0);
+  const updatedAt = items.reduce((latest, item) => Math.max(latest, item.updatedAt ?? 0), 0);
+  const total = totalCount ?? items.length;
 
   return (
     <div>
-      {/* Signal summary tiles */}
+      {/* Signal summary tiles — free Market Breadth teaser */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {SIGNALS.map((s) => {
-          const active = signal === s;
+          const active = !locked && signal === s;
+          const tile = (
+            <>
+              <div className="flex items-center gap-2">
+                <span className={cn("h-2 w-2 rounded-full", SIGNAL_TILE[s].dot)} />
+                <span className="text-xs font-semibold tracking-wide text-muted uppercase">{SIGNAL_LABELS[s]}</span>
+              </div>
+              <p className="num mt-2.5 font-display text-3xl font-bold text-white">{counts[s]}</p>
+              <p className="mt-1 text-[11px] text-faint">instruments</p>
+            </>
+          );
+          if (locked) {
+            return (
+              <div key={s} className="card p-4 text-left sm:p-5" title="Market breadth — free teaser">
+                {tile}
+              </div>
+            );
+          }
           return (
             <button
               key={s}
@@ -154,40 +221,71 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
                 active ? SIGNAL_TILE[s].active : "hover:border-white/20",
               )}
             >
-              <div className="flex items-center gap-2">
-                <span className={cn("h-2 w-2 rounded-full", SIGNAL_TILE[s].dot)} />
-                <span className="text-xs font-semibold tracking-wide text-muted uppercase">{SIGNAL_LABELS[s]}</span>
-              </div>
-              <p className="num mt-2.5 font-display text-3xl font-bold text-white">{counts[s]}</p>
-              <p className="mt-1 text-[11px] text-faint">instruments</p>
+              {tile}
             </button>
           );
         })}
       </div>
 
-      {/* Highest conviction */}
-      {top && (
-        <div className="card relative mt-4 flex flex-col gap-4 overflow-hidden p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      {/* Highest conviction (unlocked) or unlock card (locked) */}
+      {locked ? (
+        <div className="card relative mt-4 overflow-hidden border-mint/20 bg-gradient-to-b from-mint/[0.07] to-transparent p-5 sm:p-6">
           <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-mint/10 blur-3xl" aria-hidden="true" />
           <div className="relative">
             <p className="label flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-mint animate-pulse-dot" /> Highest conviction right now · 1D
+              <span className="h-1.5 w-1.5 rounded-full bg-mint animate-pulse-dot" /> Full screener locked
             </p>
-            <div className="mt-2.5 flex flex-wrap items-center gap-3">
-              <span className="font-display text-2xl font-bold text-white">{top.symbol}</span>
-              <SignalBadge signal={top.signal} size="md" />
-              <span className="num text-sm text-muted">
-                score <span className={cn("font-semibold", top.score >= 0 ? "text-mint" : "text-bear")}>{top.score > 0 ? "+" : ""}{top.score}</span> · {top.confidence}% confidence
-              </span>
+            <h2 className="mt-2.5 font-display text-xl font-bold text-white">
+              Unlock full Screener analysis — {unlockCost} BVcredit
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+              Your BVsmart Analysis Wallet holds{" "}
+              <span className="font-semibold text-fg">{balance.toLocaleString()} BVcredit</span> — the full 51-instrument
+              screener (RSI, Confidence, Score, signals and trade plans) unlocks at {unlockCost} BVcredit. Below that,
+              only the top {items.length} rows and market breadth are shown.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <Link href="/members/wallet" className="btn btn-primary inline-flex items-center gap-2">
+                Transfer from Main Wallet <IconArrow className="h-4 w-4" />
+              </Link>
+              <span className="text-[11px] text-faint">1 USD = 100 BVcredit · no subscription</span>
             </div>
-            <p className="mt-2 max-w-xl text-sm text-muted">
-              {top.name}: {top.plan.direction === "long" ? "long" : "short"}-bias plan — entry {formatPrice(top.plan.entry, top.decimals, top.prefix)}, stop {formatPrice(top.plan.stopLoss, top.decimals, top.prefix)}, target {formatPrice(top.plan.takeProfit1, top.decimals, top.prefix)}.
-            </p>
           </div>
-          <Link href={`/markets/${top.symbol}`} className="btn btn-primary relative w-full shrink-0 sm:w-auto">
-            Open analysis <IconArrow className="h-4 w-4" />
-          </Link>
         </div>
+      ) : (
+        top && (
+          <div className="card relative mt-4 flex flex-col gap-4 overflow-hidden p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-mint/10 blur-3xl" aria-hidden="true" />
+            <div className="relative">
+              <p className="label flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-mint animate-pulse-dot" /> Highest conviction right now · 1D
+              </p>
+              <div className="mt-2.5 flex flex-wrap items-center gap-3">
+                <span className="font-display text-2xl font-bold text-white">{top.symbol}</span>
+                {top.signal && <SignalBadge signal={top.signal} size="md" />}
+                <span className="num text-sm text-muted">
+                  score{" "}
+                  <span className={cn("font-semibold", (top.score ?? 0) >= 0 ? "text-mint" : "text-bear")}>
+                    {top.score! > 0 ? "+" : ""}
+                    {top.score}
+                  </span>{" "}
+                  · {top.confidence}% confidence
+                </span>
+              </div>
+              {top.plan && top.levels && (
+                <p className="mt-2 max-w-xl text-sm text-muted">
+                  {top.name}: {top.plan.direction === "long" ? "long" : "short"}-bias plan — entry{" "}
+                  {formatPrice(top.plan.entry, top.decimals, top.prefix)}, stop{" "}
+                  {formatPrice(top.plan.stopLoss, top.decimals, top.prefix)}, target{" "}
+                  {formatPrice(top.plan.takeProfit1, top.decimals, top.prefix)}.
+                </p>
+              )}
+            </div>
+            <Link href={`/markets/${top.symbol}`} className="btn btn-primary relative w-full shrink-0 sm:w-auto">
+              Open analysis <IconArrow className="h-4 w-4" />
+            </Link>
+          </div>
+        )
       )}
 
       {/* Controls + table */}
@@ -236,28 +334,53 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
                 className="w-full rounded-xl border border-line bg-ink/70 py-2 pl-9 pr-3 text-sm text-fg placeholder:text-faint focus:border-mint/40 focus:outline-none"
               />
             </div>
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as SortKey)}
-              aria-label="Sort results"
-              className="w-full rounded-xl border border-line bg-ink px-3 py-2 text-xs font-medium text-fg focus:border-mint/40 focus:outline-none sm:w-auto"
-            >
-              {SORTS.map((s) => (
-                <option key={s.key} value={s.key}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={exportCsv}
-              disabled={visible.length === 0}
-              className="w-full rounded-xl border border-line bg-white/[0.03] px-3 py-2 text-xs font-semibold text-fg transition-colors hover:border-mint/30 hover:text-mint disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
-            >
-              Export CSV
-            </button>
+            {!locked && (
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortKey)}
+                aria-label="Sort results"
+                className="w-full rounded-xl border border-line bg-ink px-3 py-2 text-xs font-medium text-fg focus:border-mint/40 focus:outline-none sm:w-auto"
+              >
+                {SORTS.map((s) => (
+                  <option key={s.key} value={s.key}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            )}
+            <form action={exportAction} className="w-full sm:w-auto">
+              <input type="hidden" name="exportId" value={exportId} />
+              <button
+                type="submit"
+                disabled={exportPending || (locked && visible.length === 0)}
+                title={`Charges ${exportCost} BVcredit from your BVsmart Analysis Wallet`}
+                className="w-full rounded-xl border border-line bg-white/[0.03] px-3 py-2 text-xs font-semibold text-fg transition-colors hover:border-mint/30 hover:text-mint disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+              >
+                {exportPending ? "Charging…" : `Export CSV (${exportCost} BVcredit)`}
+              </button>
+            </form>
           </div>
         </div>
+
+        {(exportState.error || exportState.message) && (
+          <div className="border-b border-line px-4 py-3 sm:px-5">
+            {exportState.error ? (
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="text-xs text-[#ffb3c0]">{exportState.error}</p>
+                {exportState.cta && (
+                  <Link
+                    href={exportState.cta.href}
+                    className="btn btn-primary inline-flex !h-8 !px-3 !py-0 text-[11px] font-semibold"
+                  >
+                    {exportState.cta.label} →
+                  </Link>
+                )}
+              </div>
+            ) : (
+              <p className="text-xs text-mint">{exportState.message}</p>
+            )}
+          </div>
+        )}
 
         <p className="px-4 pt-3 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
         <div className="w-full max-w-full overflow-x-auto">
@@ -278,6 +401,7 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
             <tbody>
               {visible.map((i, idx) => {
                 const up = i.changePct >= 0;
+                const rowLocked = locked || i.locked === true;
                 return (
                   <tr key={i.symbol} className="group border-b border-white/[0.05] transition-colors last:border-b-0 hover:bg-white/[0.025]">
                     <td className="num py-3.5 pl-5 pr-2 text-sm text-faint">{String(idx + 1).padStart(2, "0")}</td>
@@ -302,42 +426,67 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
                     </td>
                     <td className="num px-3 py-3.5 text-right text-sm font-medium text-fg">{formatPrice(i.price, i.decimals, i.prefix)}</td>
                     <td className={cn("num px-3 py-3.5 text-right text-sm font-semibold", up ? "text-mint" : "text-bear")}>{formatPct(i.changePct)}</td>
-                    <td className={cn("num px-3 py-3.5 text-right text-sm", i.rsi >= 70 || i.rsi <= 30 ? "font-semibold text-amber" : "text-fg/80")}>
-                      {i.rsi.toFixed(1)}
-                    </td>
-                    <td className="px-3 py-3.5">
-                      <div className="flex items-center gap-2.5">
-                        <span className="h-1.5 w-20 overflow-hidden rounded-full bg-white/[0.07]">
-                          <span className="block h-full rounded-full bg-gradient-to-r from-mint-2 to-mint" style={{ width: `${i.confidence}%` }} />
-                        </span>
-                        <span className="num text-xs text-muted">{i.confidence}%</span>
-                      </div>
-                    </td>
-                    <td className="px-3 py-3.5">
-                      <div className="flex items-center gap-2.5">
-                        <span className="relative h-1.5 w-24 rounded-full bg-gradient-to-r from-bear/60 via-white/15 to-mint/70">
-                          <span
-                            className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink bg-white"
-                            style={{ left: `${Math.max(3, Math.min(97, ((i.score + 100) / 200) * 100))}%` }}
-                          />
-                        </span>
-                        <span className={cn("num w-8 text-right text-sm font-semibold", i.score >= 15 ? "text-mint" : i.score <= -15 ? "text-bear" : "text-muted")}>
-                          {i.score > 0 ? "+" : ""}
-                          {i.score}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-3 py-3.5 text-right">
-                      <SignalBadge signal={i.signal} />
-                    </td>
-                    <td className="py-3.5 pr-5 text-right">
-                      <Link
-                        href={`/markets/${i.symbol}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-muted transition-colors group-hover:text-mint"
-                      >
-                        Analyse <span aria-hidden="true">→</span>
-                      </Link>
-                    </td>
+                    {rowLocked ? (
+                      <>
+                        <td className="px-3 py-3.5 text-right text-sm text-faint select-none" title="Locked — unlock the full screener">
+                          <span className="rounded bg-white/[0.05] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-faint uppercase">Locked</span>
+                        </td>
+                        <td className="px-3 py-3.5 text-faint select-none">
+                          <span className="block h-1.5 w-20 rounded-full bg-white/[0.06]" />
+                        </td>
+                        <td className="px-3 py-3.5 text-faint select-none">
+                          <span className="block h-1.5 w-24 rounded-full bg-white/[0.06]" />
+                        </td>
+                        <td className="px-3 py-3.5 text-right text-faint select-none">—</td>
+                        <td className="py-3.5 pr-5 text-right">
+                          <Link
+                            href="/members/wallet"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-mint transition-colors hover:text-white"
+                          >
+                            Unlock <span aria-hidden="true">→</span>
+                          </Link>
+                        </td>
+                      </>
+                    ) : (
+                      <>
+                        <td className={cn("num px-3 py-3.5 text-right text-sm", (i.rsi ?? 50) >= 70 || (i.rsi ?? 50) <= 30 ? "font-semibold text-amber" : "text-fg/80")}>
+                          {(i.rsi ?? 0).toFixed(1)}
+                        </td>
+                        <td className="px-3 py-3.5">
+                          <div className="flex items-center gap-2.5">
+                            <span className="h-1.5 w-20 overflow-hidden rounded-full bg-white/[0.07]">
+                              <span className="block h-full rounded-full bg-gradient-to-r from-mint-2 to-mint" style={{ width: `${i.confidence ?? 0}%` }} />
+                            </span>
+                            <span className="num text-xs text-muted">{i.confidence ?? 0}%</span>
+                          </div>
+                        </td>
+                        <td className="px-3 py-3.5">
+                          <div className="flex items-center gap-2.5">
+                            <span className="relative h-1.5 w-24 rounded-full bg-gradient-to-r from-bear/60 via-white/15 to-mint/70">
+                              <span
+                                className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink bg-white"
+                                style={{ left: `${Math.max(3, Math.min(97, (((i.score ?? 0) + 100) / 200) * 100))}%` }}
+                              />
+                            </span>
+                            <span className={cn("num w-8 text-right text-sm font-semibold", (i.score ?? 0) >= 15 ? "text-mint" : (i.score ?? 0) <= -15 ? "text-bear" : "text-muted")}>
+                              {(i.score ?? 0) > 0 ? "+" : ""}
+                              {i.score ?? 0}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-3 py-3.5 text-right">
+                          {i.signal ? <SignalBadge signal={i.signal} /> : "—"}
+                        </td>
+                        <td className="py-3.5 pr-5 text-right">
+                          <Link
+                            href={`/markets/${i.symbol}`}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-muted transition-colors group-hover:text-mint"
+                          >
+                            Analyse <span aria-hidden="true">→</span>
+                          </Link>
+                        </td>
+                      </>
+                    )}
                   </tr>
                 );
               })}
@@ -366,7 +515,9 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
 
         <div className="flex flex-col gap-2 border-t border-line px-5 py-3.5 text-xs text-faint sm:flex-row sm:items-center sm:justify-between">
           <span>
-            Showing {visible.length} of {items.length} instruments · sorted by {SORTS.find((s) => s.key === sort)?.label.toLowerCase()}
+            Showing {visible.length} of {total} instruments
+            {locked && " · full screener locked"}
+            {!locked && ` · sorted by ${SORTS.find((s) => s.key === sort)?.label.toLowerCase()}`}
           </span>
           <span className="inline-flex flex-wrap items-center gap-1.5">
             <span>Status per instrument</span>
@@ -378,6 +529,3 @@ export function ScreenerView({ items }: { items: ScreenerItem[] }) {
     </div>
   );
 }
-
-
-

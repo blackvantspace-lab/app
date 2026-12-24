@@ -5,18 +5,24 @@ import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/session";
 import { SaveAnalysisForm } from "@/components/members/SaveAnalysisForm";
 import { deleteSavedAnalysis } from "@/lib/members/actions";
+import { getAnalysisBalance, getFeatureCost } from "@/lib/monetization";
 
 export const metadata: Metadata = { title: "Saved Analysis" };
 
 export default async function SavedAnalysisPage() {
   const user = await requireUser();
   const supabase = await createClient();
-  const { data: items } = await supabase
-    .from("saved_analysis")
-    .select("id, symbol, timeframe, signal, score, title, payload, created_at")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false })
-    .limit(50);
+  const [{ data: items }, balance, saveCost, screenerFullCost] = await Promise.all([
+    supabase
+      .from("saved_analysis")
+      .select("id, symbol, timeframe, signal, score, title, payload, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(50),
+    getAnalysisBalance(supabase, user.id),
+    getFeatureCost(supabase, "save_analysis"),
+    getFeatureCost(supabase, "screener_full"),
+  ]);
 
   return (
     <div className="w-full max-w-full min-w-0 space-y-6">
@@ -25,11 +31,12 @@ export default async function SavedAnalysisPage() {
         <p className="eyebrow">Members Area</p>
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Saved Analysis</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Keep your important setups and notes. Saved items are private to your account.
+          Keep your important setups and notes. Saved items are private to your account. Each save is charged in
+          BVcredit from your BVsmart Analysis Wallet.
         </p>
       </div>
 
-      <SaveAnalysisForm />
+      <SaveAnalysisForm cost={saveCost} balance={balance} canPrefill={balance >= screenerFullCost} />
 
       <div className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">

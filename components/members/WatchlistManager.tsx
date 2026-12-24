@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { addToWatchlist, type ActionState } from "@/lib/members/actions";
 import { FormAlert } from "@/components/auth/AuthShell";
+import { InstrumentCombobox } from "./InstrumentCombobox";
 
 export function WatchlistManager() {
   const [state, action, pending] = useActionState<ActionState, FormData>(addToWatchlist, {});
@@ -16,11 +17,9 @@ export function WatchlistManager() {
         <div className="grid w-full min-w-0 gap-3 sm:grid-cols-3">
           <label className="block w-full min-w-0 sm:col-span-1">
             <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-muted">Symbol</span>
-            <input
+            <InstrumentCombobox
               name="symbol"
-              required
-              placeholder="e.g. XAUUSD"
-              className="box-border block w-full min-w-0 max-w-full rounded-xl border border-line-strong bg-white/[0.03] px-4 py-3 text-base text-fg placeholder:text-faint outline-none transition focus:border-mint/50 focus:ring-2 focus:ring-mint/15 sm:text-sm"
+              inputClassName="rounded-xl border-line-strong bg-white/[0.03] px-4 py-3 text-base sm:text-sm"
             />
           </label>
           <label className="block w-full min-w-0 sm:col-span-1">

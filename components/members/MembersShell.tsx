@@ -150,12 +150,16 @@ export function MembersShell({
   name,
   email,
   credits = 0,
+  analysisCredits = 0,
   children,
   isAdmin = false,
 }: {
   name: string;
   email: string;
+  /** Main Wallet balance (BVcredit). */
   credits?: number;
+  /** BVsmart Analysis Wallet balance (BVcredit) — pays for PAYG features. */
+  analysisCredits?: number;
   children: React.ReactNode;
   isAdmin?: boolean;
 }) {
@@ -321,11 +325,20 @@ export function MembersShell({
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <span
-              className="inline-flex max-w-[48vw] items-center gap-1 truncate whitespace-nowrap rounded-full border border-mint/25 bg-mint/10 px-2.5 py-1.5 text-[10px] font-semibold text-mint sm:max-w-none"
+              className="inline-flex max-w-[30vw] items-center gap-1 truncate whitespace-nowrap rounded-full border border-mint/25 bg-mint/10 px-2.5 py-1.5 text-[10px] font-semibold text-mint sm:max-w-none"
               aria-label={`Main Wallet: ${credits.toLocaleString("en-US", { maximumFractionDigits: 2 })} BVcredit`}
+              title="Main Wallet balance (BVcredit) — top-ups, referral rewards, transfers"
             >
-              <span className="hidden sm:inline">Main Wallet · </span>
-              <span>{credits.toLocaleString("en-US", { maximumFractionDigits: 2 })} BVcredit</span>
+              <span className="hidden sm:inline">Main · </span>
+              <span>{credits.toLocaleString("en-US", { maximumFractionDigits: 0 })} BVC</span>
+            </span>
+            <span
+              className="inline-flex max-w-[30vw] items-center gap-1 truncate whitespace-nowrap rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-1.5 text-[10px] font-semibold text-amber-200 sm:max-w-none"
+              aria-label={`BVsmart Analysis Wallet: ${analysisCredits.toLocaleString("en-US", { maximumFractionDigits: 2 })} BVcredit`}
+              title="BVsmart Analysis Wallet balance (BVcredit) — AI Analyst, screener export, saved analysis, terminal unlocks"
+            >
+              <span className="hidden sm:inline">Analysis · </span>
+              <span>{analysisCredits.toLocaleString("en-US", { maximumFractionDigits: 0 })} BVC</span>
             </span>
             <ProfileMenu name={name} email={email} isAdmin={isAdmin} />
           </div>

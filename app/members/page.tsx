@@ -60,6 +60,7 @@ const ENTRY_LABELS: Record<string, string> = {
   adjustment: "Adjustment",
   withdrawal: "Withdrawal",
   affiliate_commission: "Affiliate commission",
+  feature_debit: "Feature charge",
 };
 
 function entryLabel(entry: string): string {

@@ -475,7 +475,7 @@ export default async function HomePage() {
                 <p className="text-[11px] text-faint">Grounded in engine output · 1D timeframe</p>
               </div>
               <span className="ml-auto inline-flex items-center gap-1.5 text-[11px] text-muted">
-                <span className="h-1.5 w-1.5 rounded-full bg-mint" /> Online
+                <span className="h-1.5 w-1.5 rounded-full bg-mint" /> AI Ready
               </span>
             </div>
             <div className="space-y-4 p-5 sm:p-6">

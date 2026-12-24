@@ -103,7 +103,7 @@ function AnswerText({ text }: { text: string }) {
   );
 }
 
-export function AiChat() {
+export function AiChat({ needsCredits = false }: { needsCredits?: boolean }) {
   const [messages, setMessages] = useState<Message[]>([{ id: 0, role: "assistant", content: GREETING }]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -207,9 +207,21 @@ export function AiChat() {
           <p className="text-sm font-semibold text-white">BVsmart AI</p>
           <p className="truncate text-[11px] text-faint">Grounded in the 7-factor engine · 1D timeframe</p>
         </div>
-        <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-[11px] text-muted">
-          <span className="h-1.5 w-1.5 rounded-full bg-mint animate-pulse-dot" />
-          Online
+        <span
+          className={cn(
+            "ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px]",
+            needsCredits
+              ? "border-amber-400/30 bg-amber-400/10 text-amber-200"
+              : "border-line bg-white/[0.03] text-muted",
+          )}
+          title={
+            needsCredits
+              ? "BVsmart Analysis Wallet below 5 BVcredit — transfer to keep chatting"
+              : "BVsmart AI Analyst ready — 5 BVcredit per message"
+          }
+        >
+          <span className={cn("h-1.5 w-1.5 rounded-full", needsCredits ? "bg-amber" : "bg-mint animate-pulse-dot")} />
+          {needsCredits ? "Needs BVcredit" : "AI Ready"}
         </span>
       </div>
 

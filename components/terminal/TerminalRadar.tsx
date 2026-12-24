@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { cn, formatPct, formatPrice } from "@/lib/format";
-import { INSTRUMENTS } from "@/lib/instruments";
 import type { Market, SignalType } from "@/lib/types";
+import { INSTRUMENTS } from "@/lib/instruments";
 import { IconRefreshCw } from "@/components/Icons";
 
-/** One brief engine reading per instrument (GET /api/analyze without symbol). */
+/** One brief engine reading per instrument (GET /api/member/analyze, no symbol). */
 interface RadarRow {
   symbol: string;
   name: string;
@@ -15,11 +16,16 @@ interface RadarRow {
   changePct: number;
   decimals: number;
   prefix: string;
-  brief: { signal: SignalType; score: number; confidence: number; rsi: number };
+  brief?: { signal: SignalType; score: number; confidence: number; rsi: number };
 }
 
 interface RadarResponse {
   timeframe?: string;
+  updatedAt?: number;
+  /** True when the member is below the BVcredit gate — rows carry price only. */
+  locked?: boolean;
+  authRequired?: boolean;
+  unlockCost?: number;
   analyses?: RadarRow[];
 }
 
@@ -31,26 +37,36 @@ const STRONG = 45;
 interface TerminalRadarProps {
   activeSymbol: string;
   onSymbolChange: (symbol: string) => void;
+  isAuthenticated?: boolean;
 }
 
-export function TerminalRadar({ activeSymbol, onSymbolChange }: TerminalRadarProps) {
+export function TerminalRadar({ activeSymbol, onSymbolChange, isAuthenticated = false }: TerminalRadarProps) {
   const [rows, setRows] = useState<RadarRow[] | null>(null);
+  const [locked, setLocked] = useState(false);
+  const [authRequired, setAuthRequired] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
     setLoading(true);
     setError(null);
-    fetch("/api/analyze?tf=1D", { cache: "no-store" })
+    fetch("/api/member/analyze?tf=1D", { cache: "no-store" })
       .then(async (res) => {
         if (!res.ok) throw new Error(`Request failed (${res.status})`);
         return (await res.json()) as RadarResponse;
       })
       .then((data) => {
+        if (data.locked) {
+          setLocked(true);
+          setAuthRequired(Boolean(data.authRequired));
+          setRows(null);
+          return;
+        }
         if (!Array.isArray(data.analyses) || data.analyses.length === 0) {
           throw new Error("Empty radar payload");
         }
-        setRows(data.analyses);
+        setLocked(false);
+        setRows(data.analyses.filter((r) => r.brief));
       })
       .catch(() => setError("Couldn't load market radar. Please try again."))
       .finally(() => setLoading(false));
@@ -60,7 +76,7 @@ export function TerminalRadar({ activeSymbol, onSymbolChange }: TerminalRadarPro
     load();
   }, [load]);
 
-  if (loading && !rows) {
+  if (loading && !rows && !locked) {
     return (
       <div className="px-3 py-3" role="status" aria-label="Loading market radar">
         <div className="animate-pulse space-y-3">
@@ -70,6 +86,45 @@ export function TerminalRadar({ activeSymbol, onSymbolChange }: TerminalRadarPro
           <div className="h-24 w-full bg-white/[0.04] rounded" />
         </div>
         <p className="mt-3 text-[10px] text-faint">Scanning {INSTRUMENTS.length} instruments on the 1D engine…</p>
+      </div>
+    );
+  }
+
+  // PAYG gate: members below the Analysis Wallet threshold (and guests) get a
+  // preview card instead of breadth/signals. The API enforces the gate.
+  if (locked) {
+    return (
+      <div className="px-3 py-3">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <p className="label">Market Radar</p>
+            <p className="mt-0.5 text-[10px] text-faint">1D engine readings · {INSTRUMENTS.length} instruments</p>
+          </div>
+        </div>
+        <div className="mt-3 rounded-xl border border-line bg-white/[0.02] p-4">
+          <span className="rounded-full border border-gold/30 bg-gold/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-gold">
+            Preview — unlock with BVcredit
+          </span>
+          <p className="mt-2.5 text-[11px] leading-relaxed text-muted">
+            Market breadth, top gainers/losers and Strong Buy/Sell signals need BVcredit in your BVsmart Analysis
+            Wallet (5 BVcredit balance). Price-only preview is shown to locked members.
+          </p>
+          {isAuthenticated ? (
+            <Link
+              href="/members/wallet"
+              className="btn btn-primary mt-3 inline-flex w-full items-center justify-center !h-9 !py-0 text-xs font-semibold"
+            >
+              Transfer to Analysis Wallet
+            </Link>
+          ) : (
+            <Link
+              href="/login?next=/terminal"
+              className="btn btn-primary mt-3 inline-flex w-full items-center justify-center !h-9 !py-0 text-xs font-semibold"
+            >
+              Sign in to unlock Market Radar
+            </Link>
+          )}
+        </div>
       </div>
     );
   }
@@ -87,19 +142,19 @@ export function TerminalRadar({ activeSymbol, onSymbolChange }: TerminalRadarPro
 
   if (!rows) return null;
 
-  const bullish = rows.filter((r) => r.brief.score >= TILT);
-  const bearish = rows.filter((r) => r.brief.score <= -TILT);
+  const bullish = rows.filter((r) => (r.brief?.score ?? 0) >= TILT);
+  const bearish = rows.filter((r) => (r.brief?.score ?? 0) <= -TILT);
   const neutral = rows.length - bullish.length - bearish.length;
   const total = rows.length || 1;
 
   const gainers = [...rows].sort((a, b) => b.changePct - a.changePct).slice(0, 5);
   const losers = [...rows].sort((a, b) => a.changePct - b.changePct).slice(0, 5);
   const strongBuys = rows
-    .filter((r) => r.brief.signal === "STRONG_BUY" || r.brief.score >= STRONG)
-    .sort((a, b) => b.brief.score - a.brief.score);
+    .filter((r) => r.brief?.signal === "STRONG_BUY" || (r.brief?.score ?? 0) >= STRONG)
+    .sort((a, b) => (b.brief?.score ?? 0) - (a.brief?.score ?? 0));
   const strongSells = rows
-    .filter((r) => r.brief.signal === "STRONG_SELL" || r.brief.score <= -STRONG)
-    .sort((a, b) => a.brief.score - b.brief.score);
+    .filter((r) => r.brief?.signal === "STRONG_SELL" || (r.brief?.score ?? 0) <= -STRONG)
+    .sort((a, b) => (a.brief?.score ?? 0) - (b.brief?.score ?? 0));
 
   const moverRow = (r: RadarRow) => {
     const isActive = r.symbol === activeSymbol;
@@ -127,38 +182,35 @@ export function TerminalRadar({ activeSymbol, onSymbolChange }: TerminalRadarPro
     );
   };
 
-  const signalRow = (r: RadarRow, strong: boolean) => {
-    const isActive = r.symbol === activeSymbol;
-    return (
-      <button
-        key={r.symbol}
-        type="button"
-        onClick={() => onSymbolChange(r.symbol)}
-        aria-current={isActive ? "true" : "false"}
-        className={cn(
-          "flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left transition-colors",
-          isActive ? "bg-gold/10 border border-gold/40" : "hover:bg-white/[0.04]",
-        )}
-        title={`${r.name} — ${r.brief.confidence}% confidence`}
-      >
-        <span className="flex items-center gap-1.5">
-          <span className="font-display text-[11px] font-bold text-fg">{r.symbol}</span>
-          <span
-            className={cn(
-              "rounded px-1 py-0.5 text-[8px] font-bold uppercase",
-              strong ? "bg-mint/20 text-mint border border-mint/40" : "bg-bear/20 text-bear border border-bear/40",
-            )}
-          >
-            {strong ? "Buy" : "Sell"}
-          </span>
+  const signalRow = (r: RadarRow, strong: boolean) => (
+    <button
+      key={r.symbol}
+      type="button"
+      onClick={() => onSymbolChange(r.symbol)}
+      aria-current={activeSymbol === r.symbol ? "true" : "false"}
+      className={cn(
+        "flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left transition-colors",
+        activeSymbol === r.symbol ? "bg-gold/10 border border-gold/40" : "hover:bg-white/[0.04]",
+      )}
+      title={`${r.name} — ${r.brief?.confidence ?? 0}% confidence`}
+    >
+      <span className="flex items-center gap-1.5">
+        <span className="font-display text-[11px] font-bold text-fg">{r.symbol}</span>
+        <span
+          className={cn(
+            "rounded px-1 py-0.5 text-[8px] font-bold uppercase",
+            strong ? "bg-mint/20 text-mint border border-mint/40" : "bg-bear/20 text-bear border border-bear/40",
+          )}
+        >
+          {strong ? "Buy" : "Sell"}
         </span>
-        <span className="font-mono text-[10px] tabular-nums text-muted">
-          score <span className={cn("font-semibold", strong ? "text-bull" : "text-bear")}>{r.brief.score > 0 ? "+" : ""}{r.brief.score}</span>
-          <span className="pl-1.5 text-faint">{r.brief.confidence}%</span>
-        </span>
-      </button>
-    );
-  };
+      </span>
+      <span className="font-mono text-[10px] tabular-nums text-muted">
+        score <span className={cn("font-semibold", strong ? "text-bull" : "text-bear")}>{(r.brief?.score ?? 0) > 0 ? "+" : ""}{r.brief?.score ?? 0}</span>
+        <span className="pl-1.5 text-faint">{r.brief?.confidence ?? 0}%</span>
+      </span>
+    </button>
+  );
 
   return (
     <div className="px-3 py-3">

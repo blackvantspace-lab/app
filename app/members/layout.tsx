@@ -28,7 +28,9 @@ export default async function MembersLayout({ children }: { children: React.Reac
     .eq("user_id", user.id);
 
   const mainWallet = (wallets ?? []).find((w) => w.wallet_type === "main");
+  const analisisWallet = (wallets ?? []).find((w) => w.wallet_type === "analisis");
   const credits = Number(mainWallet?.balance_credits ?? 0);
+  const analysisCredits = Number(analisisWallet?.balance_credits ?? 0);
 
   const adminEmails = (process.env.ADMIN_EMAILS ?? "")
     .split(",")
@@ -38,7 +40,7 @@ export default async function MembersLayout({ children }: { children: React.Reac
     profile?.role === "admin" || adminEmails.includes(email.toLowerCase());
 
   return (
-    <MembersShell name={name} email={email} credits={credits} isAdmin={isAdmin}>
+    <MembersShell name={name} email={email} credits={credits} analysisCredits={analysisCredits} isAdmin={isAdmin}>
       {children}
     </MembersShell>
   );

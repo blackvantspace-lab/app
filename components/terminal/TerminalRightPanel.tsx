@@ -1,16 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, useActionState } from "react";
 import Link from "next/link";
-import { cn, changeColorClass, formatPct, formatPrice } from "@/lib/format";
-import { INSTRUMENTS, INSTRUMENT_COUNTS } from "@/lib/instruments";
-import type { Market, SignalType, Analysis } from "@/lib/types";
+import { cn, formatPct, formatPrice } from "@/lib/format";
+import type { Market, SignalType, AnalysisResponse } from "@/lib/types";
+import { isAnalysisPreview } from "@/lib/types";
 import { SignalBadge } from "@/components/SignalBadge";
-import { SymbolBadge, ChangeLegend } from "@/components/SymbolBadge";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 import { AiChat } from "@/components/AiChat";
+import { FormAlert } from "@/components/auth/AuthShell";
 import { TerminalRadar } from "./TerminalRadar";
 import { IconChart, IconBolt, IconChat, IconSparkles } from "@/components/Icons";
+import { unlockTerminalAnalysisAction, type UnlockState } from "@/lib/members/actions";
 import dynamic from "next/dynamic";
 
 const TerminalExplainability = dynamic(
@@ -45,8 +46,9 @@ interface TerminalRightPanelProps {
   activeSymbol: string;
   onSymbolChange: (symbol: string) => void;
   watchlist: WatchlistItem[];
-  /** Full 7-factor engine output for the active symbol + timeframe (from /api/analyze). */
-  activeAnalysis?: Analysis;
+  /** Gated engine output for the active symbol + timeframe (from /api/member/analyze):
+   *  full Analysis with an active unlock entitlement, otherwise a locked preview. */
+  activeAnalysis?: AnalysisResponse;
   /** True while the engine output for the active symbol is loading. */
   analysisLoading?: boolean;
   /** Error message when the engine output could not be loaded. */
@@ -54,6 +56,8 @@ interface TerminalRightPanelProps {
   isAuthenticated: boolean;
   /** BVsmart Analysis Wallet balance (BVcredit) — gates the PAYG AI Chat tab. */
   analysisCredits?: number;
+  /** Called after a successful unlock so the workspace refetches full data. */
+  onUnlocked?: () => void;
 }
 
 /** PAYG price of one BVsmart AI Analyst message (feature_pricing.ai_analyst_message). */
@@ -98,9 +102,27 @@ export function TerminalRightPanel({
   analysisError = null,
   isAuthenticated,
   analysisCredits = 0,
+  onUnlocked,
 }: TerminalRightPanelProps) {
   const [activeTab, setActiveTab] = useState<RightPanelTab>("ai-analysis");
   const [marketFilter, setMarketFilter] = useState<MarketFilter>("all");
+  const [unlockId, setUnlockId] = useState("");
+  const [unlockState, unlockAction, unlockPending] = useActionState<UnlockState, FormData>(
+    unlockTerminalAnalysisAction,
+    {},
+  );
+
+  // Per-attempt unlock nonce: a retried click never double-charges (the RPC
+  // is idempotent per unlockId); a fresh nonce is issued after success.
+  useEffect(() => {
+    setUnlockId(crypto.randomUUID());
+  }, []);
+  useEffect(() => {
+    if (unlockState.unlocked) {
+      onUnlocked?.();
+      setUnlockId(crypto.randomUUID());
+    }
+  }, [unlockState, onUnlocked]);
 
   const filteredWatchlist = watchlist.filter((item) => {
     if (marketFilter === "all") return true;
@@ -108,10 +130,10 @@ export function TerminalRightPanel({
   });
 
   const MARKET_FILTERS: { id: MarketFilter; label: string }[] = [
-    { id: "all", label: `All (${INSTRUMENTS.length})` },
-    { id: "forex", label: `FX (${INSTRUMENT_COUNTS.forex})` },
-    { id: "crypto", label: `Crypto (${INSTRUMENT_COUNTS.crypto})` },
-    { id: "stocks", label: `Stocks (${INSTRUMENT_COUNTS.stocks})` },
+    { id: "all", label: "All" },
+    { id: "crypto", label: "Crypto" },
+    { id: "forex", label: "FX" },
+    { id: "stocks", label: "Stocks" },
   ];
 
   // Compact labels keep all four tabs fully visible in the 320/350px panel
@@ -124,26 +146,29 @@ export function TerminalRightPanel({
   ];
 
   const a = activeAnalysis;
-  const dir = a ? signalDirection(a.signal) : "neutral";
-  const dirLabel = a ? signalStatus(a.signal) : "NEUTRAL";
-  const scoreColor = (a?.score ?? 0) >= 0 ? "text-mint" : (a?.score ?? 0) < 0 ? "text-bear" : "text-muted";
+  const preview = a && isAnalysisPreview(a) ? a : null;
+  const full = a && !isAnalysisPreview(a) ? a : null;
+  const dir = full ? signalDirection(full.signal) : "neutral";
+  const dirLabel = full ? signalStatus(full.signal) : "NEUTRAL";
+  const scoreColor = (full?.score ?? 0) >= 0 ? "text-mint" : (full?.score ?? 0) < 0 ? "text-bear" : "text-muted";
   const sentimentLabel = dir === "bullish" ? "Bullish" : dir === "bearish" ? "Bearish" : "Neutral";
+  const unlockCost = preview?.unlockCost ?? 5;
 
   // Prediction history reflects the engine signal actually generated for the
   // active symbol — no synthetic rows.
-  const predictionHistory: PredictionRow[] = a
+  const predictionHistory: PredictionRow[] = full
     ? [
         {
-          created: new Date(a.generatedAt).toLocaleString("en-GB", {
+          created: new Date(full.generatedAt).toLocaleString("en-GB", {
             day: "2-digit",
             month: "short",
             hour: "2-digit",
             minute: "2-digit",
             timeZone: "UTC",
           }),
-          asset: a.symbol,
-          direction: a.score > 0 ? "BUY" : a.score < 0 ? "SELL" : "NEUTRAL",
-          entryPrice: formatPrice(a.price, a.decimals, a.prefix),
+          asset: full.symbol,
+          direction: full.score > 0 ? "BUY" : full.score < 0 ? "SELL" : "NEUTRAL",
+          entryPrice: formatPrice(full.price, full.decimals, full.prefix),
         },
       ]
     : [];
@@ -194,7 +219,7 @@ export function TerminalRightPanel({
                   <p className="font-display text-sm font-bold text-fg uppercase tracking-wide">BlackVant AI</p>
                 </div>
               </div>
-              {a && (
+              {full && (
                 <span
                   className={cn(
                     "text-[10px] font-bold uppercase px-2 py-0.5 rounded-full",
@@ -210,16 +235,90 @@ export function TerminalRightPanel({
               )}
             </div>
 
-            {a ? (
+            {preview ? (
+              /* Locked preview — score/confidence/summary/explainability hidden */
+              <div className="px-3 space-y-4">
+                <div className="rounded-xl border border-line bg-white/[0.02] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-display text-sm font-bold text-fg">{preview.symbol}</span>
+                    <span className="rounded-full border border-gold/30 bg-gold/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-gold">
+                      Preview — unlock with BVcredit
+                    </span>
+                  </div>
+                  <div className="mt-2.5 flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums">
+                    <span className="text-fg">{formatPrice(preview.price, preview.decimals, preview.prefix)}</span>
+                    <span className={cn("font-semibold", preview.changePct >= 0 ? "text-bull" : "text-bear")}>
+                      24h {formatPct(preview.changePct)}
+                    </span>
+                  </div>
+                  <p className="mt-2.5 text-[11px] leading-relaxed text-muted">
+                    Score, confidence, sentiment and the 7-factor explainability are hidden in preview. Unlock full
+                    AI Analysis for {preview.symbol} — {unlockCost} BVcredit, valid 24 hours.
+                  </p>
+                </div>
+
+                {!isAuthenticated ? (
+                  <div className="space-y-2">
+                    <Link
+                      href="/login?next=/terminal"
+                      className="btn btn-primary inline-flex w-full items-center justify-center !h-10 !py-0 text-xs font-semibold"
+                    >
+                      Sign in to unlock AI Analysis
+                    </Link>
+                    <p className="px-1 text-[10px] leading-relaxed text-faint">
+                      Members unlock per symbol with BVcredit from the BVsmart Analysis Wallet.
+                    </p>
+                  </div>
+                ) : analysisCredits >= unlockCost ? (
+                  <form action={unlockAction} className="space-y-2">
+                    <input type="hidden" name="symbol" value={activeSymbol} />
+                    <input type="hidden" name="unlockId" value={unlockId} />
+                    <button
+                      type="submit"
+                      disabled={unlockPending}
+                      className="btn btn-primary inline-flex w-full items-center justify-center !h-10 !py-0 text-xs font-semibold disabled:opacity-60"
+                    >
+                      {unlockPending ? "Unlocking…" : `Unlock AI Analysis (${unlockCost} BVcredit)`}
+                    </button>
+                    <FormAlert error={unlockState.error} message={unlockState.message} />
+                    {unlockState.cta && unlockState.error && (
+                      <Link
+                        href={unlockState.cta.href}
+                        className="btn btn-ghost inline-flex w-full items-center justify-center !h-9 !py-0 text-[11px] font-semibold"
+                      >
+                        {unlockState.cta.label} →
+                      </Link>
+                    )}
+                    <p className="px-1 text-[10px] leading-relaxed text-faint">
+                      Analysis Wallet balance: {analysisCredits} BVcredit · charged once per symbol per 24h.
+                    </p>
+                  </form>
+                ) : (
+                  <div className="space-y-2">
+                    <p className="px-1 text-[11px] leading-relaxed text-muted">
+                      Your BVsmart Analysis wallet holds{" "}
+                      <span className="font-semibold text-fg">{analysisCredits} BVcredit</span> — unlocking AI
+                      Analysis costs {unlockCost}.
+                    </p>
+                    <Link
+                      href="/members/wallet"
+                      className="btn btn-primary inline-flex w-full items-center justify-center !h-10 !py-0 text-xs font-semibold"
+                    >
+                      Transfer to Analysis Wallet
+                    </Link>
+                  </div>
+                )}
+              </div>
+            ) : full ? (
               <>
                 {/* Confidence */}
                 <div className="px-3 pb-2 mb-3">
                   <div className="flex items-center justify-between text-xs mb-1">
                     <span className="text-muted">Confidence</span>
-                    <span className="num font-semibold text-fg">{a.confidence}%</span>
+                    <span className="num font-semibold text-fg">{full.confidence}%</span>
                   </div>
                   <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
-                    <div className="h-full bg-gold" style={{ width: `${a.confidence}%` }} />
+                    <div className="h-full bg-gold" style={{ width: `${full.confidence}%` }} />
                   </div>
                 </div>
 
@@ -234,7 +333,7 @@ export function TerminalRightPanel({
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs text-muted">Score</span>
                     <span className={cn("num font-semibold text-xs", scoreColor)}>
-                      {a.score > 0 ? "+" : a.score < 0 ? "-" : ""}{a.score}
+                      {full.score > 0 ? "+" : full.score < 0 ? "-" : ""}{full.score}
                     </span>
                   </div>
                 </div>
@@ -242,32 +341,32 @@ export function TerminalRightPanel({
                 {/* Summary */}
                 <div className="px-3 mb-4">
                   <p className="label">Summary</p>
-                  <p className="text-xs leading-relaxed text-muted">{a.summary}</p>
+                  <p className="text-xs leading-relaxed text-muted">{full.summary}</p>
                   {/* Make the reference candle explicit: the engine summary
                       describes the session candle, while the topbar shows the
                       24h quote-feed move — label both so they never look
                       contradictory. */}
-                  {a.candles.length >= 2 &&
+                  {full.candles.length >= 2 &&
                     (() => {
-                      const last = a.candles[a.candles.length - 1];
-                      const prev = a.candles[a.candles.length - 2];
+                      const last = full.candles[full.candles.length - 1];
+                      const prev = full.candles[full.candles.length - 2];
                       if (prev.close <= 0) return null;
                       const sessionChg = ((last.close - prev.close) / prev.close) * 100;
                       return (
                         <p className="mt-1.5 text-[10px] text-faint">
-                          {a.timeframe} session candle:{" "}
+                          {full.timeframe} session candle:{" "}
                           <span className={cn("num font-semibold", sessionChg >= 0 ? "text-bull" : "text-bear")}>
                             {formatPct(sessionChg)}
                           </span>
                           <span className="px-1 text-line">·</span>
-                          close <span className="num text-muted">{formatPrice(last.close, a.decimals, a.prefix)}</span>
+                          close <span className="num text-muted">{formatPrice(last.close, full.decimals, full.prefix)}</span>
                         </p>
                       );
                     })()}
                 </div>
 
                 {/* 7-factor engine explainability for the active symbol */}
-                <TerminalExplainability analysis={a} />
+                <TerminalExplainability analysis={full} />
 
                 {/* Prediction History */}
                 <div className="px-3 mb-4 mt-4">
@@ -348,41 +447,16 @@ export function TerminalRightPanel({
         {/* Watchlist */}
         {activeTab === "watchlist" && (
           <>
-            <div className="border-b border-white/10">
-              <div className="flex items-center justify-between gap-2 px-3 py-2.5">
-                <div className="flex items-center gap-1">
-                  <span className="font-display text-sm font-bold tracking-tight text-white">Watchlist</span>
-                  <span className="text-[10px] font-medium text-faint">
-                    {filteredWatchlist.length}/{watchlist.length} symbols
-                  </span>
-                </div>
-              </div>
-              <div className="px-3 pb-1.5">
-                <ChangeLegend />
-              </div>
-              <div className="flex items-center gap-1 px-2 pb-2" role="tablist" aria-label="Asset class filter">
-                {MARKET_FILTERS.map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={marketFilter === f.id}
-                    onClick={() => setMarketFilter(f.id)}
-                    className={cn(
-                      "rounded-md px-2 py-1 text-[10px] font-semibold transition-colors whitespace-nowrap",
-                      marketFilter === f.id
-                        ? "bg-gold/15 text-gold border border-gold/30"
-                        : "text-muted hover:text-fg hover:bg-white/[0.04]",
-                    )}
-                  >
-                    {f.label}
-                  </button>
-                ))}
+            <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2.5">
+              <div className="flex items-center gap-1">
+                <span className="font-display text-sm font-bold tracking-tight text-white">Watchlist</span>
+                <span className="text-[10px] font-medium text-faint">{filteredWatchlist.length} symbols</span>
               </div>
             </div>
             <div className="flex-1 min-h-0 overflow-y-auto" role="list" aria-label="Watchlist items">
               {filteredWatchlist.map((item) => {
                 const isActive = item.symbol === activeSymbol;
+                const up = item.changePct >= 0;
                 return (
                   <button
                     key={item.symbol}
@@ -393,11 +467,10 @@ export function TerminalRightPanel({
                     className={cn(
                       "w-full flex items-center gap-2 px-3 py-2 text-left transition-colors relative",
                       isActive
-                        ? "bg-gold/[0.07] text-fg before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[2px] before:bg-gold before:rounded-r"
+                        ? "bg-mint/[0.06] text-fg before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[2px] before:bg-mint before:rounded-r"
                         : "hover:bg-white/[0.03]",
                     )}
                   >
-                    <SymbolBadge symbol={item.symbol} market={item.market} size="md" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-fg truncate">{item.symbol}</span>
@@ -408,10 +481,10 @@ export function TerminalRightPanel({
                       <p className="text-[11px] text-muted truncate">{item.name}</p>
                     </div>
                     <div className="flex flex-col items-end gap-1 text-right font-mono tabular-nums">
-                      <span className="num font-semibold text-[13px] text-fg">
+                      <span className={cn("num font-semibold text-[13px]", up ? "text-mint" : "text-bear")}>
                         {formatPrice(item.price, item.decimals, item.prefix)}
                       </span>
-                      <span className={cn("num text-[11px] font-medium", changeColorClass(item.changePct))}>
+                      <span className={cn("num text-[11px] font-medium", up ? "text-mint" : "text-bear")}>
                         {formatPct(item.changePct)}
                       </span>
                       <SignalBadge signal={item.signal} size="sm" />
@@ -429,8 +502,17 @@ export function TerminalRightPanel({
         )}
 
         {/* Radar — market breadth, top movers and strong signals from the
-            same 1D engine data (GET /api/analyze across all instruments). */}
-        {activeTab === "radar" && <TerminalRadar activeSymbol={activeSymbol} onSymbolChange={onSymbolChange} />}
+            same 1D engine data (GET /api/member/analyze across all
+            instruments). The endpoint itself enforces the BVcredit gate and
+            returns a locked payload for members below the threshold; the
+            component renders a preview card in that case. */}
+        {activeTab === "radar" && (
+          <TerminalRadar
+            activeSymbol={activeSymbol}
+            onSymbolChange={onSymbolChange}
+            isAuthenticated={isAuthenticated}
+          />
+        )}
 
         {/* AI Chat — BVsmart AI Analyst PAYG flow (POST /api/ai, feature
             ai_analyst_message: 5 BVcredit debited from the Analysis wallet

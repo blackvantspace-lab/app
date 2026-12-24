@@ -141,6 +141,43 @@ export interface MarketRow {
   brief: Analysis["brief"];
 }
 
+/**
+ * PAYG-gated engine output. When a member has no active unlock entitlement,
+ * /api/member/analyze returns this preview subset instead of a full Analysis:
+ * price + chart data (free retention hook) with every engine signal removed.
+ */
+export interface AnalysisPreview {
+  symbol: string;
+  name: string;
+  market: Market;
+  timeframe: Timeframe;
+  price: number;
+  changePct: number;
+  decimals: number;
+  prefix: string;
+  source: string;
+  dataMode: DataMode;
+  provider: string;
+  generatedAt: number;
+  candles: Candle[];
+  overlays: { ema20: number[]; ema50: number[] };
+  locked: true;
+  /** BVcredit cost of one unlock (feature_pricing.terminal_unlock). */
+  unlockCost?: number;
+  unlockFeature?: string;
+  /** True when the visitor is not signed in. */
+  authRequired?: boolean;
+  signedIn?: boolean;
+  /** Current BVsmart Analysis Wallet balance (signed-in members). */
+  balance?: number;
+}
+
+export type AnalysisResponse = Analysis | AnalysisPreview;
+
+export function isAnalysisPreview(value: AnalysisResponse): value is AnalysisPreview {
+  return (value as AnalysisPreview).locked === true;
+}
+
 export interface CommunityPost {
   id: string;
   author: string;

@@ -12,6 +12,20 @@ function fmtCredits(n: number) {
   return `${sign}${v.toFixed(2)}`;
 }
 
+const KIND_LABELS: Record<string, string> = {
+  topup: "Top-up",
+  transfer_in: "Transfer in",
+  transfer_out: "Transfer out",
+  ai_usage: "AI usage",
+  plugin_fee: "Plug-in fee",
+  trading_pnl: "Trading PnL",
+  refund: "Refund",
+  adjustment: "Adjustment",
+  withdrawal: "Withdrawal",
+  affiliate_commission: "Affiliate commission",
+  feature_debit: "Feature charge",
+};
+
 export default async function TransactionsPage() {
   const user = await requireUser();
   const supabase = await createClient();
@@ -80,8 +94,8 @@ export default async function TransactionsPage() {
                     <tr key={row.id}>
                       <td className="py-3 pr-4 text-muted whitespace-nowrap">{new Date(row.created_at).toLocaleString()}</td>
                       <td className="py-3 pr-4">
-                        <span className="rounded-full border border-line bg-white/[0.04] px-2 py-0.5 text-xs text-muted capitalize">
-                          {row.kind}
+                        <span className="rounded-full border border-line bg-white/[0.04] px-2 py-0.5 text-xs text-muted">
+                          {KIND_LABELS[String(row.kind)] ?? String(row.kind).replace(/_/g, " ")}
                         </span>
                       </td>
                       <td className="max-w-[220px] break-words py-3 pr-4 text-muted">

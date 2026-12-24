@@ -5,9 +5,11 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { cn, formatCompact, formatPct, formatPrice, formatUpdatedTime } from "@/lib/format";
 import { INSTRUMENTS, TIMEFRAMES, getInstrument } from "@/lib/instruments";
-import type { Instrument, Market, SignalType, Timeframe, DataMode, Analysis } from "@/lib/types";
+import type { Instrument, Market, SignalType, Timeframe, DataMode, AnalysisResponse } from "@/lib/types";
+import { isAnalysisPreview } from "@/lib/types";
 import { TerminalHeatmapSidebar } from "./TerminalHeatmapSidebar";
 import { TerminalRightPanel } from "./TerminalRightPanel";
+import { InstrumentCombobox } from "@/components/members/InstrumentCombobox";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 import { DataModeBadge } from "@/components/DataModeBadge";
 import {
@@ -101,12 +103,15 @@ export function TerminalWorkspace({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [heatmapDrawerOpen, setHeatmapDrawerOpen] = useState(false);
   const [rightPanelDrawerOpen, setRightPanelDrawerOpen] = useState(false);
+  const [symbolSearchOpen, setSymbolSearchOpen] = useState(false);
   // Single source of truth: URL-synced (?symbol=BTCUSD&tf=1D) so the topbar,
   // ticker, heatmap, chart and AI panel always show the same active instrument.
   const { symbol, timeframe, setSymbol, setTimeframe } = useTerminalState();
   const [dataMode, setDataMode] = useState<DataMode | null>(initialDataMode ?? null);
   const [updatedAt, setUpdatedAt] = useState<number | undefined>(undefined);
-  const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  // Gated engine output: full Analysis when the member holds an active
+  // terminal_unlock entitlement, otherwise a chart-safe preview (locked).
+  const [analysis, setAnalysis] = useState<AnalysisResponse | null>(null);
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
@@ -116,8 +121,12 @@ export function TerminalWorkspace({
   const headerRef = useRef<HTMLElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const chartAreaRef = useRef<HTMLDivElement>(null);
+  const symbolSearchRef = useRef<HTMLDivElement>(null);
   const reqId = useRef(0);
   const isMobile = useIsMobile(1024);
+  const locked = analysis ? isAnalysisPreview(analysis) : false;
+  /** Narrowed full engine output (null while locked or loading). */
+  const fullAnalysis = analysis && !isAnalysisPreview(analysis) ? analysis : null;
 
   // Live clock update
   useEffect(() => {
@@ -177,17 +186,19 @@ export function TerminalWorkspace({
     });
   }, [liveQuotes]);
 
-  // Fetch the 7-factor engine output (candles + signal) for the active symbol
-  // and timeframe. Switching symbol or timeframe reloads history automatically.
+  // Fetch the engine output for the active symbol and timeframe from the
+  // PAYG-gated member endpoint: full 7-factor data only with an active
+  // terminal_unlock entitlement, otherwise a chart-safe preview (candles +
+  // price, no scores). Switching symbol or timeframe reloads automatically.
   useEffect(() => {
     const id = ++reqId.current;
     setLoadingAnalysis(true);
     setAnalysisError(null);
 
-    fetch(`/api/analyze?symbol=${encodeURIComponent(symbol)}&tf=${timeframe}`, { cache: "no-store" })
+    fetch(`/api/member/analyze?symbol=${encodeURIComponent(symbol)}&tf=${timeframe}`, { cache: "no-store" })
       .then(async (res) => {
         if (!res.ok) throw new Error(`Request failed (${res.status})`);
-        return (await res.json()) as Analysis;
+        return (await res.json()) as AnalysisResponse;
       })
       .then((data) => {
         if (id === reqId.current) {
@@ -202,6 +213,23 @@ export function TerminalWorkspace({
         }
       });
   }, [symbol, timeframe, reloadToken]);
+
+  // Close the topbar symbol search on outside click / escape.
+  useEffect(() => {
+    if (!symbolSearchOpen) return;
+    const onPointer = (e: MouseEvent) => {
+      if (!symbolSearchRef.current?.contains(e.target as Node)) setSymbolSearchOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSymbolSearchOpen(false);
+    };
+    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [symbolSearchOpen]);
 
   // ResizeObserver: the chart wrapper has a CSS-defined height (46vh clamped);
   // derive the SVG viewBox height from the measured content box so candles
@@ -408,13 +436,38 @@ export function TerminalWorkspace({
             <div className="hidden lg:flex items-center gap-1.5">
               <div className="w-px h-5 bg-line mx-1" aria-hidden="true" />
 
-              <button
-                type="button"
-                className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-panel/50 text-muted transition hover:bg-panel hover:text-gold hover:border-gold/30"
-                aria-label="Search symbols"
-              >
-                <IconSearch className="h-4.5 w-4.5" />
-              </button>
+              <div ref={symbolSearchRef} className="relative">
+                <button
+                  type="button"
+                  className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-panel/50 text-muted transition hover:bg-panel hover:text-gold hover:border-gold/30"
+                  aria-label="Search symbols"
+                  aria-expanded={symbolSearchOpen}
+                  aria-controls="terminal-symbol-search"
+                  onClick={() => setSymbolSearchOpen((v) => !v)}
+                >
+                  <IconSearch className="h-4.5 w-4.5" />
+                </button>
+                {symbolSearchOpen && (
+                  <div
+                    id="terminal-symbol-search"
+                    className="absolute right-0 top-full z-50 mt-2 w-[min(340px,80vw)] rounded-xl border border-line bg-[#0B0F14] p-2 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)]"
+                  >
+                    <InstrumentCombobox
+                      name="terminal-symbol-search"
+                      placeholder={`Search ${INSTRUMENTS.length} instruments — e.g. BTCUSD, gold, Apple…`}
+                      inputClassName="rounded-lg border-line bg-ink/70 px-3 py-2 text-xs sm:text-xs"
+                      panelClassName="border-line bg-[#0d1117]"
+                      onSelect={(sym) => {
+                        setSymbol(sym);
+                        setSymbolSearchOpen(false);
+                      }}
+                    />
+                    <p className="mt-1.5 px-1 text-[10px] text-faint">
+                      Select an instrument to open it in the terminal.
+                    </p>
+                  </div>
+                )}
+              </div>
 
               <button
                 type="button"
@@ -453,7 +506,16 @@ export function TerminalWorkspace({
                       aria-label={`Main Wallet: ${credits.toFixed(2)} BVcredit`}
                       title="Main Wallet balance (BVcredit)"
                     >
+                      <span className="hidden md:inline">Main </span>
                       <span>{credits.toFixed(0)} BVC</span>
+                    </span>
+                    <span
+                      className="inline-flex items-center gap-1 rounded-full border border-mint/30 bg-mint/10 px-2.5 py-1.5 text-[10px] font-semibold text-mint hidden sm:inline-flex"
+                      aria-label={`BVsmart Analysis Wallet: ${analysisCredits.toFixed(2)} BVcredit`}
+                      title="BVsmart Analysis Wallet balance (BVcredit) — pays for AI Analyst, screener export, saved analysis and terminal unlocks"
+                    >
+                      <span className="hidden md:inline">Analysis </span>
+                      <span>{analysisCredits.toFixed(0)} BVC</span>
                     </span>
                     <Link
                       href="/members"
@@ -689,7 +751,9 @@ export function TerminalWorkspace({
                 />
               </div>
 
-              {/* Indicator Breakdown — directly below the chart in one compact flow */}
+              {/* Indicator Breakdown — PAYG-gated: part of the paid AI Analysis
+                  unlock (preview members see the chart only, per unit economics). */}
+              {fullAnalysis && (
               <div className="mt-3 shrink-0 border-t border-line bg-panel/50 p-3">
                 <div className="flex items-center justify-between gap-3 px-3 py-2">
                   <h3 className="label">Indicator breakdown</h3>
@@ -697,7 +761,7 @@ export function TerminalWorkspace({
                 </div>
                 <div className="divide-y divide-white/[0.05]">
                   {(() => {
-                    const a = analysis;
+                    const a = fullAnalysis!;
                     const fmt = (v: number) => formatPrice(v, analysis.decimals, analysis.prefix);
                     const last = analysis.candles[analysis.candles.length - 1];
                     return [
@@ -774,6 +838,28 @@ export function TerminalWorkspace({
                   ))}
                 </div>
               </div>
+              )}
+
+              {locked && (
+                <div className="mt-3 shrink-0 border-t border-line bg-panel/50 p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="label">Indicator breakdown</h3>
+                      <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted">
+                        RSI, MACD and moving averages are part of the paid AI Analysis unlock
+                        ({isAnalysisPreview(analysis) ? (analysis.unlockCost ?? 5) : 5} BVcredit per symbol, 24h).
+                        Price action, EMA 20/50 and volume stay free.
+                      </p>
+                    </div>
+                    <Link
+                      href="/members/wallet"
+                      className="btn btn-primary h-9 shrink-0 !px-3 !py-0 text-xs font-semibold"
+                    >
+                      Transfer to Analysis Wallet
+                    </Link>
+                  </div>
+                </div>
+              )}
             </>
           )}
 
@@ -817,6 +903,7 @@ export function TerminalWorkspace({
             analysisError={analysisError}
             isAuthenticated={isAuthenticated}
             analysisCredits={analysisCredits}
+            onUnlocked={() => setReloadToken((t) => t + 1)}
           />
         )}
       </main>
@@ -871,6 +958,7 @@ export function TerminalWorkspace({
               analysisError={analysisError}
               isAuthenticated={isAuthenticated}
               analysisCredits={analysisCredits}
+              onUnlocked={() => setReloadToken((t) => t + 1)}
             />
           </aside>
         </div>
