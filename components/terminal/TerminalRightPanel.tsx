@@ -172,9 +172,9 @@ export function TerminalRightPanel({
     : [];
 
   return (
-    <aside className="w-[320px] shrink-0 border-l border-white/10 bg-[#07090B] flex flex-col overflow-hidden" aria-label="Watchlist and instrument detail">
+    <aside className="flex h-full w-[320px] max-w-full min-h-0 shrink-0 flex-col overflow-hidden border-l border-white/10 bg-[#07090B] xl:w-[350px]" aria-label="Watchlist and instrument detail">
       {/* Top tab bar */}
-      <div className="flex flex-col gap-1 border-b border-white/10 px-3 py-2 bg-[#050807]">
+      <div className="flex shrink-0 flex-col gap-1 border-b border-white/10 px-3 py-2 bg-[#050807]">
         <div className="flex gap-0.5 overflow-x-auto" role="tablist" aria-label="Right panel tabs">
           {TABS.map((tab) => {
             const Icon = tab.icon;
@@ -202,7 +202,7 @@ export function TerminalRightPanel({
       </div>
 
       {/* Main panel content - scrollable */}
-      <div className="flex-1 overflow-y-auto p-3">
+      <div className="min-h-0 flex-1 overflow-y-auto p-3">
         {/* AI Analysis */}
         {activeTab === "ai-analysis" && (
           <>

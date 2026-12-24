@@ -44,7 +44,7 @@ export function TerminalHeatmapSidebar({ activeSymbol, onSymbolChange, quotes }:
 
   return (
     <aside
-      className="w-[260px] shrink-0 border-r border-line bg-[#0B0F14] flex flex-col overflow-hidden"
+      className="flex h-full w-[240px] max-w-full min-h-0 shrink-0 flex-col overflow-hidden border-r border-line bg-[#0B0F14]"
       aria-label="Watchlist sidebar"
     >
       {/* ============================================================

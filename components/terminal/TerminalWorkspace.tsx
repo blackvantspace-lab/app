@@ -186,18 +186,25 @@ export function TerminalWorkspace({
       });
   }, [symbol, timeframe, reloadToken]);
 
-  // ResizeObserver: derive the chart's viewBox height from the available
-  // container width so candles render at a stable, readable size on every
-  // breakpoint (wide desktop, narrow laptop, mobile drawer layouts).
+  // ResizeObserver: the chart wrapper has a CSS-defined height (46vh clamped);
+  // derive the SVG viewBox height from the measured content box so candles
+  // fill the wrapper exactly — no stretch void between chart and breakdown.
   const hasAnalysis = analysis !== null;
   useEffect(() => {
     const el = chartAreaRef.current;
     if (!el) return;
     const update = () => {
-      const width = el.clientWidth;
-      if (width <= 0) return;
-      const targetPx = isMobile ? 380 : 560;
-      const next = Math.round(Math.min(900, Math.max(320, (800 * targetPx) / width)));
+      const style = window.getComputedStyle(el);
+      const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      const width = el.clientWidth - padX;
+      const height = el.clientHeight - padY;
+      if (width <= 0 || height <= 0) return;
+      // CandleChart reserves ~56px (desktop) / ~72px (mobile) for the OHLC
+      // readout above and the EMA legend below the candlestick pane.
+      const chrome = isMobile ? 72 : 56;
+      const plotHeight = Math.max(200, height - chrome);
+      const next = Math.round(Math.min(900, Math.max(300, (800 * plotHeight) / width)));
       setChartHeight((prev) => (prev === next ? prev : next));
     };
     update();
@@ -278,7 +285,10 @@ export function TerminalWorkspace({
   const getTickerQuote = (sym: string) => liveQuotes.find((q) => q.symbol === sym);
 
   return (
-    <div className="flex flex-col min-h-screen w-full max-w-full overflow-x-hidden bg-ink text-fg">
+    // Viewport-locked shell: topbar + ticker stay fixed, the three columns
+    // share the remaining height and each scrolls independently (no page
+    // scroll, no black voids under the sidebars).
+    <div className="flex h-[100dvh] w-full max-w-full flex-col overflow-hidden bg-ink text-fg">
       {/* ============================================================
           TOPBAR LEVEL 1 - Main Toolbar (h-12)
           ============================================================ */}
@@ -551,13 +561,13 @@ export function TerminalWorkspace({
         </aside>
       </div>
 
-      {/* MAIN LAYOUT */}
-      <main id="main-content" className={cn("flex min-h-0 w-full overflow-hidden", isMobile ? "flex-col" : "flex-row")}>
+      {/* MAIN LAYOUT — three columns share the viewport height */}
+      <main id="main-content" className={cn("flex min-h-0 w-full flex-1 overflow-hidden", isMobile ? "flex-col" : "flex-row")}>
         {/* Left Sidebar - Watchlist Heatmap (desktop only) */}
         {!isMobile && <TerminalHeatmapSidebar activeSymbol={symbol} onSymbolChange={setSymbol} quotes={liveQuotes} />}
 
-        {/* Center Panel - Chart + Bottom Dock */}
-        <section className={cn("flex-1 min-w-0 flex flex-col bg-ink overflow-hidden", isMobile ? "h-full" : "")} role="main" aria-label="Chart workspace">
+        {/* Center Panel - Chart + Indicator Breakdown (compact vertical flow) */}
+        <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-ink" role="main" aria-label="Chart workspace">
           {analysis && (
             <>
               {/* Chart Header */}
@@ -591,12 +601,23 @@ export function TerminalWorkspace({
               </div>
 
               {/* Chart Area — same component as /markets/[symbol], dynamically
-                  imported with ssr:false. Candle data ({ time, open, high,
-                  low, close, volume }) comes straight from the engine. */}
+                  imported with ssr:false. Fixed viewport-relative height so the
+                  indicator breakdown sits directly beneath it (no void). */}
               <div
                 ref={chartAreaRef}
-                className={`flex-1 min-h-0 relative overflow-hidden ${isMobile ? "h-[55vh] p-2" : "h-full p-4 lg:p-6"}`}
+                className={cn(
+                  "relative shrink-0 overflow-hidden",
+                  isMobile ? "h-[46vh] min-h-[300px] p-2" : "h-[46vh] min-h-[320px] max-h-[520px] p-3 lg:p-4",
+                )}
               >
+                {/* BV watermark — subtle circular emblem centred behind the candles */}
+                <img
+                  src="/brand/blackvant-emblem-circle.png"
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  className="pointer-events-none absolute left-1/2 top-1/2 w-[min(46%,300px)] -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.1]"
+                />
                 <CandleChart
                   candles={analysis.candles}
                   ema20={analysis.overlays.ema20}
@@ -607,8 +628,8 @@ export function TerminalWorkspace({
                 />
               </div>
 
-              {/* Bottom Dock: Compact Indicator Breakdown */}
-              <div className="border-t border-line bg-panel/50 p-3 shrink-0">
+              {/* Indicator Breakdown — directly below the chart in one compact flow */}
+              <div className="mt-3 shrink-0 border-t border-line bg-panel/50 p-3">
                 <div className="flex items-center justify-between gap-3 px-3 py-2">
                   <h3 className="label">Indicator breakdown</h3>
                   <span className="text-[10px] text-muted">{analysis.candles.length} candles · {analysis.timeframe}</span>
