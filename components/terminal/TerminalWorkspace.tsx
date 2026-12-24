@@ -125,9 +125,6 @@ export function TerminalWorkspace({
   const reqId = useRef(0);
   const isMobile = useIsMobile(1024);
   const locked = analysis ? isAnalysisPreview(analysis) : false;
-  /** Narrowed full engine output (null while locked or loading). */
-  const fullAnalysis = analysis && !isAnalysisPreview(analysis) ? analysis : null;
-
   // Live clock update
   useEffect(() => {
     const interval = setInterval(() => {
@@ -321,6 +318,37 @@ export function TerminalWorkspace({
   const inst = getInstrument(symbol);
   const liveQuote = liveQuotes.find((q) => q.symbol === symbol);
   const up = (liveQuote?.changePct ?? 0) >= 0;
+
+  /** Locked preview breakdown rows. Free rows (MA 20/MA 50) read live values
+      from the chart overlays (EMA 20/50) that ship with the preview; paid
+      rows (RSI, MACD, Volume vs Avg, ATR) stay ghosted until unlocked. */
+  const preview = analysis && isAnalysisPreview(analysis) ? analysis : null;
+  const unlockCost = preview?.unlockCost ?? 5;
+  const lastCandle = analysis?.candles[analysis?.candles.length - 1];
+  const lastEma20 = analysis?.overlays?.ema20[analysis?.overlays?.ema20.length - 1];
+  const lastEma50 = analysis?.overlays?.ema50[analysis?.overlays?.ema50.length - 1];
+  const decimals = analysis?.decimals ?? 0;
+  const prefix = analysis?.prefix ?? "";
+  const fmtPrice = (v: number | null | undefined) => (v == null ? "—" : formatPrice(v, decimals, prefix));
+  const INDICATOR_ROWS = [
+    { label: "RSI (14)", locked: true },
+    { label: "MACD (12,26,9)", locked: true },
+    { label: "MACD Signal", locked: true },
+    {
+      label: "MA 20",
+      locked: false,
+      value: fmtPrice(lastEma20),
+      tone: lastCandle && lastEma20 != null ? (lastCandle.close >= lastEma20 ? "text-bull" : "text-bear") : "text-muted",
+    },
+    {
+      label: "MA 50",
+      locked: false,
+      value: fmtPrice(lastEma50),
+      tone: lastCandle && lastEma50 != null ? (lastCandle.close >= lastEma50 ? "text-bull" : "text-bear") : "text-muted",
+    },
+    { label: "Volume vs Avg", locked: true },
+    { label: "ATR (14)", locked: true },
+  ];
 
   // Global feed status derived from the same live quotes the ticker/heatmap
   // use (conservative: never reports a mode better than the worst feed in the
@@ -690,7 +718,7 @@ export function TerminalWorkspace({
         )}
 
         {/* Center Panel - Chart + Indicator Breakdown (compact vertical flow) */}
-        <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-ink" role="main" aria-label="Chart workspace">
+        <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-ink" role="main" aria-label="Chart workspace">
           {analysis && (
             <>
               {/* Chart Header */}
@@ -751,114 +779,47 @@ export function TerminalWorkspace({
                 />
               </div>
 
-              {/* Indicator Breakdown — PAYG-gated: part of the paid AI Analysis
-                  unlock (preview members see the chart only, per unit economics). */}
-              {fullAnalysis && (
-              <div className="mt-3 shrink-0 border-t border-line bg-panel/50 p-3">
-                <div className="flex items-center justify-between gap-3 px-3 py-2">
-                  <h3 className="label">Indicator breakdown</h3>
-                  <span className="text-[10px] text-muted">{analysis.candles.length} candles · {analysis.timeframe}</span>
-                </div>
-                <div className="divide-y divide-white/[0.05]">
-                  {(() => {
-                    const a = fullAnalysis!;
-                    const fmt = (v: number) => formatPrice(v, analysis.decimals, analysis.prefix);
-                    const last = analysis.candles[analysis.candles.length - 1];
-                    return [
-                      {
-                        name: "RSI (14)",
-                        value: a.indicators.rsi.toFixed(1),
-                        bias:
-                          a.indicators.rsi > 70
-                            ? "Bearish"
-                            : a.indicators.rsi < 30
-                              ? "Bullish"
-                              : "Neutral",
-                      },
-                      {
-                        name: "MACD (12,26,9)",
-                        value: a.indicators.macd.toFixed(2),
-                        bias: a.indicators.macdHist > 0 ? "Bullish" : "Bearish",
-                      },
-                      {
-                        name: "MACD Signal",
-                        value: a.indicators.macdSignal.toFixed(2),
-                        bias: a.indicators.macdHist < 0 ? "Bearish" : "Bullish",
-                      },
-                      {
-                        name: "MA 20",
-                        value: fmt(a.indicators.ema20),
-                        bias: last.close > a.indicators.ema20 ? "Above" : "Below",
-                      },
-                      {
-                        name: "MA 50",
-                        value: fmt(a.indicators.ema50),
-                        bias: last.close > a.indicators.ema50 ? "Above" : "Below",
-                      },
-                      {
-                        name: "Volume",
-                        value: formatCompact(last.volume ?? 0),
-                        bias:
-                          last.volume <
-                          (a.indicators.volumeAvg20 ?? last.volume ?? 1)
-                            ? "Low"
-                            : "High",
-                      },
-                    ];
-                  })().map((row) => (
-                    <div
-                      key={row.name}
-                      className="flex items-center justify-between gap-3 px-3 py-1.5"
-                    >
-                      <span className="text-xs text-muted">{row.name}</span>
+              {/* Indicator Breakdown — PAYG-gated: free rows (MA 20/MA 50) show live
+                  values from the chart overlays; paid rows stay ghosted until unlocked. */}
+              {locked && (
+              <div className="mt-3 shrink-0 border-t border-line bg-panel/50">
+                <div className="divide-y divide-white/[0.03]">
+                  {INDICATOR_ROWS.map((row) => (
+                    <div key={row.label} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                      <span className="text-xs text-muted">{row.label}</span>
                       <div className="flex items-center gap-2">
-                        <span
-                          className={cn(
-                            "flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold",
-                            row.bias === "Bullish"
-                              ? "border-bull/25 bg-bull/10 text-bull"
-                              : row.bias === "Bearish"
-                                ? "border-bear/25 bg-bear/10 text-bear"
-                                : row.bias === "Above"
-                                  ? "border-bull/25 bg-bull/10 text-bull"
-                                  : row.bias === "Below"
-                                    ? "border-bear/25 bg-bear/10 text-bear"
-                                    : row.bias === "Low"
-                                      ? "border-bear/25 bg-bear/10 text-bear"
-                                      : "border-white/10 bg-white/5 text-muted",
-                          )}
-                        >
-                          {row.bias}
-                        </span>
-                        <span className={cn("num text-xs font-semibold", row.bias === "Bullish" ? "text-bull" : row.bias === "Bearish" ? "text-bear" : "text-fg")}>
-                          {row.value}
-                        </span>
+                        {row.locked ? (
+                          <>
+                            <span className="num text-xs font-semibold text-fg/40 select-none" aria-hidden="true">
+                              🔒  ***
+                            </span>
+                            <span
+                              className="text-[9px] font-semibold border border-white/10 bg-white/5 rounded px-1.5 py-0.5"
+                              title="Unlock this indicator with BVcredit"
+                            >
+                              Locked
+                            </span>
+                          </>
+                        ) : (
+                          <span className={cn("num text-xs font-semibold", row.tone)}>{row.value}</span>
+                        )}
                       </div>
                     </div>
                   ))}
                 </div>
-              </div>
-              )}
-
-              {locked && (
-                <div className="mt-3 shrink-0 border-t border-line bg-panel/50 p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <h3 className="label">Indicator breakdown</h3>
-                      <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted">
-                        RSI, MACD and moving averages are part of the paid AI Analysis unlock
-                        ({isAnalysisPreview(analysis) ? (analysis.unlockCost ?? 5) : 5} BVcredit per symbol, 24h).
-                        Price action, EMA 20/50 and volume stay free.
-                      </p>
-                    </div>
-                    <Link
-                      href="/members/wallet"
-                      className="btn btn-primary h-9 shrink-0 !px-3 !py-0 text-xs font-semibold"
-                    >
-                      Transfer to Analysis Wallet
-                    </Link>
-                  </div>
+                <div className="px-4 pb-3 flex flex-wrap items-center gap-2 text-[10px]">
+                  <span className="rounded-full border border-gold/30 bg-gold/5 px-2 py-0.5 font-semibold text-gold">
+                    Unlock full indicators — 5 BVcredit / symbol (24h)
+                  </span>
+                  <Link
+                    href="/members/wallet"
+                    className="text-xs font-medium text-gold underline-offset-2 hover:underline"
+                    title="Transfer BVcredit to your Analysis Wallet"
+                  >
+                    Unlock Indicators (5 BVcredit)
+                  </Link>
                 </div>
+              </div>
               )}
             </>
           )}

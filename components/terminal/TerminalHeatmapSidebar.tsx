@@ -39,6 +39,13 @@ export function TerminalHeatmapSidebar({
   // /api/market routes and every panel stay in sync.
   const quoteMap = useMemo(() => new Map(quotes.map((q) => [q.symbol, q])), [quotes]);
 
+  // Full pair name for the short-code tooltip (EURJPY -> EUR/JPY, USDCHF ->
+  // USD/CHF, NZDUSD -> NZD/USD, USDCAD -> USD/CAD …). Stocks pass through.
+  const pairLabel = (symbol: string) => {
+    const s = symbol.toUpperCase();
+    return /^[A-Z]{6}$/.test(s) ? `${s.slice(0, 3)}/${s.slice(3)}` : s;
+  };
+
   const visible = useMemo(
     () => (assetFilter === "all" ? INSTRUMENTS : INSTRUMENTS.filter((i) => i.market === assetFilter)),
     [assetFilter],
@@ -192,10 +199,16 @@ export function TerminalHeatmapSidebar({
                       : cn("border-transparent hover:bg-white/[0.06]", tileTint(changePct)),
                   )}
                   aria-current={isActive ? "true" : "false"}
-                  aria-label={`${inst.symbol}: ${formatPct(changePct)}`}
+                  aria-label={`${pairLabel(inst.symbol)}: ${formatPct(changePct)}`}
+                  title={`${pairLabel(inst.symbol)} — ${formatPct(changePct)}`}
                 >
                   <SymbolBadge symbol={inst.symbol} market={inst.market} size="sm" />
-                  <span className={cn("font-mono tabular-nums text-[10px] font-semibold", changeColorClass(changePct))}>
+                  <span
+                    className={cn(
+                      "font-mono tabular-nums text-[10px] font-semibold",
+                      changePct < 0 ? "text-[#ff8a9a]" : changeColorClass(changePct),
+                    )}
+                  >
                     {changePct > 0 ? "+" : ""}{changePct.toFixed(1)}%
                   </span>
                 </button>

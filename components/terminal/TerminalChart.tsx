@@ -33,9 +33,8 @@ const W = 800;
 const DATE_FMT = new Intl.DateTimeFormat("en-GB", {
   day: "2-digit",
   month: "short",
-  year: "2-digit",
   timeZone: "UTC",
-});
+}); // e.g. 25 Nov — month names keep the time axis readable at Nov/Dec boundaries
 const TIME_FMT = new Intl.DateTimeFormat("en-GB", {
   day: "2-digit",
   month: "short",

@@ -236,8 +236,10 @@ export function TerminalRightPanel({
             </div>
 
             {preview ? (
-              /* Locked preview — score/confidence/summary/explainability hidden */
+              /* Locked preview — symbol + price kept; score / confidence /
+                 sentiment ghosted; first 3 explainability factors blurred. */
               <div className="px-3 space-y-4">
+                {/* Symbol + price card (always visible preview hook) */}
                 <div className="rounded-xl border border-line bg-white/[0.02] p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-display text-sm font-bold text-fg">{preview.symbol}</span>
@@ -251,12 +253,82 @@ export function TerminalRightPanel({
                       24h {formatPct(preview.changePct)}
                     </span>
                   </div>
-                  <p className="mt-2.5 text-[11px] leading-relaxed text-muted">
-                    Score, confidence, sentiment and the 7-factor explainability are hidden in preview. Unlock full
-                    AI Analysis for {preview.symbol} — {unlockCost} BVcredit, valid 24 hours.
-                  </p>
                 </div>
 
+                {/* Locked AI readout — score / confidence / sentiment ghosted */}
+                <section className="rounded-xl border border-line bg-white/[0.02] p-4" aria-label="AI readout (locked)">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="min-w-0">
+                      <p className="label">AI readout</p>
+                      <p className="text-[10px] text-faint">Score · confidence · sentiment</p>
+                    </div>
+                    <span className="text-[9px] font-semibold border border-white/10 bg-white/5 rounded px-1.5 py-0.5">
+                      Locked
+                    </span>
+                  </div>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-muted">Score</span>
+                      <span className="num font-semibold text-fg/40 select-none blur-sm" aria-hidden="true">
+                        — / 100
+                      </span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden blur-sm opacity-50">
+                      <div className="h-full bg-gold/40 w-1/2" />
+                    </div>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-muted">Confidence</span>
+                      <span className="num font-semibold text-fg/40 select-none blur-sm" aria-hidden="true">
+                        — %
+                      </span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden blur-sm opacity-50">
+                      <div className="h-full bg-mint/40 w-1/2" />
+                    </div>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-muted">Sentiment</span>
+                      <span
+                        className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-fg/50 select-none blur-sm"
+                        aria-hidden="true"
+                      >
+                        🔒
+                      </span>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Locked explainability — first 3 of 7 factors blurred */}
+                <section className="rounded-xl border border-line bg-white/[0.02] p-4" aria-label="Explainability (locked)">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="min-w-0">
+                      <p className="label">Explainability — 7 factors</p>
+                      <p className="text-[10px] text-faint">Factors 1–3 locked</p>
+                    </div>
+                    <span className="text-[9px] font-semibold border border-white/10 bg-white/5 rounded px-1.5 py-0.5">
+                      Locked
+                    </span>
+                  </div>
+                  <ul className="divide-y divide-white/[0.03]">
+                    {[1, 2, 3].map((n) => (
+                      <li key={n} className="flex items-center justify-between gap-2 py-2.5">
+                        <span className="text-xs font-semibold text-fg/40 select-none blur-sm" aria-hidden="true">
+                          Factor {n}
+                        </span>
+                        <span className="text-[10px] text-muted/40 select-none blur-sm" aria-hidden="true">
+                          — ••• •••
+                        </span>
+                        <span className="text-[9px] font-semibold border border-white/10 bg-white/5 rounded px-1.5 py-0.5">
+                          Locked
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-3 text-[10px] text-faint">
+                    Unlock to see all 7 weighted factors behind the signal.
+                  </p>
+                </section>
+
+                {/* Single main CTA — one per auth / balance state */}
                 {!isAuthenticated ? (
                   <div className="space-y-2">
                     <Link
