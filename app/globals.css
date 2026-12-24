@@ -20,6 +20,8 @@
   --color-bear: #F43F5E;             /* Bearish/negative - rose/red */
   --color-bear-2: #E11D48;           /* Bearish hover */
   --color-violet: #8B7BFF;           /* Violet accent */
+  --color-mint: #34D399;             /* AI accent - bright emerald/mint on dark UI */
+  --color-amber: #F0B90B;            /* Amber accent (payg / needs-credits states) */
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;

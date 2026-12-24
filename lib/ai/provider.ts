@@ -8,6 +8,8 @@
  *           AI_BASE_URL / AI_MODEL / AI_API_KEY when the GEMINI_* vars
  *           are absent.
  *   Tier 2 — Groq (secondary): GROQ_BASE_URL, GROQ_MODEL, GROQ_API_KEY.
+ *           TEMPORARILY DISABLED — Groq calls are skipped entirely until
+ *           further notice (Groq credentials removed from production).
  *   Tier 3 — DeepSeek (optional): DEEPSEEK_BASE_URL, DEEPSEEK_MODEL,
  *           DEEPSEEK_API_KEY. The tier is skipped entirely when the key
  *           is empty/missing.
@@ -86,15 +88,19 @@ function geminiTier(): ResolvedTier {
   };
 }
 
-/** Tier 2 — Groq (OpenAI-compatible, Bearer). Skipped when the key is missing. */
+/**
+ * Tier 2 — Groq (OpenAI-compatible, Bearer).
+ * TEMPORARILY DISABLED — Groq credentials were removed from Vercel
+ * Production; for now Gemini is the only AI tier. This tier is never
+ * configured so the router never calls Groq.
+ */
 function groqTier(): ResolvedTier {
-  const apiKey = env("GROQ_API_KEY");
   return {
     name: "groq",
     baseUrl: (env("GROQ_BASE_URL") || "https://api.groq.com/openai/v1").replace(/\/+$/, ""),
     model: env("GROQ_MODEL") || "llama-3.3-70b-versatile",
-    apiKey,
-    configured: Boolean(apiKey),
+    apiKey: env("GROQ_API_KEY"),
+    configured: false,
     useGoogApiKeyHeader: false,
   };
 }
@@ -132,8 +138,8 @@ export function isAiConfigured(): boolean {
   return getAiTiers().length > 0;
 }
 
-const AI_TIMEOUT_MS = 45_000;
-const MAX_OUTPUT_TOKENS = 700;
+const AI_TIMEOUT_MS = 14_000; // 12–15s hard timeout per Gemini call
+const MAX_OUTPUT_TOKENS = 1000; // room for complete answers (BM included), no mid-sentence cut-off
 const TEMPERATURE = 0.4;
 
 async function readErrorDetail(res: Response): Promise<string> {
@@ -156,16 +162,25 @@ async function readErrorDetail(res: Response): Promise<string> {
 /** Native Gemini: POST /v1beta/models/{model}:generateContent (x-goog-api-key only). */
 export async function callGeminiTier(tier: AiTier, system: string, user: string): Promise<string> {
   const url = `${geminiOrigin(tier.baseUrl)}/v1beta/models/${encodeURIComponent(tier.model)}:generateContent`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": tier.apiKey },
-    signal: AbortSignal.timeout(AI_TIMEOUT_MS),
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: system }] },
-      contents: [{ role: "user", parts: [{ text: user }] }],
-      generationConfig: { temperature: TEMPERATURE, maxOutputTokens: MAX_OUTPUT_TOKENS },
-    }),
-  });
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": tier.apiKey },
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: "user", parts: [{ text: user }] }],
+        generationConfig: { temperature: TEMPERATURE, maxOutputTokens: MAX_OUTPUT_TOKENS },
+      }),
+    });
+  } catch (error) {
+    const name = error instanceof Error ? error.name : "";
+    if (name === "AbortError" || name === "TimeoutError") {
+      throw new AiProviderError("AI request timed out — no response from Gemini within 15s");
+    }
+    throw error;
+  }
   if (!res.ok) {
     const detail = await readErrorDetail(res);
     throw new AiProviderError(`AI request failed with HTTP ${res.status}${detail ? ` — ${detail}` : ""}`, res.status);
@@ -184,11 +199,13 @@ export async function callGeminiTier(tier: AiTier, system: string, user: string)
 /** OpenAI-compatible: POST {base}/chat/completions (Authorization: Bearer only). */
 export async function callOpenAiCompatibleTier(tier: AiTier, system: string, user: string): Promise<string> {
   const base = tier.baseUrl || "https://api.openai.com/v1";
-  const res = await fetch(`${base}/chat/completions`, {
-    method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${tier.apiKey}` },
-    signal: AbortSignal.timeout(AI_TIMEOUT_MS),
-    body: JSON.stringify({
+  let res: Response;
+  try {
+    res = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${tier.apiKey}` },
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+      body: JSON.stringify({
       model: tier.model,
       temperature: TEMPERATURE,
       max_tokens: MAX_OUTPUT_TOKENS,
@@ -198,6 +215,13 @@ export async function callOpenAiCompatibleTier(tier: AiTier, system: string, use
       ],
     }),
   });
+  } catch (error) {
+    const name = error instanceof Error ? error.name : "";
+    if (name === "AbortError" || name === "TimeoutError") {
+      throw new AiProviderError("AI request timed out — no response within 15s");
+    }
+    throw error;
+  }
   if (!res.ok) {
     const detail = await readErrorDetail(res);
     throw new AiProviderError(`AI request failed with HTTP ${res.status}${detail ? ` — ${detail}` : ""}`, res.status);

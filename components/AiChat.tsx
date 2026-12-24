@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/format";
 import { IconArrow, IconSparkles } from "./Icons";
@@ -103,7 +104,14 @@ function AnswerText({ text }: { text: string }) {
   );
 }
 
-export function AiChat({ needsCredits = false }: { needsCredits?: boolean }) {
+export function AiChat({
+  needsCredits = false,
+  balance,
+}: {
+  needsCredits?: boolean;
+  /** BVsmart Analysis Wallet balance — synced with the server after every debit/refund. */
+  balance?: number;
+}) {
   const [messages, setMessages] = useState<Message[]>([{ id: 0, role: "assistant", content: GREETING }]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -111,6 +119,7 @@ export function AiChat({ needsCredits = false }: { needsCredits?: boolean }) {
   const nextId = useRef(1);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const el = listRef.current;
@@ -169,7 +178,24 @@ export function AiChat({ needsCredits = false }: { needsCredits?: boolean }) {
         ]);
         return;
       }
-      if (!res.ok || !data.reply) throw new Error(data.error || `Request failed (${res.status})`);
+      if (!res.ok) {
+        // 502 AI_UNAVAILABLE[_REFUNDED]: the server already refunded the charge
+        // (idempotent `refund:<requestId>`). Surface the professional server
+        // message, sync the wallet balance and refresh the member page so the
+        // topbar Analysis Wallet reflects the refund immediately.
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: nextId.current++,
+            role: "assistant",
+            content: data.error || data.message || "BVsmart AI is temporarily unavailable. Please try again in a moment.",
+            error: true,
+          },
+        ]);
+        router.refresh();
+        return;
+      }
+      if (!data.reply) throw new Error(`Request failed (${res.status})`);
       setMessages((prev) => [
         ...prev,
         {
@@ -180,6 +206,7 @@ export function AiChat({ needsCredits = false }: { needsCredits?: boolean }) {
           notice: data.notice,
         },
       ]);
+      router.refresh();
     } catch {
       setMessages((prev) => [
         ...prev,
@@ -211,7 +238,7 @@ export function AiChat({ needsCredits = false }: { needsCredits?: boolean }) {
           className={cn(
             "ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px]",
             needsCredits
-              ? "border-amber-400/30 bg-amber-400/10 text-amber-200"
+              ? "border-amber/[0.30] bg-amber/[0.10] text-amber"
               : "border-line bg-white/[0.03] text-muted",
           )}
           title={

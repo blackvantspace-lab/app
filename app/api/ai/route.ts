@@ -212,8 +212,18 @@ export async function POST(request: Request) {
   const charged = toInt(debit.data?.amount_credits, cost);
   const ledgerId = debit.data?.ledger_id;
 
+  // Post-debit Analysis Wallet balance, returned to the client so the
+  // topbar/state updates immediately after the charge (no page reload needed).
+  const { data: walletAfterDebit } = await supabase
+    .from("wallets")
+    .select("balance_credits")
+    .eq("user_id", userId)
+    .eq("wallet_type", "analisis")
+    .maybeSingle();
+  const postDebitBalance = toInt(walletAfterDebit?.balance_credits, NaN);
+
   // 3) The AI call itself — routed with server-side failover
-  //    (Gemini primary → Groq secondary → optional DeepSeek; lib/ai/router.ts).
+  //    (Gemini only for now; Groq temporarily disabled; lib/ai/router.ts).
   try {
     const result = await llmReply(message, bundle.context);
 
@@ -241,6 +251,7 @@ export async function POST(request: Request) {
       configured: true,
       label: AI_LABEL,
       cost: charged,
+      balance: Number.isFinite(postDebitBalance) ? postDebitBalance : balance - charged,
       replay: debit.data?.idempotent_replay === true,
     });
   } catch (error) {
@@ -294,17 +305,31 @@ export async function POST(request: Request) {
       }
     }
 
+    // Post-refund Analysis Wallet balance for the client topbar.
+    let postRefundBalance = balance - charged;
+    const balanceClient = admin ?? supabase;
+    const { data: walletAfterRefund } = await balanceClient
+      .from("wallets")
+      .select("balance_credits")
+      .eq("user_id", userId)
+      .eq("wallet_type", "analisis")
+      .maybeSingle();
+    const actual = toInt(walletAfterRefund?.balance_credits, NaN);
+    if (Number.isFinite(actual)) postRefundBalance = actual;
+
     return NextResponse.json(
       refunded
         ? {
             error: `BVsmart AI is temporarily unavailable. Your ${charged} BVcredit has been refunded.`,
             code: "AI_UNAVAILABLE_REFUNDED",
             cost: charged,
+            balance: postRefundBalance,
           }
         : {
             error: "BVsmart AI is temporarily unavailable. Please try again in a moment.",
             code: "AI_UNAVAILABLE",
             cost: charged,
+            balance: postRefundBalance,
           },
       { status: 502 },
     );

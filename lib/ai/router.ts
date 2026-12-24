@@ -1,6 +1,6 @@
 /**
- * BlackVant AI model router — server-side failover across configured tiers
- * (Gemini primary → Groq secondary → optional DeepSeek; see lib/ai/provider.ts).
+ * BlackVant AI model router — server-side routing across configured tiers
+ * (Gemini only for now; Groq temporarily disabled, see lib/ai/provider.ts).
  *
  * Failover rules:
  * - Tiers are tried in order. A tier that is in cooldown, or that fails with

@@ -39,7 +39,7 @@ export default async function MembersAiAnalystPage() {
         </p>
       </div>
       <div className="min-h-[560px]">
-        <AiChat needsCredits={balance < 5} />
+        <AiChat needsCredits={balance < 5} balance={balance} />
       </div>
     </div>
   );
