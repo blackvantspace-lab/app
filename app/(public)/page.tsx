@@ -69,7 +69,7 @@ const FACTORS = [
 ];
 
 const STATS = [
-  { value: "22", label: "Instruments tracked" },
+  { value: "51", label: "Instruments tracked" },
   { value: "3", label: "Asset classes — FX, crypto, equities" },
   { value: "11", label: "Indicators computed per asset" },
   { value: "7", label: "Weighted factors in every score" },
@@ -332,7 +332,7 @@ export default async function HomePage() {
             </span>
             <h3 className="mt-5 font-display text-xl font-semibold text-white">Screener that cuts the noise</h3>
             <p className="mt-2.5 text-sm leading-relaxed text-muted">
-              Sort all 22 instruments by conviction, filter by market or signal, and jump straight into the chart that matters.
+              Sort all 51 instruments by conviction, filter by market or signal, and jump straight into the chart that matters.
             </p>
             <div className="mt-5 flex flex-wrap gap-1.5">
               <SignalBadge signal="STRONG_BUY" />

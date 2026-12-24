@@ -13,17 +13,39 @@ import type { Timeframe } from "@/lib/types";
 
 /** Short display codes -> full API symbols. Stocks are not listed: their ticker is already the full symbol. */
 export const SHORT_TO_SYMBOL: Readonly<Record<string, string>> = {
+  // Forex majors, crosses and gold
   EUR: "EURUSD",
   GBP: "GBPUSD",
   JPY: "USDJPY",
   AUD: "AUDUSD",
   CAD: "USDCAD",
+  CHF: "USDCHF",
+  NZD: "NZDUSD",
+  EJ: "EURJPY",
+  GJ: "GBPJPY",
+  EG: "EURGBP",
   XAU: "XAUUSD",
+  // Crypto
   BTC: "BTCUSD",
   ETH: "ETHUSD",
   SOL: "SOLUSD",
   BNB: "BNBUSD",
   XRP: "XRPUSD",
+  ADA: "ADAUSD",
+  DOGE: "DOGEUSD",
+  AVAX: "AVAXUSD",
+  LINK: "LINKUSD",
+  DOT: "DOTUSD",
+  TRX: "TRXUSD",
+  LTC: "LTCUSD",
+  BCH: "BCHUSD",
+  UNI: "UNIUSD",
+  ATOM: "ATOMUSD",
+  NEAR: "NEARUSD",
+  APT: "APTUSD",
+  ARB: "ARBUSD",
+  OP: "OPUSD",
+  SUI: "SUIUSD",
 };
 
 /** Inverse of SHORT_TO_SYMBOL, derived once so both directions can never drift apart. */

@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Trading Terminal",
   description:
-    "BlackVant Terminal: TradingView-style workspace for 22 forex, crypto and stock instruments with explainable 7-factor signals, confidence scores and risk levels.",
+    "BlackVant Terminal: TradingView-style workspace for 51 forex, crypto and stock instruments with explainable 7-factor signals, confidence scores and risk levels.",
   alternates: { canonical: "/terminal" },
   openGraph: {
     title: "Trading Terminal | BlackVant",

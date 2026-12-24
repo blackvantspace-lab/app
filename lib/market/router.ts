@@ -34,7 +34,9 @@ globals.__bvRouterHistoryCache = HISTORY_CACHE;
 const LIVE_CACHE_MS = 30_000;
 const DELAYED_CACHE_MS = 120_000;
 const DEMO_CACHE_MS = 60_000;
-const FALLBACK_CACHE_MS = 15_000;
+// Fallback (indicative) snapshots stay cached for at least 60s so a rate
+// limited provider chain is never re-hit on every panel refresh.
+const FALLBACK_CACHE_MS = 60_000;
 const RATE_LIMIT_COOLDOWN_MS = 60_000;
 const DAILY_QUOTA_COOLDOWN_MS = 6 * 60 * 60 * 1000;
 const AUTH_COOLDOWN_MS = 30 * 60 * 1000;

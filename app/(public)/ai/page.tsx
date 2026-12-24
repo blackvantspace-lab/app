@@ -45,7 +45,7 @@ const CAPABILITIES = [
   {
     icon: IconChat,
     title: "Market-wide questions",
-    body: "Ask which markets look strongest or weakest and the analyst scans all 22 instruments across forex, crypto and stocks.",
+    body: "Ask which markets look strongest or weakest and the analyst scans all 51 instruments across forex, crypto and stocks.",
   },
 ];
 

@@ -67,6 +67,18 @@ export function changeTone(value: number): Tone {
   return "neutral";
 }
 
+/**
+ * Watchlist colour theme: positive -> blue, negative -> red, neutral -> slate.
+ * Charts and the topbar keep their mint/bull accents; this tone is for the
+ * watchlist surfaces (heatmap tiles, watchlist rows, legend) where the
+ * blue-positive / red-negative palette is the approved one.
+ */
+export function changeColorClass(pct: number): string {
+  if (pct > 0) return "text-sky-400";
+  if (pct < 0) return "text-bear";
+  return "text-slate-400";
+}
+
 export function formatUpdatedTime(timestamp?: number): string {
   if (!timestamp || !Number.isFinite(timestamp)) return "";
   return `${new Date(timestamp).toLocaleTimeString("en-US", {

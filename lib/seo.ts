@@ -88,7 +88,7 @@ export const FAQ_ITEMS = [
   {
     question: "What markets and instruments does BlackVant cover?",
     answer:
-      "BlackVant tracks 22 instruments across three asset classes: forex majors and gold, leading crypto pairs, and US stocks and ETFs. Every instrument is scored by the same engine on every supported timeframe.",
+      "BlackVant tracks 51 instruments across three asset classes: 11 forex pairs and gold, 20 leading crypto pairs, and 20 US stocks and ETFs. Every instrument is scored by the same engine on every supported timeframe.",
   },
   {
     question: "How do I create a BlackVant account?",

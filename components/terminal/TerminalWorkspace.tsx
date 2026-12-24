@@ -80,8 +80,14 @@ interface TerminalWorkspaceProps {
   initialDataMode?: DataMode;
 }
 
-// Ticker strip symbols - major instruments for marquee (full canonical symbols)
-const TICKER_SYMBOLS = ["BTCUSD", "ETHUSD", "SOLUSD", "XRPUSD", "BNBUSD", "EURUSD", "GBPUSD", "XAUUSD", "USDJPY", "SPY", "QQQ", "NVDA", "AAPL", "TSLA", "MSFT"];
+// Ticker strip symbols - curated majors across all three asset classes
+// (full canonical symbols; the full 51-instrument universe lives in the
+// watchlist, heatmap and screener).
+const TICKER_SYMBOLS = [
+  "BTCUSD", "ETHUSD", "SOLUSD", "XRPUSD", "BNBUSD", "DOGEUSD", "ADAUSD", "AVAXUSD", "LINKUSD",
+  "EURUSD", "GBPUSD", "XAUUSD", "USDJPY", "USDCHF", "EURJPY",
+  "SPY", "QQQ", "NVDA", "AAPL", "TSLA", "MSFT", "JPM", "PLTR", "AVGO", "ORCL",
+];
 
 export function TerminalWorkspace({
   isAuthenticated,

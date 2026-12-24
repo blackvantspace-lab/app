@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { cn, formatPct, formatPrice } from "@/lib/format";
+import { INSTRUMENTS } from "@/lib/instruments";
 import type { Market, SignalType } from "@/lib/types";
 import { IconRefreshCw } from "@/components/Icons";
 
@@ -68,7 +69,7 @@ export function TerminalRadar({ activeSymbol, onSymbolChange }: TerminalRadarPro
           <div className="h-3 w-1/2 bg-white/[0.06] rounded" />
           <div className="h-24 w-full bg-white/[0.04] rounded" />
         </div>
-        <p className="mt-3 text-[10px] text-faint">Scanning 22 instruments on the 1D engine…</p>
+        <p className="mt-3 text-[10px] text-faint">Scanning {INSTRUMENTS.length} instruments on the 1D engine…</p>
       </div>
     );
   }

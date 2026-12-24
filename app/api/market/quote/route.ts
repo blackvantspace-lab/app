@@ -18,7 +18,9 @@ export async function GET(request: Request) {
         .map((s) => s.trim().toUpperCase())
         .filter((s) => s.length > 0 && Boolean(getInstrument(s))),
     ),
-  ).slice(0, 30);
+  // The full terminal universe (51 instruments) must fit in one shared
+  // snapshot request — keep headroom above INSTRUMENTS.length.
+  ).slice(0, 64);
 
   if (!symbols.length) {
     return NextResponse.json(

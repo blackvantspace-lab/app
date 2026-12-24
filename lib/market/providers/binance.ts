@@ -2,12 +2,30 @@ import type { Candle, Instrument, Quote, Timeframe } from "@/lib/types";
 
 export const BINANCE_PROVIDER = "Binance" as const;
 
+// Spot USDT pairs, each verified against the public market-data API. Symbols
+// not listed here are never sent to the batch quote endpoint (an unknown pair
+// would fail the whole request), so the router falls back cleanly.
 const PAIRS: Record<string, string> = {
   BTCUSD: "BTCUSDT",
   ETHUSD: "ETHUSDT",
   SOLUSD: "SOLUSDT",
   BNBUSD: "BNBUSDT",
   XRPUSD: "XRPUSDT",
+  ADAUSD: "ADAUSDT",
+  DOGEUSD: "DOGEUSDT",
+  AVAXUSD: "AVAXUSDT",
+  LINKUSD: "LINKUSDT",
+  DOTUSD: "DOTUSDT",
+  TRXUSD: "TRXUSDT",
+  LTCUSD: "LTCUSDT",
+  BCHUSD: "BCHUSDT",
+  UNIUSD: "UNIUSDT",
+  ATOMUSD: "ATOMUSDT",
+  NEARUSD: "NEARUSDT",
+  APTUSD: "APTUSDT",
+  ARBUSD: "ARBUSDT",
+  OPUSD: "OPUSDT",
+  SUIUSD: "SUIUSDT",
 };
 
 const INTERVALS: Record<Timeframe, string> = { "1H": "1h", "4H": "4h", "1D": "1d" };

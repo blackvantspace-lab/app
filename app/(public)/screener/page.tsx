@@ -9,12 +9,12 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Signal Screener — Forex, Crypto & Stocks",
   description:
-    "Screen all 22 forex, crypto and stock instruments by AI signal, conviction score, confidence and RSI. Filter, sort and export results to CSV.",
+    "Screen all 51 forex, crypto and stock instruments by AI signal, conviction score, confidence and RSI. Filter, sort and export results to CSV.",
   keywords: ["market screener", "stock screener", "forex signal screener", "crypto screener", "RSI filter"],
   alternates: { canonical: "/screener" },
   openGraph: {
     title: "Signal Screener — Forex, Crypto & Stocks | BlackVant",
-    description: "Rank 22 instruments by the transparent BlackVant 7-factor conviction engine and export to CSV.",
+    description: "Rank 51 instruments by the transparent BlackVant 7-factor conviction engine and export to CSV.",
     url: `${SITE_URL}/screener`,
     siteName: "BlackVant",
     type: "website",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Signal Screener — BlackVant",
-    description: "Rank 22 instruments by the 7-factor engine and export to CSV.",
+    description: "Rank 51 instruments by the 7-factor engine and export to CSV.",
     images: ["/opengraph-image.png"],
   },
 };

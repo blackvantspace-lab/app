@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { cn, formatPct, formatPrice } from "@/lib/format";
+import { cn, changeColorClass, formatPct, formatPrice } from "@/lib/format";
+import { INSTRUMENTS, INSTRUMENT_COUNTS } from "@/lib/instruments";
 import type { Market, SignalType, Analysis } from "@/lib/types";
 import { SignalBadge } from "@/components/SignalBadge";
+import { SymbolBadge, ChangeLegend } from "@/components/SymbolBadge";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 import { AiChat } from "@/components/AiChat";
 import { TerminalRadar } from "./TerminalRadar";
@@ -106,10 +108,10 @@ export function TerminalRightPanel({
   });
 
   const MARKET_FILTERS: { id: MarketFilter; label: string }[] = [
-    { id: "all", label: "All" },
-    { id: "crypto", label: "Crypto" },
-    { id: "forex", label: "FX" },
-    { id: "stocks", label: "Stocks" },
+    { id: "all", label: `All (${INSTRUMENTS.length})` },
+    { id: "forex", label: `FX (${INSTRUMENT_COUNTS.forex})` },
+    { id: "crypto", label: `Crypto (${INSTRUMENT_COUNTS.crypto})` },
+    { id: "stocks", label: `Stocks (${INSTRUMENT_COUNTS.stocks})` },
   ];
 
   // Compact labels keep all four tabs fully visible in the 320/350px panel
@@ -346,16 +348,41 @@ export function TerminalRightPanel({
         {/* Watchlist */}
         {activeTab === "watchlist" && (
           <>
-            <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2.5">
-              <div className="flex items-center gap-1">
-                <span className="font-display text-sm font-bold tracking-tight text-white">Watchlist</span>
-                <span className="text-[10px] font-medium text-faint">{filteredWatchlist.length} symbols</span>
+            <div className="border-b border-white/10">
+              <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+                <div className="flex items-center gap-1">
+                  <span className="font-display text-sm font-bold tracking-tight text-white">Watchlist</span>
+                  <span className="text-[10px] font-medium text-faint">
+                    {filteredWatchlist.length}/{watchlist.length} symbols
+                  </span>
+                </div>
+              </div>
+              <div className="px-3 pb-1.5">
+                <ChangeLegend />
+              </div>
+              <div className="flex items-center gap-1 px-2 pb-2" role="tablist" aria-label="Asset class filter">
+                {MARKET_FILTERS.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={marketFilter === f.id}
+                    onClick={() => setMarketFilter(f.id)}
+                    className={cn(
+                      "rounded-md px-2 py-1 text-[10px] font-semibold transition-colors whitespace-nowrap",
+                      marketFilter === f.id
+                        ? "bg-gold/15 text-gold border border-gold/30"
+                        : "text-muted hover:text-fg hover:bg-white/[0.04]",
+                    )}
+                  >
+                    {f.label}
+                  </button>
+                ))}
               </div>
             </div>
             <div className="flex-1 min-h-0 overflow-y-auto" role="list" aria-label="Watchlist items">
               {filteredWatchlist.map((item) => {
                 const isActive = item.symbol === activeSymbol;
-                const up = item.changePct >= 0;
                 return (
                   <button
                     key={item.symbol}
@@ -366,10 +393,11 @@ export function TerminalRightPanel({
                     className={cn(
                       "w-full flex items-center gap-2 px-3 py-2 text-left transition-colors relative",
                       isActive
-                        ? "bg-mint/[0.06] text-fg before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[2px] before:bg-mint before:rounded-r"
+                        ? "bg-gold/[0.07] text-fg before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[2px] before:bg-gold before:rounded-r"
                         : "hover:bg-white/[0.03]",
                     )}
                   >
+                    <SymbolBadge symbol={item.symbol} market={item.market} size="md" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-fg truncate">{item.symbol}</span>
@@ -380,10 +408,10 @@ export function TerminalRightPanel({
                       <p className="text-[11px] text-muted truncate">{item.name}</p>
                     </div>
                     <div className="flex flex-col items-end gap-1 text-right font-mono tabular-nums">
-                      <span className={cn("num font-semibold text-[13px]", up ? "text-mint" : "text-bear")}>
+                      <span className="num font-semibold text-[13px] text-fg">
                         {formatPrice(item.price, item.decimals, item.prefix)}
                       </span>
-                      <span className={cn("num text-[11px] font-medium", up ? "text-mint" : "text-bear")}>
+                      <span className={cn("num text-[11px] font-medium", changeColorClass(item.changePct))}>
                         {formatPct(item.changePct)}
                       </span>
                       <SignalBadge signal={item.signal} size="sm" />
