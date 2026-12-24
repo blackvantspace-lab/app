@@ -28,8 +28,8 @@ import { summarizeDataModes } from "@/lib/market/public";
 /** White-label feed cue words for the global data-status pill. */
 const FEED_CUE: Record<DataMode, string> = {
   live: "LIVE",
-  delayed: "DELAYED",
-  demo: "INDICATIVE",
+  delayed: "INDICATIVE",
+  demo: "ENGINE PREVIEW",
 };
 
 // Reuse the same chart component mounted on /markets/[symbol] — no separate
@@ -775,6 +775,9 @@ export function TerminalWorkspace({
                   ema50={analysis.overlays.ema50}
                   decimals={analysis.decimals}
                   prefix={analysis.prefix}
+                  symbol={analysis.symbol}
+                  name={analysis.name}
+                  timeframe={analysis.timeframe}
                   height={chartHeight}
                 />
               </div>

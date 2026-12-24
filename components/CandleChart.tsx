@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { cn, formatPct, formatPrice } from "@/lib/format";
+import { cn, formatCompact, formatPct, formatPrice } from "@/lib/format";
 import type { Candle } from "@/lib/types";
 
 interface CandleChartProps {
@@ -11,11 +11,17 @@ interface CandleChartProps {
   decimals: number;
   prefix?: string;
   height?: number;
+  /** Symbol for the top-left legend (e.g. EURUSD). */
+  symbol?: string;
+  /** Instrument display name for the top-left legend. */
+  name?: string;
+  /** Active timeframe for the top-left legend (e.g. 1D). */
+  timeframe?: string;
 }
 
 const W = 800;
 
-const DATE_FMT = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "2-digit", timeZone: "UTC" });
+const DATE_FMT = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", timeZone: "UTC" }); // e.g. 25 Nov
 const TIME_FMT = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
 
 function axisDecimals(decimals: number, range: number): number {
@@ -23,7 +29,7 @@ function axisDecimals(decimals: number, range: number): number {
   return Math.max(0, Math.min(decimals, Math.ceil(-Math.log10(range / 5)) + 1));
 }
 
-export function CandleChart({ candles, ema20, ema50, decimals, prefix = "", height = 380 }: CandleChartProps) {
+export function CandleChart({ candles, ema20, ema50, decimals, prefix = "", height = 380, symbol, name, timeframe }: CandleChartProps) {
   const [hover, setHover] = useState<number | null>(null);
   const n = candles.length;
 
@@ -90,6 +96,10 @@ export function CandleChart({ candles, ema20, ema50, decimals, prefix = "", heig
   const bodyW = Math.max(1.2, step * 0.62);
   const ad = axisDecimals(decimals, geo.max - geo.min);
   const lastLabel = formatPrice(last.close, decimals, prefix);
+  // Dynamic EMA / volume values at the shown (hover or last) candle.
+  const shownEma20 = ema20[shownIdx] ?? 0;
+  const shownEma50 = ema50[shownIdx] ?? 0;
+  const shownVol = last.volume;
   const labelW = Math.max(52, lastLabel.length * 6.4 + 10);
   const lastY = y(last.close);
   const chipY = Math.min(height - 20, Math.max(padT, lastY - 9.5));
@@ -103,7 +113,36 @@ export function CandleChart({ candles, ema20, ema50, decimals, prefix = "", heig
 
   return (
     <div>
-      {/* OHLC readout */}
+      {/* Legend row 1: symbol + name + candle count + timeframe */}
+      <div className="mb-1 flex items-center gap-2 px-1">
+        {symbol && (
+          <span className="font-display text-xs font-bold text-fg uppercase tracking-wide">{symbol}</span>
+        )}
+        {name && (
+          <span className="text-[10px] text-fg truncate max-w-[120px]">{name}</span>
+        )}
+        <span className="ml-auto flex items-center gap-1 text-[10px] text-muted font-mono">
+          <span>{n} candles</span>
+          <span className="text-line px-1">·</span>
+          <span>{timeframe ?? "1D"}</span>
+        </span>
+      </div>
+
+      {/* Legend row 2: dynamic EMA values (cyan EMA 20 / amber EMA 50) */}
+      <div className="mb-1 flex items-center gap-4 px-1 text-[11px] font-mono tabular-nums">
+        <span className="inline-flex items-center gap-1">
+          <span className="h-0.5 w-3 rounded bg-mint" aria-hidden="true" />
+          <span className="text-xs text-fg/90">EMA 20</span>
+          <span className="text-xs text-mint">{formatPrice(shownEma20, decimals, prefix)}</span>
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="h-0.5 w-3 rounded bg-amber" aria-hidden="true" />
+          <span className="text-xs text-fg/90">EMA 50</span>
+          <span className="text-xs text-gold">{formatPrice(shownEma50, decimals, prefix)}</span>
+        </span>
+      </div>
+
+      {/* Legend row 3: OHLC + % change */}
       <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[11px]">
         <span className="num text-muted">
           {isIntraday ? TIME_FMT.format(shown.time) : DATE_FMT.format(shown.time)} UTC
@@ -136,14 +175,43 @@ export function CandleChart({ candles, ema20, ema50, decimals, prefix = "", heig
         {/* horizontal grid + price labels */}
         {gridPrices.map((p) => (
           <g key={p}>
-            <line x1={padL} x2={padL + plotW} y1={y(p)} y2={y(p)} stroke="rgba(255,255,255,0.055)" strokeDasharray="3 4" />
+            <line x1={padL} x2={padL + plotW} y1={y(p)} y2={y(p)} stroke="rgba(255,255,255,0.04)" strokeWidth="0.5" strokeDasharray="2 4" />
+            {/* Fine tick mark on right price axis */}
+            <line
+              x1={padL + plotW - 3}
+              x2={padL + plotW}
+              y1={y(p)}
+              y2={y(p)}
+              stroke="rgba(255,255,255,0.12)"
+              strokeWidth="0.5"
+            />
             {/* Hide axis labels that would collide with the last-price chip. */}
             {Math.abs(y(p) - lastY) > 22 && (
-              <text x={padL + plotW + 10} y={y(p) + 3.5} fontSize={10.5} fill="#94a3b8" style={{ fontFamily: "var(--font-mono)" }}>
+              <text
+                x={padL + plotW + 8}
+                y={y(p) + 3.5}
+                fontSize={10}
+                fill="#94a3b8"
+                style={{ fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}
+              >
                 {formatPrice(p, ad, prefix)}
               </text>
             )}
           </g>
+        ))}
+
+        {/* vertical grid lines (at time label positions) */}
+        {timeIdx.map((i) => (
+          <line
+            key={`vg-${i}`}
+            x1={x(i)}
+            x2={x(i)}
+            y1={padT}
+            y2={volTop}
+            stroke="rgba(255,255,255,0.03)"
+            strokeWidth="0.5"
+            strokeDasharray="2 4"
+          />
         ))}
 
         {/* volume bars */}
@@ -164,6 +232,17 @@ export function CandleChart({ candles, ema20, ema50, decimals, prefix = "", heig
         })}
         <text x={padL} y={volTop - 5} fontSize={9.5} fill="#8b949e" style={{ fontFamily: "var(--font-mono)" }} letterSpacing="0.08em">
           VOLUME
+        </text>
+        {/* Volume value label - right side of volume pane */}
+        <text
+          x={padL + plotW - 4}
+          y={volTop - 5}
+          fontSize={9.5}
+          fill="#8b949e"
+          style={{ fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}
+          textAnchor="end"
+        >
+          Vol: {formatCompact(shownVol)}
         </text>
 
         {/* EMA overlays (clipped to the price plot area) */}
@@ -226,24 +305,27 @@ export function CandleChart({ candles, ema20, ema50, decimals, prefix = "", heig
           </text>
         ))}
 
-        {/* crosshair */}
+        {/* crosshair (subtle lines only; no stray marker dots) */}
         {hover !== null && hover < n && (
           <g pointerEvents="none">
-            <line x1={x(hover)} x2={x(hover)} y1={padT} y2={height - padB} stroke="rgba(255,255,255,0.28)" strokeDasharray="3 3" />
-            <line x1={padL} x2={padL + plotW} y1={y(candles[hover].close)} y2={y(candles[hover].close)} stroke="rgba(255,255,255,0.18)" strokeDasharray="3 3" />
-            <circle cx={x(hover)} cy={y(candles[hover].close)} r={3} fill="#fff" />
+            <line x1={x(hover)} x2={x(hover)} y1={padT} y2={volTop} stroke="rgba(255,255,255,0.15)" strokeDasharray="2 4" strokeWidth="0.5" />
+            <line x1={padL} x2={padL + plotW} y1={y(candles[hover].close)} y2={y(candles[hover].close)} stroke="rgba(255,255,255,0.12)" strokeDasharray="2 4" strokeWidth="0.5" />
           </g>
         )}
       </svg>
 
-      <div className="mt-2 flex items-center gap-5 px-1 text-[11px] text-muted">
+      <div className="mt-2 flex items-center gap-5 px-1 text-[10px] text-muted font-mono tabular-nums">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4 rounded bg-mint" /> EMA 20
+          <span className="h-0.5 w-3 rounded bg-mint" aria-hidden="true" />
+          <span className="text-xs text-fg/90">EMA 20</span>
+          <span className="text-xs text-mint">{formatPrice(shownEma20, decimals, prefix)}</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4 rounded bg-amber" /> EMA 50
+          <span className="h-0.5 w-3 rounded bg-amber" aria-hidden="true" />
+          <span className="text-xs text-fg/90">EMA 50</span>
+          <span className="text-xs text-gold">{formatPrice(shownEma50, decimals, prefix)}</span>
         </span>
-        <span className="ml-auto hidden text-faint sm:inline">Hover the chart to inspect candles</span>
+        <span className="ml-auto text-[10px] text-faint">Hover for crosshair</span>
       </div>
     </div>
   );
