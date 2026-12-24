@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { cn, formatPct, formatPrice } from "@/lib/format";
 import { INSTRUMENTS } from "@/lib/instruments";
 import { mapSymbolToShort } from "@/lib/market/symbols";
 import type { Quote } from "@/lib/types";
-import { IconChart } from "@/components/Icons";
+import { IconChart, IconSparkles } from "@/components/Icons";
 
 interface TerminalHeatmapSidebarProps {
   /** Canonical full symbol currently displayed (BTCUSD, USDJPY, AAPL…). */
@@ -13,20 +14,21 @@ interface TerminalHeatmapSidebarProps {
   onSymbolChange: (symbol: string) => void;
   /** Shared live quote snapshot from the terminal state hook. */
   quotes: Quote[];
+  isAuthenticated: boolean;
+  /** Main Wallet balance (BVcredit). */
+  mainCredits: number;
+  /** BVsmart Analysis Wallet balance (BVcredit). */
+  analysisCredits: number;
 }
 
-const MENU_ITEMS: Array<{
-  id: string;
-  label: string;
-  icon?: typeof IconChart;
-  badge?: boolean;
-}> = [
-  { id: "trading", label: "Trading", icon: IconChart },
-  { id: "treasury", label: "Treasury", badge: true },
-  { id: "alphavault", label: "Alpha Vault" },
-];
-
-export function TerminalHeatmapSidebar({ activeSymbol, onSymbolChange, quotes }: TerminalHeatmapSidebarProps) {
+export function TerminalHeatmapSidebar({
+  activeSymbol,
+  onSymbolChange,
+  quotes,
+  isAuthenticated,
+  mainCredits,
+  analysisCredits,
+}: TerminalHeatmapSidebarProps) {
   const [viewMode, setViewMode] = useState<"list" | "heatmap">("heatmap");
 
   // Tiles display short codes (BTC, JPY, EUR…) but always emit the canonical
@@ -48,38 +50,46 @@ export function TerminalHeatmapSidebar({ activeSymbol, onSymbolChange, quotes }:
       aria-label="Watchlist sidebar"
     >
       {/* ============================================================
-          TOP MENU
+          TOP MENU — BlackVant product navigation
           ============================================================ */}
       <div className="flex flex-col items-start gap-1 px-3 py-3 border-b border-line bg-[#0B0F14]">
-        <div className="flex gap-1" role="tablist" aria-label="Sidebar menu">
-          {MENU_ITEMS.map((item) => {
-            const Icon = item.icon ?? IconChart;
-            const isActive = item.id === "trading";
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                className={cn(
-                  "relative flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors",
-                  isActive
-                    ? "bg-gold/15 text-gold border border-gold/30"
-                    : "text-muted hover:text-fg hover:bg-white/[0.04]",
-                )}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
-                {isActive && <span className="absolute right-1 top-1/2 -translate-y-1/2 h-2 w-2 rounded-full bg-gold" />}
-                {item.badge && (
-                  <span className="ml-auto h-6 w-6 rounded-full bg-gold text-ink text-[9px] font-bold flex items-center justify-center">
-                    {item.id === "treasury" ? "50" : ""}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+        <div className="flex w-full items-center gap-1" aria-label="Terminal navigation">
+          <span
+            aria-current="page"
+            className="relative flex items-center gap-1.5 rounded-lg border border-gold/30 bg-gold/15 px-2.5 py-1.5 text-xs font-semibold text-gold"
+          >
+            <IconChart className="h-4 w-4 shrink-0" />
+            <span>Trading</span>
+            <span className="absolute right-1 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold" />
+          </span>
+          <Link
+            href="/members/analisis"
+            title="BVsmart Analysis — PAYG AI Analyst (5 BVcredit per message)"
+            className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-white/[0.04] hover:text-fg"
+          >
+            <IconSparkles className="h-4 w-4 shrink-0" />
+            <span>BVsmart Analysis</span>
+          </Link>
         </div>
+
+        {/* Wallets — real balances, links to Wallet & Transfers */}
+        <Link
+          href={isAuthenticated ? "/members/wallet" : "/login?next=/members/wallet"}
+          title={isAuthenticated ? "Open Wallet & Transfers" : "Sign in to view your wallets"}
+          className="mt-1 flex w-full items-center justify-between gap-2 rounded-lg border border-line bg-white/[0.02] px-2.5 py-2 transition-colors hover:bg-white/[0.05]"
+        >
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Wallets</span>
+          {isAuthenticated ? (
+            <span className="font-mono text-[10px] tabular-nums text-faint">
+              Main <span className="font-semibold text-gold">{mainCredits.toFixed(0)}</span>
+              <span className="px-1 text-line">·</span>
+              Analysis <span className="font-semibold text-mint">{analysisCredits.toFixed(0)}</span>
+              <span className="pl-0.5">BVC</span>
+            </span>
+          ) : (
+            <span className="text-[10px] font-semibold text-gold">Sign in</span>
+          )}
+        </Link>
 
         {/* List / Heatmap toggle */}
         <div className="flex items-center gap-1 mt-2">

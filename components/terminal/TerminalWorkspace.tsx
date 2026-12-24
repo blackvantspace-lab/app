@@ -64,7 +64,10 @@ interface TerminalWorkspaceProps {
   isAuthenticated: boolean;
   name: string;
   email: string;
+  /** Main Wallet balance in BVcredit. */
   credits: number;
+  /** BVsmart Analysis Wallet balance in BVcredit (PAYG AI Analyst). */
+  analysisCredits: number;
   isAdmin: boolean;
   initialDataMode?: DataMode;
 }
@@ -77,6 +80,7 @@ export function TerminalWorkspace({
   name,
   email,
   credits,
+  analysisCredits,
   isAdmin,
   initialDataMode,
 }: TerminalWorkspaceProps) {
@@ -93,7 +97,6 @@ export function TerminalWorkspace({
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
   const [chartHeight, setChartHeight] = useState(560);
-  const [aiAnalystOpen, setAiAnalystOpen] = useState(false);
   const [liveTime, setLiveTime] = useState(() => new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" }));
 
   const headerRef = useRef<HTMLElement>(null);
@@ -277,10 +280,6 @@ export function TerminalWorkspace({
   const liveQuote = liveQuotes.find((q) => q.symbol === symbol);
   const up = (liveQuote?.changePct ?? 0) >= 0;
 
-  const handleAskAI = () => {
-    setAiAnalystOpen(true);
-  };
-
   // Helper to get live quote for ticker strip
   const getTickerQuote = (sym: string) => liveQuotes.find((q) => q.symbol === sym);
 
@@ -338,11 +337,19 @@ export function TerminalWorkspace({
               <span className="text-[10px] text-muted px-2 py-0.5 rounded bg-ink/50">
                 {timeframe}
               </span>
-              <span className={cn("font-mono tabular-nums text-sm font-semibold", up ? "text-bull" : "text-bear")}>
+              <span
+                className={cn("font-mono tabular-nums text-sm font-semibold", up ? "text-bull" : "text-bear")}
+                title="Latest price from the live quote feed"
+              >
                 {liveQuote ? formatPrice(liveQuote.price, liveQuote.decimals, liveQuote.prefix) : "—"}
               </span>
-              <span className={cn("font-mono tabular-nums text-[11px] font-medium", up ? "text-bull" : "text-bear")}>
-                {liveQuote ? formatPct(liveQuote.changePct) : "—"}
+              {/* Explicit 24h label: the quote feed moves over 24h, while the
+                  chart's last candle is the session candle — never conflate them. */}
+              <span
+                className={cn("font-mono tabular-nums text-[11px] font-medium", up ? "text-bull" : "text-bear")}
+                title={`24h change from the live quote feed. The chart shows the ${timeframe} session candle.`}
+              >
+                {liveQuote ? `24h ${formatPct(liveQuote.changePct)}` : "24h —"}
               </span>
             </div>
           </div>
@@ -419,6 +426,7 @@ export function TerminalWorkspace({
                     <span
                       className="inline-flex items-center gap-1 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1.5 text-[10px] font-semibold text-gold hidden sm:inline-flex"
                       aria-label={`Main Wallet: ${credits.toFixed(2)} BVcredit`}
+                      title="Main Wallet balance (BVcredit)"
                     >
                       <span>{credits.toFixed(0)} BVC</span>
                     </span>
@@ -564,7 +572,16 @@ export function TerminalWorkspace({
       {/* MAIN LAYOUT — three columns share the viewport height */}
       <main id="main-content" className={cn("flex min-h-0 w-full flex-1 overflow-hidden", isMobile ? "flex-col" : "flex-row")}>
         {/* Left Sidebar - Watchlist Heatmap (desktop only) */}
-        {!isMobile && <TerminalHeatmapSidebar activeSymbol={symbol} onSymbolChange={setSymbol} quotes={liveQuotes} />}
+        {!isMobile && (
+          <TerminalHeatmapSidebar
+            activeSymbol={symbol}
+            onSymbolChange={setSymbol}
+            quotes={liveQuotes}
+            isAuthenticated={isAuthenticated}
+            mainCredits={credits}
+            analysisCredits={analysisCredits}
+          />
+        )}
 
         {/* Center Panel - Chart + Indicator Breakdown (compact vertical flow) */}
         <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-ink" role="main" aria-label="Chart workspace">
@@ -755,7 +772,7 @@ export function TerminalWorkspace({
             analysisLoading={loadingAnalysis}
             analysisError={analysisError}
             isAuthenticated={isAuthenticated}
-            onAskAI={handleAskAI}
+            analysisCredits={analysisCredits}
           />
         )}
       </main>
@@ -775,7 +792,14 @@ export function TerminalWorkspace({
                 <IconX className="h-5 w-5" />
               </button>
             </div>
-            <TerminalHeatmapSidebar activeSymbol={symbol} onSymbolChange={setSymbol} quotes={liveQuotes} />
+            <TerminalHeatmapSidebar
+              activeSymbol={symbol}
+              onSymbolChange={setSymbol}
+              quotes={liveQuotes}
+              isAuthenticated={isAuthenticated}
+              mainCredits={credits}
+              analysisCredits={analysisCredits}
+            />
           </aside>
         </div>
       )}
@@ -802,59 +826,9 @@ export function TerminalWorkspace({
               analysisLoading={loadingAnalysis}
               analysisError={analysisError}
               isAuthenticated={isAuthenticated}
-              onAskAI={handleAskAI}
+              analysisCredits={analysisCredits}
             />
           </aside>
-        </div>
-      )}
-      {/* AI Analyst Modal */}
-      {aiAnalystOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="AI Analyst">
-          <div className="w-full max-w-2xl rounded-2xl border border-line bg-panel p-6 shadow-2xl max-h-[80dvh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="font-display text-xl font-bold text-fg">Ask AI Analyst</h2>
-              <button
-                type="button"
-                onClick={() => setAiAnalystOpen(false)}
-                className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-panel/50 text-muted hover:text-fg"
-                aria-label="Close"
-              >
-                <IconX className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="space-y-4">
-              <p className="text-sm text-muted">
-                Ask the AI Analyst about <span className="font-semibold text-fg">{symbol}</span> on the {timeframe} timeframe.
-                This uses BVsmart Analysis (5 BVcredit per message).
-              </p>
-              <textarea
-                className="w-full min-h-[120px] rounded-xl border border-line bg-ink px-4 py-3 text-sm text-fg placeholder:text-faint focus:border-gold/50 focus:outline-none resize-none"
-                placeholder="e.g., What's your view on BTCUSD given the current EMA alignment and RSI level?"
-                aria-label="Your question for the AI Analyst"
-              />
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setAiAnalystOpen(false)}
-                  className="btn btn-ghost"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  disabled={!isAuthenticated}
-                  className="btn btn-primary"
-                >
-                  Ask AI Analyst (5 BVcredit)
-                </button>
-              </div>
-              {!isAuthenticated && (
-                <p className="text-center text-xs text-faint">
-                  Sign in to use BVsmart Analysis
-                </p>
-              )}
-            </div>
-          </div>
         </div>
       )}
     </div>

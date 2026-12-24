@@ -5,20 +5,10 @@ import Link from "next/link";
 import { cn, formatPct, formatPrice } from "@/lib/format";
 import type { Market, SignalType, Analysis } from "@/lib/types";
 import { SignalBadge } from "@/components/SignalBadge";
-import { DataModeBadge } from "@/components/DataModeBadge";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
-import {
-  IconChart,
-  IconUsers,
-  IconBolt,
-  IconBookmark,
-  IconSettings,
-  IconFilter,
-  IconChat,
-  IconSearch,
-  IconCalendar,
-  IconNews,
-} from "@/components/Icons";
+import { AiChat } from "@/components/AiChat";
+import { TerminalRadar } from "./TerminalRadar";
+import { IconChart, IconBolt, IconChat, IconSparkles } from "@/components/Icons";
 import dynamic from "next/dynamic";
 
 const TerminalExplainability = dynamic(
@@ -60,8 +50,12 @@ interface TerminalRightPanelProps {
   /** Error message when the engine output could not be loaded. */
   analysisError?: string | null;
   isAuthenticated: boolean;
-  onAskAI: () => void;
+  /** BVsmart Analysis Wallet balance (BVcredit) — gates the PAYG AI Chat tab. */
+  analysisCredits?: number;
 }
+
+/** PAYG price of one BVsmart AI Analyst message (feature_pricing.ai_analyst_message). */
+const AI_MESSAGE_COST = 5;
 
 const MARKET_COLORS: Record<Market, string> = {
   forex: "text-blue-400",
@@ -77,7 +71,9 @@ const MARKET_LABELS: Record<Market, string> = {
 
 type MarketFilter = "all" | "crypto" | "forex" | "stocks";
 
-type RightPanelTab = "ai-analysis" | "radar" | "ai-chat" | "news" | "calendar" | "watchlist";
+// News & Calendar tabs are hidden until a real news feed exists — no
+// "Coming soon" placeholders in the main terminal UI.
+type RightPanelTab = "ai-analysis" | "radar" | "ai-chat" | "watchlist";
 
 function signalDirection(signal: SignalType): "bullish" | "bearish" | "neutral" {
   if (signal === "STRONG_BUY" || signal === "BUY") return "bullish";
@@ -91,27 +87,6 @@ function signalStatus(signal: SignalType): "BULLISH" | "BEARISH" | "NEUTRAL" {
   return "NEUTRAL";
 }
 
-function formatNumber(value: number, decimals = 2): string {
-  return value.toLocaleString("en-US", {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
-}
-
-function ComingSoonTab({ label }: { label: string }) {
-  return (
-    <div className="flex-1 flex flex-col items-center justify-center py-10">
-      <div className="flex flex-col items-center gap-2">
-        <div className="w-10 h-10 rounded-lg border border-line bg-white/[0.02] flex items-center justify-center">
-          <div className="h-5 w-5 rounded-full border-white/[0.10]" />
-        </div>
-        <p className="text-xs font-semibold text-muted uppercase tracking-wide">{label}</p>
-        <p className="text-[10px] text-faint">Coming soon</p>
-      </div>
-    </div>
-  );
-}
-
 export function TerminalRightPanel({
   activeSymbol,
   onSymbolChange,
@@ -120,7 +95,7 @@ export function TerminalRightPanel({
   analysisLoading = false,
   analysisError = null,
   isAuthenticated,
-  onAskAI,
+  analysisCredits = 0,
 }: TerminalRightPanelProps) {
   const [activeTab, setActiveTab] = useState<RightPanelTab>("ai-analysis");
   const [marketFilter, setMarketFilter] = useState<MarketFilter>("all");
@@ -139,10 +114,8 @@ export function TerminalRightPanel({
 
   const TABS: { id: RightPanelTab; label: string; icon: typeof IconChart }[] = [
     { id: "ai-analysis", label: "AI Analysis", icon: IconChart },
-    { id: "radar", label: "Radar", icon: IconChart },
+    { id: "radar", label: "Radar", icon: IconBolt },
     { id: "ai-chat", label: "AI Chat", icon: IconChat },
-    { id: "news", label: "News", icon: IconNews },
-    { id: "calendar", label: "Calendar", icon: IconCalendar },
     { id: "watchlist", label: "Watchlist", icon: IconChart },
   ];
 
@@ -265,6 +238,27 @@ export function TerminalRightPanel({
                 <div className="px-3 mb-4">
                   <p className="label">Summary</p>
                   <p className="text-xs leading-relaxed text-muted">{a.summary}</p>
+                  {/* Make the reference candle explicit: the engine summary
+                      describes the session candle, while the topbar shows the
+                      24h quote-feed move — label both so they never look
+                      contradictory. */}
+                  {a.candles.length >= 2 &&
+                    (() => {
+                      const last = a.candles[a.candles.length - 1];
+                      const prev = a.candles[a.candles.length - 2];
+                      if (prev.close <= 0) return null;
+                      const sessionChg = ((last.close - prev.close) / prev.close) * 100;
+                      return (
+                        <p className="mt-1.5 text-[10px] text-faint">
+                          {a.timeframe} session candle:{" "}
+                          <span className={cn("num font-semibold", sessionChg >= 0 ? "text-bull" : "text-bear")}>
+                            {formatPct(sessionChg)}
+                          </span>
+                          <span className="px-1 text-line">·</span>
+                          close <span className="num text-muted">{formatPrice(last.close, a.decimals, a.prefix)}</span>
+                        </p>
+                      );
+                    })()}
                 </div>
 
                 {/* 7-factor engine explainability for the active symbol */}
@@ -274,7 +268,9 @@ export function TerminalRightPanel({
                 <div className="px-3 mb-4 mt-4">
                   <div className="flex items-center justify-between mb-2">
                     <span className="label">Prediction History</span>
-                    <span className="text-[10px] text-muted">{predictionHistory.length} signals</span>
+                    <span className="text-[10px] text-muted">
+                      {predictionHistory.length} {predictionHistory.length === 1 ? "signal" : "signals"}
+                    </span>
                   </div>
                   {predictionHistory.length > 0 ? (
                     <div className="rounded-lg border border-line bg-white/[0.02] overflow-hidden">
@@ -401,11 +397,62 @@ export function TerminalRightPanel({
           </>
         )}
 
-        {/* Coming soon tabs */}
-        {activeTab === "radar" && <ComingSoonTab label="Radar" />}
-        {activeTab === "ai-chat" && <ComingSoonTab label="AI Chat" />}
-        {activeTab === "news" && <ComingSoonTab label="News" />}
-        {activeTab === "calendar" && <ComingSoonTab label="Calendar" />}
+        {/* Radar — market breadth, top movers and strong signals from the
+            same 1D engine data (GET /api/analyze across all instruments). */}
+        {activeTab === "radar" && <TerminalRadar activeSymbol={activeSymbol} onSymbolChange={onSymbolChange} />}
+
+        {/* AI Chat — BVsmart AI Analyst PAYG flow (POST /api/ai, feature
+            ai_analyst_message: 5 BVcredit debited from the Analysis wallet
+            before the call, refunded idempotently on failure). */}
+        {activeTab === "ai-chat" &&
+          (!isAuthenticated ? (
+            <div className="px-3 py-8 text-center">
+              <span className="mx-auto grid h-10 w-10 place-items-center rounded-xl border border-gold/20 bg-gold/10">
+                <IconSparkles className="h-5 w-5 text-gold" />
+              </span>
+              <p className="mt-3 text-xs font-semibold text-fg">BVsmart AI Analyst</p>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
+                Members-only, pay-as-you-go: {AI_MESSAGE_COST} BVcredit per message from your BVsmart Analysis wallet.
+              </p>
+              <Link
+                href="/login?next=/terminal"
+                className="btn btn-primary mt-4 inline-flex !h-9 !px-4 !py-0 text-xs font-semibold"
+              >
+                Sign in
+              </Link>
+            </div>
+          ) : analysisCredits < AI_MESSAGE_COST ? (
+            <div className="px-3 py-8 text-center">
+              <span className="mx-auto grid h-10 w-10 place-items-center rounded-xl border border-gold/20 bg-gold/10">
+                <IconSparkles className="h-5 w-5 text-gold" />
+              </span>
+              <p className="mt-3 text-xs font-semibold text-fg">Top up your Analysis wallet</p>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
+                Your BVsmart Analysis wallet holds{" "}
+                <span className="font-semibold text-fg">{analysisCredits} BVcredit</span> — each AI message costs{" "}
+                {AI_MESSAGE_COST}.
+              </p>
+              <Link
+                href="/members/wallet"
+                className="btn btn-primary mt-4 inline-flex !h-9 !px-4 !py-0 text-xs font-semibold"
+              >
+                Transfer BVcredit to Analysis Wallet
+              </Link>
+            </div>
+          ) : (
+            <>
+              <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-line bg-white/[0.02] px-3 py-2">
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                  BVsmart Analysis Wallet
+                </span>
+                <span className="font-mono text-[11px] font-semibold tabular-nums text-mint">{analysisCredits} BVC</span>
+              </div>
+              <p className="mb-2 px-1 text-[10px] leading-relaxed text-faint">
+                {AI_MESSAGE_COST} BVcredit per message · refunded automatically if the AI call fails.
+              </p>
+              <AiChat />
+            </>
+          ))}
       </div>
     </aside>
   );

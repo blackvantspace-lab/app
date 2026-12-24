@@ -8,6 +8,7 @@ export default async function TerminalLayout({ children }: { children: React.Rea
   let name = "Guest";
   let email = "";
   let credits = 0;
+  let analysisCredits = 0;
   let isAdmin = false;
   const initialQuote = await getQuote("BTCUSD");
 
@@ -17,13 +18,16 @@ export default async function TerminalLayout({ children }: { children: React.Rea
     email = user.email ?? "";
     isAdmin = isAdminUser(user, profile);
     const supabase = await createClient();
-    const { data: wallet } = await supabase
+    const { data: wallets } = await supabase
       .from("wallets")
-      .select("balance_credits")
+      .select("wallet_type, balance_credits")
       .eq("user_id", user.id)
-      .eq("wallet_type", "main")
-      .maybeSingle();
-    credits = Number(wallet?.balance_credits ?? 0);
+      .in("wallet_type", ["main", "analisis"]);
+    for (const wallet of wallets ?? []) {
+      const balance = Number(wallet.balance_credits ?? 0);
+      if (wallet.wallet_type === "main") credits = balance;
+      else if (wallet.wallet_type === "analisis") analysisCredits = balance;
+    }
   }
 
   return (
@@ -32,6 +36,7 @@ export default async function TerminalLayout({ children }: { children: React.Rea
       name={name}
       email={email}
       credits={credits}
+      analysisCredits={analysisCredits}
       isAdmin={isAdmin}
       initialDataMode={initialQuote?.dataMode ?? "demo"}
     />
