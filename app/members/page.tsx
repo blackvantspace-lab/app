@@ -27,7 +27,7 @@ const WALLET_DEFS = [
   {
     key: "plugin",
     name: "BVsmart Plug-in Wallet",
-    description: "Early Access / Beta wallet for 30% profit share on broker trades.",
+    description: "Early Access / Beta wallet for plug-in session activation, per-trade fees and profit-share bonuses.",
     href: "/members/plugin",
     action: "Open Plug-in →",
     primary: false,

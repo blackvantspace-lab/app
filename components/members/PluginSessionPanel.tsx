@@ -19,21 +19,28 @@ type SessionRow = {
 /**
  * BVsmart Plug-in session controls.
  *
+ * Hybrid pricing (all fees in BVcredit from the BVsmart Plug-in Wallet):
+ * - Session activation: 50 BVcredit / week (charged once when starting a session).
+ * - Per automated trade: 5 BVcredit per order.
+ * - Profit share bonus: 15% of net profit, only when the trade closes profitable.
+ *
  * Rules:
  * - A session can only be started when the Plug-in Wallet holds >= 500 BVcredit ($5.00).
  * - Sessions are auto-paused when the Plug-in Wallet falls below 300 BVcredit.
- * - A 30% profit-share fee is deducted from the Plug-in Wallet on net profits.
+ * - Start is idempotent: replaying the same request never double-charges the activation fee.
  */
 export function PluginSessionPanel({
   balance,
   sessions,
   minBalance = 500,
   pauseBalance = 300,
+  activationFee = 50,
 }: {
   balance: number;
   sessions: SessionRow[];
   minBalance?: number;
   pauseBalance?: number;
+  activationFee?: number;
 }) {
   const [startState, startAction, startPending] = useActionState<ActionState, FormData>(
     startPluginSessionAction,
@@ -47,6 +54,7 @@ export function PluginSessionPanel({
   const activeSessions = sessions.filter((s) => s.status === "active");
   const canStart = balance >= minBalance;
   const belowFloor = balance < pauseBalance;
+  const activationUsd = (activationFee / 100).toFixed(2);
 
   return (
     <div className="space-y-4">
@@ -82,7 +90,18 @@ export function PluginSessionPanel({
         </p>
       )}
 
+      <div className="rounded-xl border border-line bg-white/[0.02] px-4 py-3">
+        <p className="mt-1 text-xs leading-relaxed text-muted">
+          Starting a session debits a one-time activation fee of <span className="font-semibold text-fg">
+            {activationFee.toLocaleString()} BVcredit (≈ ${activationUsd} USD)
+          </span>{" "}
+          from your BVsmart Plug-in Wallet. Per-trade fees and profit-share bonuses are charged separately as
+          trades execute.
+        </p>
+      </div>
+
       <form action={startAction} className="flex flex-wrap items-end gap-2">
+        <input type="hidden" name="idempotencyKey" value={crypto.randomUUID()} />
         <label className="block w-full min-w-0 sm:w-32">
           <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">
             Risk %
@@ -103,7 +122,7 @@ export function PluginSessionPanel({
           title={canStart ? undefined : `Requires at least ${minBalance} BVcredit in the Plug-in Wallet`}
           className="btn btn-primary min-h-[44px] !px-4 !py-2 text-xs disabled:opacity-60"
         >
-          {startPending ? "Starting…" : "Start session"}
+          {startPending ? "Starting…" : `Start Session (${activationFee} BVcredit)`}
         </button>
       </form>
       <FormAlert error={startState.error} message={startState.message} />

@@ -66,6 +66,7 @@ export async function requestManagedWithdrawalAction(
 /**
  * Start a BVsmart Plug-in session.
  * Requires at least 500 BVcredit ($5.00) in the BVsmart Plug-in Wallet.
+ * Debits the session activation fee (50 BVcredit / week) idempotently.
  */
 export async function startPluginSessionAction(
   _prev: ActionState,
@@ -79,11 +80,17 @@ export async function startPluginSessionAction(
     return { error: "Risk % must be between 0 and 100." };
   }
 
+  const idempotencyKey = String(formData.get("idempotencyKey") ?? "").trim();
+  if (!idempotencyKey || idempotencyKey.length < 8) {
+    return { error: "Missing session request id. Please try again." };
+  }
+
   const { error } = await ctx.supabase.rpc("start_plugin_session", {
     p_user_id: ctx.userId,
     p_connection_id: null,
     p_strategy: "bvsmart_default",
     p_risk_pct: riskRaw,
+    p_idempotency_key: idempotencyKey,
   });
   if (error) {
     const detail = error.message ?? "";
@@ -91,13 +98,21 @@ export async function startPluginSessionAction(
       return {
         error:
           "A Plug-in Wallet balance of at least 500 BVcredit ($5.00) is required to start a session. Transfer BVcredit from your Main Wallet or top up.",
+        cta: TRANSFER_CTA,
+      };
+    }
+    if (detail.includes("plugin_activation_fee_insufficient")) {
+      return {
+        error:
+          "Your Plug-in Wallet balance is too low to cover the session activation fee. Transfer BVcredit from your Main Wallet or top up.",
+        cta: TRANSFER_CTA,
       };
     }
     return { error: `Failed to start session: ${detail}` };
   }
 
   revalidatePath("/members/plugin");
-  return { message: "Plug-in session started." };
+  return { message: "Plug-in session started. Activation fee debited from your Plug-in Wallet." };
 }
 
 /** Pause one or all active BVsmart Plug-in sessions. */

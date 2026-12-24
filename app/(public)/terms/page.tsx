@@ -78,8 +78,9 @@ export default function TermsPage() {
           </li>
           <li>
             <strong className="text-fg">BVsmart Plug-in — Early Access / Beta</strong>: a broker plug-in in Early Access /
-            Beta. A 30% profit-share fee applies to net profits generated through the plug-in and is charged in BVcredit
-            from the BVsmart Plug-in wallet. Features may change during beta.
+            Beta. Hybrid pricing in BVcredit: session activation 50 BVcredit / week, 5 BVcredit per automated trade, and a
+            15% profit-share bonus on net profits (only when profitable), charged from the BVsmart Plug-in wallet.
+            Features may change during beta.
           </li>
           <li>
             <strong className="text-fg">BVsmart Trading — Early Access / Managed Pilot</strong>: a managed pilot with an

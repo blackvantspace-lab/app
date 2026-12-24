@@ -49,10 +49,11 @@ export default function RiskDisclosurePage() {
 
       <LegalSection title="BVsmart Plug-in and Managed Pilot">
         <p>
-          BVsmart Plug-in is an Early Access / Beta tool with a 30% profit-share fee on net profits. BVsmart Trading is an
-          Early Access / Managed Pilot with an admin-defined profit-share percentage. Access is subject to eligibility and
-          regional restrictions. Managed trading involves substantial risk and is not available in all jurisdictions. No
-          profit, return or capital protection is guaranteed.
+          BVsmart Plug-in is an Early Access / Beta tool with hybrid pricing in BVcredit: session activation 50 BVcredit
+          / week, 5 BVcredit per automated trade, and a 15% profit-share bonus on net profits (only when profitable).
+          BVsmart Trading is an Early Access / Managed Pilot with an admin-defined profit-share percentage. Access is
+          subject to eligibility and regional restrictions. Managed trading involves substantial risk and is not
+          available in all jurisdictions. No profit, return or capital protection is guaranteed.
         </p>
         <p className="text-xs text-faint">
           Access subject to eligibility and regional restrictions. Managed trading involves substantial risk. Not

@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Wallet & Transfers" };
 const WALLET_DEFS = [
   { key: "main", name: "Main Wallet", note: "Top-ups, referral commissions and transfers. BVcredit is non-withdrawable." },
   { key: "analisis", name: "BVsmart Analysis Wallet", note: "Live PAYG BVcredit for AI Analyst, screener export and saved analysis." },
-  { key: "plugin", name: "BVsmart Plug-in Wallet", note: "Early Access / Beta wallet for the 30% profit-share broker plug-in." },
+  { key: "plugin", name: "BVsmart Plug-in Wallet", note: "Early Access / Beta wallet for plug-in session activation, per-trade fees and profit-share bonuses." },
   { key: "trading", name: "BVsmart Trading Wallet", note: "Early Access / Managed Pilot principal and profit-share PnL. The only wallet eligible for withdrawal requests." },
 ] as const;
 
