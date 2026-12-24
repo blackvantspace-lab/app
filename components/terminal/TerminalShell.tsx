@@ -9,7 +9,8 @@ import type { DataMode } from "@/lib/types";
 import { DataModeBadge } from "@/components/DataModeBadge";
 import { cn, formatUpdatedTime } from "@/lib/format";
 
-const TIMEFRAMES = ["1m", "5m", "15m", "1h", "4h", "1D", "1W"];
+// Only timeframes actually supported by /api/market/history and /api/analyze.
+const TIMEFRAMES = ["1H", "4H", "1D"];
 
 function TerminalProfileMenu({
   name,

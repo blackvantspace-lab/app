@@ -1,41 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { cn, formatPct, formatPrice } from "@/lib/format";
 import { INSTRUMENTS } from "@/lib/instruments";
-import type { Market } from "@/lib/types";
+import { mapSymbolToShort } from "@/lib/market/symbols";
+import type { Quote } from "@/lib/types";
 import { IconChart } from "@/components/Icons";
 
-// Short display names for heatmap tiles
-const SHORT_NAMES: Record<string, string> = {
-  BTCUSD: "BTC",
-  ETHUSD: "ETH",
-  SOLUSD: "SOL",
-  XRPUSD: "XRP",
-  BNBUSD: "BNB",
-  XAUUSD: "XAU",
-  XAGUSD: "XAG",
-  EURUSD: "EUR",
-  GBPUSD: "GBP",
-  USDJPY: "JPY",
-  AUDUSD: "AUD",
-  USDCAD: "CAD",
-  SPY: "SPY",
-  QQQ: "QQQ",
-  AAPL: "AAPL",
-  MSFT: "MSFT",
-  NVDA: "NVDA",
-  TSLA: "TSLA",
-  AMZN: "AMZN",
-  GOOGL: "GOOGL",
-  META: "META",
-  AMD: "AMD",
-  NFLX: "NFLX",
-};
-
 interface TerminalHeatmapSidebarProps {
+  /** Canonical full symbol currently displayed (BTCUSD, USDJPY, AAPL…). */
   activeSymbol: string;
   onSymbolChange: (symbol: string) => void;
+  /** Shared live quote snapshot from the terminal state hook. */
+  quotes: Quote[];
 }
 
 const MENU_ITEMS: Array<{
@@ -49,13 +26,16 @@ const MENU_ITEMS: Array<{
   { id: "alphavault", label: "Alpha Vault" },
 ];
 
-export function TerminalHeatmapSidebar({ activeSymbol, onSymbolChange }: TerminalHeatmapSidebarProps) {
+export function TerminalHeatmapSidebar({ activeSymbol, onSymbolChange, quotes }: TerminalHeatmapSidebarProps) {
   const [viewMode, setViewMode] = useState<"list" | "heatmap">("heatmap");
+
+  // Tiles display short codes (BTC, JPY, EUR…) but always emit the canonical
+  // full symbol (BTCUSD, USDJPY, EURUSD…) so the shared terminal state,
+  // /api/market routes and every panel stay in sync.
+  const quoteMap = useMemo(() => new Map(quotes.map((q) => [q.symbol, q])), [quotes]);
 
   // Helper to get live quote data for heatmap color
   const getChangeColor = (changePct: number) => {
-    const abs = Math.abs(changePct);
-    const intensity = Math.min(Math.max(abs / 5, 0.3), 1); // 5% = full intensity
     if (changePct > 0) {
       return `bg-bull/20 border-bull/40 text-bull`;
     }
@@ -148,11 +128,11 @@ export function TerminalHeatmapSidebar({ activeSymbol, onSymbolChange }: Termina
         {viewMode === "heatmap" ? (
           <div className="grid grid-cols-3 gap-1 p-2">
             {INSTRUMENTS.map((inst) => {
-              const q = getTickerQuote(inst.symbol);
+              const q = quoteMap.get(inst.symbol);
               const changePct = q ? q.changePct : 0;
               const isActive = inst.symbol === activeSymbol;
               const colorClass = getChangeColor(changePct);
-              const shortName = SHORT_NAMES[inst.symbol] || inst.symbol;
+              const shortName = mapSymbolToShort(inst.symbol);
 
               return (
                 <button
@@ -180,7 +160,7 @@ export function TerminalHeatmapSidebar({ activeSymbol, onSymbolChange }: Termina
         ) : (
           <div className="divide-y divide-line/50 px-2">
             {INSTRUMENTS.map((inst) => {
-              const q = getTickerQuote(inst.symbol);
+              const q = quoteMap.get(inst.symbol);
               const changePct = q ? q.changePct : 0;
               const isActive = inst.symbol === activeSymbol;
               const colorClass = getChangeColor(changePct);
@@ -218,16 +198,4 @@ export function TerminalHeatmapSidebar({ activeSymbol, onSymbolChange }: Termina
       </div>
     </aside>
   );
-}
-
-// Helper to get live quote from the global store
-function getTickerQuote(symbol: string): { price: number; changePct: number } | null {
-  // This is called client-side; we access the shared quote store
-  if (typeof window === "undefined") return null;
-  const globals = globalThis as unknown as { __bvClientQuoteStore?: { quotes: Map<string, any> } };
-  const store = globals.__bvClientQuoteStore;
-  if (!store) return null;
-  const quote = store.quotes.get(symbol);
-  if (!quote) return null;
-  return { price: quote.price, changePct: quote.changePct };
 }

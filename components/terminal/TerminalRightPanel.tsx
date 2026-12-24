@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { cn, formatCompact, formatPct, formatPrice } from "@/lib/format";
-import { INSTRUMENTS } from "@/lib/instruments";
-import type { Instrument, Market, SignalType, Analysis } from "@/lib/types";
+import { cn, formatPct, formatPrice } from "@/lib/format";
+import type { Market, SignalType, Analysis } from "@/lib/types";
 import { SignalBadge } from "@/components/SignalBadge";
 import { DataModeBadge } from "@/components/DataModeBadge";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
@@ -54,56 +53,12 @@ interface TerminalRightPanelProps {
   activeSymbol: string;
   onSymbolChange: (symbol: string) => void;
   watchlist: WatchlistItem[];
-  activeAnalysis?: {
-    symbol: string;
-    name: string;
-    market: Market;
-    price: number;
-    changePct: number;
-    decimals: number;
-    prefix: string;
-    signal: SignalType;
-    score: number;
-    confidence: number;
-    plan: {
-      direction: "long" | "short";
-      entry: number;
-      stopLoss: number;
-      takeProfit1: number;
-      takeProfit2: number;
-      riskReward1: number;
-      riskReward2: number;
-    };
-    dataMode: "live" | "delayed" | "demo";
-    generatedAt: number;
-    summary: string;
-    indicators: {
-      rsi: number;
-      macd: number;
-      macdSignal: number;
-      macdHist: number;
-      ema20: number;
-      ema50: number;
-      ema200: number;
-      bbUpper: number;
-      bbMiddle: number;
-      bbLower: number;
-      atr: number;
-      stochK: number;
-      stochD: number;
-      volumeAvg20: number;
-      pctB: number;
-    };
-    indicatorRows: Array<{ name: string; value: string; bias: "bullish" | "bearish" | "neutral" }>;
-    reasons: Array<{ label: string; detail: string; bias: "bullish" | "bearish" | "neutral" }>;
-    levels: {
-      support: number;
-      resistance: number;
-      pivot: number;
-      high20: number;
-      low20: number;
-    };
-  };
+  /** Full 7-factor engine output for the active symbol + timeframe (from /api/analyze). */
+  activeAnalysis?: Analysis;
+  /** True while the engine output for the active symbol is loading. */
+  analysisLoading?: boolean;
+  /** Error message when the engine output could not be loaded. */
+  analysisError?: string | null;
   isAuthenticated: boolean;
   onAskAI: () => void;
 }
@@ -162,6 +117,8 @@ export function TerminalRightPanel({
   onSymbolChange,
   watchlist,
   activeAnalysis,
+  analysisLoading = false,
+  analysisError = null,
   isAuthenticated,
   onAskAI,
 }: TerminalRightPanelProps) {
@@ -192,9 +149,11 @@ export function TerminalRightPanel({
   const a = activeAnalysis;
   const dir = a ? signalDirection(a.signal) : "neutral";
   const dirLabel = a ? signalStatus(a.signal) : "NEUTRAL";
-  const scoreColor = (a?.score ?? 0) >= 0 ? "text-mint" : (a?.score ?? 0) < 0 ? "text-bear" : "text-muted";  const sentimentLabel = dir === "bullish" ? "Bullish" : dir === "bearish" ? "Bearish" : "Neutral";
+  const scoreColor = (a?.score ?? 0) >= 0 ? "text-mint" : (a?.score ?? 0) < 0 ? "text-bear" : "text-muted";
+  const sentimentLabel = dir === "bullish" ? "Bullish" : dir === "bearish" ? "Bearish" : "Neutral";
 
-  // Build illustrative prediction history from analysis data
+  // Prediction history reflects the engine signal actually generated for the
+  // active symbol — no synthetic rows.
   const predictionHistory: PredictionRow[] = a
     ? [
         {
@@ -208,22 +167,6 @@ export function TerminalRightPanel({
           asset: a.symbol,
           direction: a.score > 0 ? "BUY" : a.score < 0 ? "SELL" : "NEUTRAL",
           entryPrice: formatPrice(a.price, a.decimals, a.prefix),
-        },
-        {
-          created: new Date(a.generatedAt - 86400000).toLocaleString("en-GB", {
-            day: "2-digit",
-            month: "short",
-            hour: "2-digit",
-            minute: "2-digit",
-            timeZone: "UTC",
-          }),
-          asset: INSTRUMENTS.find((i) => i.symbol !== a.symbol && i.market === a.market)?.symbol || "EURUSD",
-          direction: "BUY",
-          entryPrice: formatPrice(
-            (INSTRUMENTS.find((i) => i.symbol !== a.symbol && i.market === a.market)?.base ?? 0),
-            INSTRUMENTS.find((i) => i.symbol !== a.symbol && i.market === a.market)?.decimals ?? 2,
-            INSTRUMENTS.find((i) => i.symbol !== a.symbol && i.market === a.market)?.prefix ?? ""
-          ),
         },
       ]
     : [];
@@ -273,102 +216,131 @@ export function TerminalRightPanel({
                   <p className="font-display text-sm font-bold text-fg uppercase tracking-wide">BlackVant AI</p>
                 </div>
               </div>
-              <span
-                className={cn(
-                  "text-[10px] font-bold uppercase px-2 py-0.5 rounded-full",
-                  dirLabel === "BULLISH"
-                    ? "bg-mint/20 text-mint border border-mint/40"
-                    : dirLabel === "BEARISH"
-                      ? "bg-bear/20 text-bear border border-bear/40"
-                      : "bg-white/10 text-muted border border-white/10",
-                )}
-              >
-                {dirLabel}
-              </span>
-            </div>
-
-            {/* Confidence */}
-            <div className="px-3 pb-2 mb-3">
-              <div className="flex items-center justify-between text-xs mb-1">
-                <span className="text-muted">Confidence</span>
-                <span className="num font-semibold text-fg">{a?.confidence ?? 0}%</span>
-              </div>
-              <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
-                <div className="h-full bg-gold" style={{ width: `${a?.confidence ?? 0}%` }} />
-              </div>
-            </div>
-
-            {/* Sentiment + Score */}
-            <div className="px-3 mb-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs text-muted">Sentiment</span>
-                <span className={cn("text-xs font-semibold", dir === "bullish" ? "text-mint" : dir === "bearish" ? "text-bear" : "text-muted")}>
-                  {sentimentLabel}
+              {a && (
+                <span
+                  className={cn(
+                    "text-[10px] font-bold uppercase px-2 py-0.5 rounded-full",
+                    dirLabel === "BULLISH"
+                      ? "bg-mint/20 text-mint border border-mint/40"
+                      : dirLabel === "BEARISH"
+                        ? "bg-bear/20 text-bear border border-bear/40"
+                        : "bg-white/10 text-muted border border-white/10",
+                  )}
+                >
+                  {dirLabel}
                 </span>
-              </div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs text-muted">Score</span>
-                <span className={cn("num font-semibold text-xs", scoreColor)}>
-                  {(a?.score ?? 0) > 0 ? "+" : (a?.score ?? 0) < 0 ? "-" : ""}{a?.score ?? 0}
-                </span>
-              </div>
-            </div>
-
-            {/* Summary */}
-            <div className="px-3 mb-4">
-              <p className="label">Summary</p>
-              <p className="text-xs leading-relaxed text-muted">{a?.summary ?? "No analysis available for this symbol."}</p>
-            </div>
-
-            {/* Prediction History */}
-            <div className="px-3 mb-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="label">Prediction History</span>
-                <span className="text-[10px] text-muted">{predictionHistory.length} signals</span>
-              </div>
-              {predictionHistory.length > 0 ? (
-                <div className="rounded-lg border border-line bg-white/[0.02] overflow-hidden">
-                  <table className="w-full text-[10px]">
-                    <thead className="bg-panel/50">
-                      <tr>
-                        <th className="px-2 py-1 text-left text-faint text-[9px] uppercase">Created</th>
-                        <th className="px-2 py-1 text-left text-faint text-[9px] uppercase">Asset</th>
-                        <th className="px-2 py-1 text-left text-faint text-[9px] uppercase">Direction</th>
-                        <th className="px-2 py-1 text-left text-faint text-[9px] uppercase">Entry Price</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {predictionHistory.map((row) => (
-                        <tr key={`${row.created}-${row.asset}`} className="hover:bg-white/[0.02]">
-                          <td className="px-2 py-1 text-muted text-faint">{row.created}</td>
-                          <td className="px-2 py-1 text-muted">{row.asset}</td>
-                          <td className="px-2 py-1">
-                            <span
-                              className={cn(
-                                "px-1 py-0.5 rounded text-[9px] font-semibold",
-                                row.direction === "BUY"
-                                  ? "bg-mint/20 text-mint border border-mint/40"
-                                  : row.direction === "SELL"
-                                    ? "bg-bear/20 text-bear border border-bear/40"
-                                    : "bg-white/10 text-muted border border-white/10",
-                              )}
-                            >
-                              {row.direction}
-                            </span>
-                          </td>
-                          <td className="px-2 py-1 num text-muted text-[9px] tabular-nums">{row.entryPrice}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center justify-center py-4">
-                  <p className="text-[10px] text-faint">No prediction history yet.</p>
-                  <p className="text-[10px] text-faint">Signals will appear here as they are generated.</p>
-                </div>
               )}
             </div>
+
+            {a ? (
+              <>
+                {/* Confidence */}
+                <div className="px-3 pb-2 mb-3">
+                  <div className="flex items-center justify-between text-xs mb-1">
+                    <span className="text-muted">Confidence</span>
+                    <span className="num font-semibold text-fg">{a.confidence}%</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                    <div className="h-full bg-gold" style={{ width: `${a.confidence}%` }} />
+                  </div>
+                </div>
+
+                {/* Sentiment + Score */}
+                <div className="px-3 mb-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-muted">Sentiment</span>
+                    <span className={cn("text-xs font-semibold", dir === "bullish" ? "text-mint" : dir === "bearish" ? "text-bear" : "text-muted")}>
+                      {sentimentLabel}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-muted">Score</span>
+                    <span className={cn("num font-semibold text-xs", scoreColor)}>
+                      {a.score > 0 ? "+" : a.score < 0 ? "-" : ""}{a.score}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Summary */}
+                <div className="px-3 mb-4">
+                  <p className="label">Summary</p>
+                  <p className="text-xs leading-relaxed text-muted">{a.summary}</p>
+                </div>
+
+                {/* 7-factor engine explainability for the active symbol */}
+                <TerminalExplainability analysis={a} />
+
+                {/* Prediction History */}
+                <div className="px-3 mb-4 mt-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="label">Prediction History</span>
+                    <span className="text-[10px] text-muted">{predictionHistory.length} signals</span>
+                  </div>
+                  {predictionHistory.length > 0 ? (
+                    <div className="rounded-lg border border-line bg-white/[0.02] overflow-hidden">
+                      <table className="w-full text-[10px]">
+                        <thead className="bg-panel/50">
+                          <tr>
+                            <th className="px-2 py-1 text-left text-faint text-[9px] uppercase">Created</th>
+                            <th className="px-2 py-1 text-left text-faint text-[9px] uppercase">Asset</th>
+                            <th className="px-2 py-1 text-left text-faint text-[9px] uppercase">Direction</th>
+                            <th className="px-2 py-1 text-left text-faint text-[9px] uppercase">Entry Price</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {predictionHistory.map((row) => (
+                            <tr key={`${row.created}-${row.asset}`} className="hover:bg-white/[0.02]">
+                              <td className="px-2 py-1 text-muted text-faint">{row.created}</td>
+                              <td className="px-2 py-1 text-muted">{row.asset}</td>
+                              <td className="px-2 py-1">
+                                <span
+                                  className={cn(
+                                    "px-1 py-0.5 rounded text-[9px] font-semibold",
+                                    row.direction === "BUY"
+                                      ? "bg-mint/20 text-mint border border-mint/40"
+                                      : row.direction === "SELL"
+                                        ? "bg-bear/20 text-bear border border-bear/40"
+                                        : "bg-white/10 text-muted border border-white/10",
+                                  )}
+                                >
+                                  {row.direction}
+                                </span>
+                              </td>
+                              <td className="px-2 py-1 num text-muted text-[9px] tabular-nums">{row.entryPrice}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-4">
+                      <p className="text-[10px] text-faint">No prediction history yet.</p>
+                      <p className="text-[10px] text-faint">Signals will appear here as they are generated.</p>
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : analysisLoading ? (
+              /* Loading state — engine output for the active symbol is in flight */
+              <div className="px-3 space-y-3 animate-pulse" role="status" aria-label={`Loading AI analysis for ${activeSymbol}`}>
+                <div className="h-3 w-1/3 bg-white/[0.06] rounded" />
+                <div className="h-1.5 w-full bg-white/[0.06] rounded" />
+                <div className="h-3 w-2/3 bg-white/[0.06] rounded" />
+                <div className="h-3 w-1/2 bg-white/[0.06] rounded" />
+                <div className="h-20 w-full bg-white/[0.04] rounded" />
+                <p className="text-[10px] text-faint">Loading 7-factor analysis for {activeSymbol}…</p>
+              </div>
+            ) : (
+              /* Empty state — no engine output for this symbol/timeframe */
+              <div className="px-3 py-8 text-center" role="status">
+                <p className="text-xs text-muted">
+                  {analysisError ?? `No analysis available for ${activeSymbol} yet.`}
+                </p>
+                {!analysisError && (
+                  <p className="mt-1.5 text-[10px] text-faint">Select another symbol or timeframe to generate a signal.</p>
+                )}
+              </div>
+            )}
           </>
         )}
 

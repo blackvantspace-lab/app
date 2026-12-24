@@ -8,37 +8,44 @@ import { INSTRUMENTS, TIMEFRAMES, getInstrument } from "@/lib/instruments";
 import type { Instrument, Market, SignalType, Timeframe, DataMode, Analysis } from "@/lib/types";
 import { TerminalHeatmapSidebar } from "./TerminalHeatmapSidebar";
 import { TerminalRightPanel } from "./TerminalRightPanel";
-import { TerminalChart } from "./TerminalChart";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
-import { SignalBadge } from "@/components/SignalBadge";
 import { DataModeBadge } from "@/components/DataModeBadge";
 import {
   IconSearch,
   IconChart,
   IconLayers,
-  IconBell,
   IconRefreshCw,
-  IconMaximize,
   IconMenu,
   IconX,
   IconClock,
 } from "@/components/Icons";
 import { useLiveQuotes } from "@/hooks/useLiveQuotes";
+import { useTerminalState } from "@/hooks/useTerminalState";
 
-const TerminalAiSignalCard = dynamic(
-  () => import("@/components/terminal/TerminalAiSignalCard").then((m) => m.TerminalAiSignalCard),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="card p-4 sm:p-5 animate-pulse space-y-3">
-        <div className="h-4 w-1/3 bg-white/[0.04] rounded" />
-        <div className="h-8 w-1/4 bg-white/[0.04] rounded" />
-        <div className="h-3 w-full bg-white/[0.04] rounded" />
-        <div className="h-3 w-2/3 bg-white/[0.04] rounded" />
-      </div>
-    ),
-  }
-);
+// Reuse the same chart component mounted on /markets/[symbol] — no separate
+// terminal chart wrapper. Client-only (Lightweight-charts-style canvas/SVG
+// sizing) with the same SSR opt-out and loading skeleton as the markets page.
+const CandleChart = dynamic(() => import("@/components/CandleChart").then((m) => m.CandleChart), {
+  ssr: false,
+  loading: () => (
+    <div className="grid h-[320px] place-items-center text-sm text-muted" role="status" aria-label="Loading price chart">
+      Loading chart…
+    </div>
+  ),
+});
+
+/** Hydration-safe viewport check: server and first client render agree (desktop). */
+function useIsMobile(breakpoint = 1024): boolean {
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const mql = window.matchMedia(`(max-width: ${breakpoint - 1}px)`);
+    const update = () => setIsMobile(mql.matches);
+    update();
+    mql.addEventListener("change", update);
+    return () => mql.removeEventListener("change", update);
+  }, [breakpoint]);
+  return isMobile;
+}
 
 interface WatchlistItem {
   symbol: string;
@@ -62,10 +69,7 @@ interface TerminalWorkspaceProps {
   initialDataMode?: DataMode;
 }
 
-// Extended timeframes for institutional terminal
-const TERMINAL_TIMEFRAMES: ("1m" | "5m" | "15m" | "1H" | "4H" | "1D")[] = ["1m", "5m", "15m", "1H", "4H", "1D"];
-
-// Ticker strip symbols - major instruments for marquee
+// Ticker strip symbols - major instruments for marquee (full canonical symbols)
 const TICKER_SYMBOLS = ["BTCUSD", "ETHUSD", "SOLUSD", "XRPUSD", "BNBUSD", "EURUSD", "GBPUSD", "XAUUSD", "USDJPY", "SPY", "QQQ", "NVDA", "AAPL", "TSLA", "MSFT"];
 
 export function TerminalWorkspace({
@@ -79,25 +83,24 @@ export function TerminalWorkspace({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [heatmapDrawerOpen, setHeatmapDrawerOpen] = useState(false);
   const [rightPanelDrawerOpen, setRightPanelDrawerOpen] = useState(false);
-  const [symbol, setSymbol] = useState("BTCUSD");
-  const [timeframe, setTimeframe] = useState<"1m" | "5m" | "15m" | "1H" | "4H" | "1D">("1D");
-  const [chartType, setChartType] = useState<"candles" | "line">("candles");
-  const [showEma200, setShowEma200] = useState(false);
+  // Single source of truth: URL-synced (?symbol=BTCUSD&tf=1D) so the topbar,
+  // ticker, heatmap, chart and AI panel always show the same active instrument.
+  const { symbol, timeframe, setSymbol, setTimeframe } = useTerminalState();
   const [dataMode, setDataMode] = useState<DataMode | null>(initialDataMode ?? null);
   const [updatedAt, setUpdatedAt] = useState<number | undefined>(undefined);
-  const [activeTool, setActiveTool] = useState("cursor");
-  const [indicatorsOpen, setIndicatorsOpen] = useState(false);
-  const [showFullscreen, setShowFullscreen] = useState(false);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
+  const [chartHeight, setChartHeight] = useState(560);
   const [aiAnalystOpen, setAiAnalystOpen] = useState(false);
   const [liveTime, setLiveTime] = useState(() => new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" }));
 
   const headerRef = useRef<HTMLElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
+  const chartAreaRef = useRef<HTMLDivElement>(null);
   const reqId = useRef(0);
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 1024;
+  const isMobile = useIsMobile(1024);
 
   // Live clock update
   useEffect(() => {
@@ -157,7 +160,8 @@ export function TerminalWorkspace({
     });
   }, [liveQuotes]);
 
-  // Fetch analysis for active symbol
+  // Fetch the 7-factor engine output (candles + signal) for the active symbol
+  // and timeframe. Switching symbol or timeframe reloads history automatically.
   useEffect(() => {
     const id = ++reqId.current;
     setLoadingAnalysis(true);
@@ -180,7 +184,27 @@ export function TerminalWorkspace({
           setLoadingAnalysis(false);
         }
       });
-  }, [symbol, timeframe]);
+  }, [symbol, timeframe, reloadToken]);
+
+  // ResizeObserver: derive the chart's viewBox height from the available
+  // container width so candles render at a stable, readable size on every
+  // breakpoint (wide desktop, narrow laptop, mobile drawer layouts).
+  const hasAnalysis = analysis !== null;
+  useEffect(() => {
+    const el = chartAreaRef.current;
+    if (!el) return;
+    const update = () => {
+      const width = el.clientWidth;
+      if (width <= 0) return;
+      const targetPx = isMobile ? 380 : 560;
+      const next = Math.round(Math.min(900, Math.max(320, (800 * targetPx) / width)));
+      setChartHeight((prev) => (prev === next ? prev : next));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasAnalysis, isMobile]);
 
   // Fetch quote for data mode badge
   useEffect(() => {
@@ -317,13 +341,13 @@ export function TerminalWorkspace({
           <div className="hidden lg:flex items-center gap-1">
             <div className="w-px h-5 bg-line mx-1" aria-hidden="true" />
             <div className="flex gap-0.5 rounded-lg border border-line bg-ink/60 p-0.5" role="tablist" aria-label="Timeframe">
-              {TERMINAL_TIMEFRAMES.map((tf) => (
+              {TIMEFRAMES.map((tf) => (
                 <button
                   key={tf}
                   type="button"
                   role="tab"
                   aria-selected={timeframe === tf}
-                  onClick={() => setTimeframe(tf as "1m" | "5m" | "15m" | "1H" | "4H" | "1D")}
+                  onClick={() => setTimeframe(tf)}
                   className={cn(
                     "h-8 rounded-md px-3 text-xs font-semibold transition-all duration-150 whitespace-nowrap",
                     timeframe === tf
@@ -530,7 +554,7 @@ export function TerminalWorkspace({
       {/* MAIN LAYOUT */}
       <main id="main-content" className={cn("flex min-h-0 w-full overflow-hidden", isMobile ? "flex-col" : "flex-row")}>
         {/* Left Sidebar - Watchlist Heatmap (desktop only) */}
-        {!isMobile && <TerminalHeatmapSidebar activeSymbol={symbol} onSymbolChange={setSymbol} />}
+        {!isMobile && <TerminalHeatmapSidebar activeSymbol={symbol} onSymbolChange={setSymbol} quotes={liveQuotes} />}
 
         {/* Center Panel - Chart + Bottom Dock */}
         <section className={cn("flex-1 min-w-0 flex flex-col bg-ink overflow-hidden", isMobile ? "h-full" : "")} role="main" aria-label="Chart workspace">
@@ -542,7 +566,7 @@ export function TerminalWorkspace({
                   <div className="min-w-0">
                     <p className="label truncate">Price action · {analysis.timeframe}</p>
                     <p className="mt-1 text-sm text-fg truncate">
-                      {analysis.name} <span className="text-faint">· {analysis.candles.length} candles · EMA 20, 50{showEma200 ? ", 200" : ""}</span>
+                      {analysis.name} <span className="text-faint">· {analysis.candles.length} candles · EMA 20, 50</span>
                     </p>
                   </div>
                 </div>
@@ -566,24 +590,20 @@ export function TerminalWorkspace({
                 </div>
               </div>
 
-              {/* Chart Area */}
-              <div className={`flex-1 min-h-0 relative overflow-hidden ${isMobile ? "h-[55vh] p-2" : "h-full p-4 lg:p-6"}`}>
-                <TerminalChart
+              {/* Chart Area — same component as /markets/[symbol], dynamically
+                  imported with ssr:false. Candle data ({ time, open, high,
+                  low, close, volume }) comes straight from the engine. */}
+              <div
+                ref={chartAreaRef}
+                className={`flex-1 min-h-0 relative overflow-hidden ${isMobile ? "h-[55vh] p-2" : "h-full p-4 lg:p-6"}`}
+              >
+                <CandleChart
                   candles={analysis.candles}
                   ema20={analysis.overlays.ema20}
                   ema50={analysis.overlays.ema50}
-                  ema200={analysis.indicators.ema200 ? new Array(analysis.candles.length).fill(analysis.indicators.ema200) : undefined}
                   decimals={analysis.decimals}
                   prefix={analysis.prefix}
-                  height={isMobile ? 380 : 560}
-                  showEma200={showEma200}
-                  watermark={true}
-                  priceLines={{
-                    entry: analysis.plan.entry,
-                    stopLoss: analysis.plan.stopLoss,
-                    takeProfit1: analysis.plan.takeProfit1,
-                    takeProfit2: analysis.plan.takeProfit2,
-                  }}
+                  height={chartHeight}
                 />
               </div>
 
@@ -676,12 +696,25 @@ export function TerminalWorkspace({
           )}
 
           {!analysis && !loadingAnalysis && (
-            <div className="flex-1 grid place-items-center text-muted">
-              Select a symbol to load the chart
+            <div className="flex-1 grid place-items-center text-muted px-4">
+              {analysisError ? (
+                <div className="text-center max-w-sm">
+                  <p className="text-sm text-[#ffb3c0]">{analysisError}</p>
+                  <button
+                    type="button"
+                    onClick={() => setReloadToken((t) => t + 1)}
+                    className="btn btn-primary mt-4 !px-4 !py-2 text-xs"
+                  >
+                    Retry
+                  </button>
+                </div>
+              ) : (
+                <p className="text-sm">Select a symbol to load the chart</p>
+              )}
             </div>
           )}
 
-          {loadingAnalysis && (
+          {loadingAnalysis && !analysis && (
             <div className="flex-1 grid place-items-center">
               <div className="text-center">
                 <div className="h-8 w-8 rounded-full border-2 border-white/20 border-t-gold animate-spin-slow mx-auto mb-4" />
@@ -698,6 +731,8 @@ export function TerminalWorkspace({
             onSymbolChange={setSymbol}
             watchlist={watchlist}
             activeAnalysis={analysis ?? undefined}
+            analysisLoading={loadingAnalysis}
+            analysisError={analysisError}
             isAuthenticated={isAuthenticated}
             onAskAI={handleAskAI}
           />
@@ -719,7 +754,7 @@ export function TerminalWorkspace({
                 <IconX className="h-5 w-5" />
               </button>
             </div>
-            <TerminalHeatmapSidebar activeSymbol={symbol} onSymbolChange={setSymbol} />
+            <TerminalHeatmapSidebar activeSymbol={symbol} onSymbolChange={setSymbol} quotes={liveQuotes} />
           </aside>
         </div>
       )}
@@ -743,6 +778,8 @@ export function TerminalWorkspace({
               onSymbolChange={setSymbol}
               watchlist={watchlist}
               activeAnalysis={analysis ?? undefined}
+              analysisLoading={loadingAnalysis}
+              analysisError={analysisError}
               isAuthenticated={isAuthenticated}
               onAskAI={handleAskAI}
             />
