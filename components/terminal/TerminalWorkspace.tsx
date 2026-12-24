@@ -21,6 +21,14 @@ import {
 } from "@/components/Icons";
 import { useLiveQuotes } from "@/hooks/useLiveQuotes";
 import { useTerminalState } from "@/hooks/useTerminalState";
+import { summarizeDataModes } from "@/lib/market/public";
+
+/** White-label feed cue words for the global data-status pill. */
+const FEED_CUE: Record<DataMode, string> = {
+  live: "LIVE",
+  delayed: "DELAYED",
+  demo: "INDICATIVE",
+};
 
 // Reuse the same chart component mounted on /markets/[symbol] — no separate
 // terminal chart wrapper. Client-only (Lightweight-charts-style canvas/SVG
@@ -280,6 +288,17 @@ export function TerminalWorkspace({
   const liveQuote = liveQuotes.find((q) => q.symbol === symbol);
   const up = (liveQuote?.changePct ?? 0) >= 0;
 
+  // Global feed status derived from the same live quotes the ticker/heatmap
+  // use (conservative: never reports a mode better than the worst feed in the
+  // group). Per-symbol LIVE/DELAYED badges stay on the chart header.
+  const globalFeed = useMemo(() => {
+    const modesOf = (market: Market): DataMode[] =>
+      liveQuotes.filter((q) => getInstrument(q.symbol)?.market === market).map((q) => q.dataMode);
+    const crypto = summarizeDataModes(modesOf("crypto"));
+    const fxStocks = summarizeDataModes([...modesOf("forex"), ...modesOf("stocks")]);
+    return { crypto, fxStocks };
+  }, [liveQuotes]);
+
   // Helper to get live quote for ticker strip
   const getTickerQuote = (sym: string) => liveQuotes.find((q) => q.symbol === sym);
 
@@ -451,8 +470,26 @@ export function TerminalWorkspace({
         </div>
       </header>
 
-      {/* TOPBAR LEVEL 2 - Ticker Strip / Marquee (h-10) */}
-      <div className="h-10 border-b border-line bg-ink/80 shrink-0 overflow-hidden" role="marquee" aria-label="Market ticker">
+      {/* TOPBAR LEVEL 2 - Global feed status pill + Ticker Strip / Marquee (h-10) */}
+      <div className="flex h-10 shrink-0 items-stretch border-b border-line bg-ink/80">
+        {/* Global data-status cue — pinned left, outside the scrolling marquee.
+            Hidden on small screens so the ticker never gets crowded. */}
+        <div
+          className="hidden shrink-0 items-center gap-1.5 border-r border-line px-3 sm:flex"
+          title={`Crypto feed: ${globalFeed.crypto.toUpperCase()} · Forex & stocks feed: ${globalFeed.fxStocks.toUpperCase()}. Per-symbol feed status is shown on the chart header.`}
+          aria-label={`Global feed status: ${FEED_CUE[globalFeed.crypto]} crypto, ${FEED_CUE[globalFeed.fxStocks]} forex and stocks`}
+        >
+          <span
+            className={cn("h-1.5 w-1.5 shrink-0 rounded-full", globalFeed.crypto === "live" ? "bg-mint animate-pulse-dot" : "bg-amber")}
+            aria-hidden="true"
+          />
+          <span className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">
+            {FEED_CUE[globalFeed.crypto]} CRYPTO
+            <span className="px-1 text-line">·</span>
+            {FEED_CUE[globalFeed.fxStocks]} FX/STOCKS
+          </span>
+        </div>
+        <div className="min-w-0 flex-1 overflow-hidden" role="marquee" aria-label="Market ticker">
         <div className="animate-marquee flex items-center gap-6 whitespace-nowrap px-3 lg:px-5" style={{ width: "max-content" }}>
           {TICKER_SYMBOLS.flatMap((sym, idx) => {
             const q = getTickerQuote(sym);
@@ -478,6 +515,7 @@ export function TerminalWorkspace({
               <span key={`sep-${sym}-${idx}`} className="text-line shrink-0 px-2">•</span>
             ];
           })}
+        </div>
         </div>
       </div>
 

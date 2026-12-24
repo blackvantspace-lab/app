@@ -112,11 +112,13 @@ export function TerminalRightPanel({
     { id: "stocks", label: "Stocks" },
   ];
 
-  const TABS: { id: RightPanelTab; label: string; icon: typeof IconChart }[] = [
-    { id: "ai-analysis", label: "AI Analysis", icon: IconChart },
-    { id: "radar", label: "Radar", icon: IconBolt },
-    { id: "ai-chat", label: "AI Chat", icon: IconChat },
-    { id: "watchlist", label: "Watchlist", icon: IconChart },
+  // Compact labels keep all four tabs fully visible in the 320/350px panel
+  // (no clipped "Watchli"); the full name stays available via the tooltip.
+  const TABS: { id: RightPanelTab; label: string; full: string; icon: typeof IconChart }[] = [
+    { id: "ai-analysis", label: "Analysis", full: "AI Analysis", icon: IconChart },
+    { id: "radar", label: "Radar", full: "Market Radar", icon: IconBolt },
+    { id: "ai-chat", label: "AI Chat", full: "BVsmart AI Chat", icon: IconChat },
+    { id: "watchlist", label: "Watch", full: "Watchlist", icon: IconChart },
   ];
 
   const a = activeAnalysis;
@@ -158,15 +160,16 @@ export function TerminalRightPanel({
                 type="button"
                 role="tab"
                 aria-selected={isActive}
+                title={tab.full}
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  "relative flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap",
+                  "relative flex items-center gap-1 px-1.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap",
                   isActive
                     ? "bg-gold/15 text-gold border-b-2 border-gold"
                     : "text-muted hover:text-fg hover:bg-white/[0.04]",
                 )}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon className="h-3.5 w-3.5 shrink-0" />
                 <span>{tab.label}</span>
               </button>
             );
