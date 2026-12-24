@@ -110,7 +110,7 @@ export default async function AdminPage() {
     admin.from("managed_accounts").select("id, user_id, principal_credits, platform_share_pct, status"),
     admin.from("affiliate_settings").select("*").eq("id", 1).maybeSingle(),
     admin.from("affiliate_referrals").select("id, referrer_id, referred_user_id, referral_code, created_at"),
-    admin.from("affiliate_commissions").select("referrer_id, commission_credits, status"),
+    admin.from("affiliate_commissions").select("referrer_id, commission_credits, credited_credits, status"),
     admin.from("profiles").select("id, full_name, referral_code, affiliate_status"),
   ]);
 
@@ -194,7 +194,7 @@ export default async function AdminPage() {
     if (String(c.status) !== "credited") continue;
     const id = String(c.referrer_id);
     const agg = affiliateAgg.get(id);
-    if (agg) agg.credits += Number(c.commission_credits ?? 0);
+    if (agg) agg.credits += Number(c.credited_credits ?? c.commission_credits ?? 0);
   }
   const topAffiliates = [...affiliateAgg.values()]
     .filter((a) => a.referrals > 0 || a.credits > 0 || a.code !== "—")
@@ -387,8 +387,12 @@ export default async function AdminPage() {
 
       <div className="grid w-full max-w-full min-w-0 gap-6 xl:grid-cols-2">
         <section className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
-          <p className="label">Main wallet</p>
+          <p className="label">Legacy Main-wallet requests</p>
           <h2 className="mt-2 font-display text-xl font-semibold text-white">Withdrawal requests</h2>
+          <p className="mt-2 text-xs leading-relaxed text-muted">
+            BVcredit is non-withdrawable from Main / Analysis / Plug-in wallets. Legacy requests can only be
+            rejected — new withdrawal requests are only accepted from the BVsmart Trading Wallet (Managed Pilot).
+          </p>
           {withdrawalRequestRows.length === 0 ? (
             <p className="mt-5 w-full max-w-full whitespace-normal break-words rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-center text-sm text-muted sm:p-6">
               No withdrawal requests.
@@ -532,7 +536,7 @@ export default async function AdminPage() {
               <p className="mt-2 font-display text-2xl font-bold text-mint">
                 {affiliateCommissionRows
                   .filter((c) => String(c.status) === "credited")
-                  .reduce((sum, c) => sum + Number(c.commission_credits ?? 0), 0)
+                  .reduce((sum, c) => sum + Number(c.credited_credits ?? c.commission_credits ?? 0), 0)
                   .toLocaleString()}{" "}
                 <span className="text-sm font-medium text-muted">BVcredit</span>
               </p>

@@ -23,9 +23,18 @@ type RecentCommission = {
   base_credits: number;
   commission_pct: number;
   commission_credits: number;
+  credited_credits?: number;
   status: string;
   created_at: string;
 };
+
+/** Commissions may be fractional (e.g. 0.25 BVcredit from AI usage). */
+function fmtCommission(value: unknown): string {
+  return Number(value ?? 0).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
 
 type AffiliateSummary = {
   referral_code: string | null;
@@ -146,14 +155,17 @@ export default async function AffiliatePage() {
           <p className="label">Earnings</p>
           <h2 className="mt-2 font-display text-xl font-semibold text-white">Total Commission</h2>
           <p className="mt-4 font-display text-4xl font-bold tracking-tight text-mint">
-            {totalEarned.toLocaleString()} <span className="text-base font-medium text-muted">BVcredit</span>
+            {fmtCommission(totalEarned)} <span className="text-base font-medium text-muted">BVcredit</span>
           </p>
           <p className="mt-2 text-sm text-muted">
             Estimated <span className="font-medium text-fg">${(totalEarned / 100).toFixed(2)} USD</span> · 1 USD =
             100 BVcredit
           </p>
           {pendingCredits > 0 && (
-            <p className="mt-1 text-xs text-amber-200">{pendingCredits.toLocaleString()} BVcredit pending</p>
+            <p className="mt-1 text-xs text-amber-200">
+              {fmtCommission(pendingCredits)} BVcredit pending — credited to your Main Wallet as whole BVcredit
+              once the pending total reaches 1.00 BVcredit.
+            </p>
           )}
 
           <div className="mt-6 space-y-2">
@@ -206,7 +218,7 @@ export default async function AffiliatePage() {
                         {r.display_name || "Member"}
                       </p>
                       <span className="shrink-0 text-right text-xs font-medium text-mint">
-                        {Number(r.total_commission_credits ?? 0).toLocaleString()} BVcredit
+                        {fmtCommission(r.total_commission_credits)} BVcredit
                       </span>
                     </div>
                     <p className="mt-1.5 break-all font-mono text-xs text-muted">{r.masked_email}</p>
@@ -231,7 +243,7 @@ export default async function AffiliatePage() {
                         <td className="py-3 pr-4 font-mono text-xs text-muted">{r.masked_email}</td>
                         <td className="py-3 pr-4 whitespace-nowrap text-muted">{fmtDate(r.joined_at)}</td>
                         <td className="py-3 text-mint">
-                          {Number(r.total_commission_credits ?? 0).toLocaleString()} BVcredit
+                          {fmtCommission(r.total_commission_credits)} BVcredit
                         </td>
                       </tr>
                     ))}
@@ -284,7 +296,7 @@ export default async function AffiliatePage() {
                       <div className="shrink-0 text-right">
                         <p className="text-[11px] text-faint">Commission</p>
                         <p className="text-sm font-medium text-mint">
-                          +{Number(c.commission_credits).toLocaleString()}
+                          +{fmtCommission(c.commission_credits)}
                         </p>
                       </div>
                     </div>
@@ -315,7 +327,7 @@ export default async function AffiliatePage() {
                         <td className="py-3 pr-4 text-muted">{Number(c.base_credits).toLocaleString()}</td>
                         <td className="py-3 pr-4 text-muted">{Number(c.commission_pct).toFixed(2)}%</td>
                         <td className="py-3 pr-4 font-medium text-mint">
-                          +{Number(c.commission_credits).toLocaleString()}
+                          +{fmtCommission(c.commission_credits)}
                         </td>
                         <td className="py-3 pr-4">
                           <span className={statusBadge(c.status)}>{c.status}</span>
@@ -332,8 +344,10 @@ export default async function AffiliatePage() {
       </div>
 
       <p className="break-words text-xs leading-relaxed text-faint">
-        Commission is credited automatically to your <span className="text-muted">Main</span> wallet. View full
-        records in{" "}
+        Commission accrues in BVcredit and is credited automatically to your <span className="text-muted">Main</span>{" "}
+        wallet. Fractional commissions (e.g. 0.25 BVcredit from AI usage) are kept as pending and paid out as whole
+        BVcredit once your pending total reaches 1.00 BVcredit. BVcredit is non-withdrawable internal usage credit.
+        View full records in{" "}
         <Link href="/members/transactions" className="text-mint hover:underline">
           Transaction History
         </Link>

@@ -75,6 +75,20 @@ export async function approveTopupAction(
   );
   if (!Number.isFinite(credits) || credits <= 0) return { error: "Invalid BVcredit amount." };
 
+  // Approved unit economics: minimum top-up $10.00 USD = 1,000 BVcredit.
+  const { data: platformSettings } = await admin
+    .from("platform_settings")
+    .select("min_topup_credits")
+    .eq("id", 1)
+    .maybeSingle();
+  const minTopupCredits = Number(platformSettings?.min_topup_credits ?? 1000);
+  const effectiveMin = Number.isFinite(minTopupCredits) && minTopupCredits > 0 ? minTopupCredits : 1000;
+  if (credits < effectiveMin) {
+    return {
+      error: `Top-up is below the approved minimum (${effectiveMin.toLocaleString()} BVcredit = $10.00 USD) and cannot be approved.`,
+    };
+  }
+
   const { error: creditErr } = await admin.rpc("credit_wallet", {
     p_user_id: order.user_id,
     p_wallet_type: "main",
@@ -182,6 +196,7 @@ export async function processManagedWithdrawalAction(
     .maybeSingle();
   if (rowErr || !row) return { error: "Withdrawal record not found." };
   if (row.status !== "pending") return { error: `Withdrawal has status '${row.status}'.` };
+  // Managed withdrawals are Trading Wallet only (BVsmart Trading managed pilot).
 
   if (decision === "paid") {
     const { error: debitErr } = await admin.rpc("debit_wallet", {
@@ -220,7 +235,7 @@ export async function processManagedWithdrawalAction(
     ref,
   });
   revalidateAdmin();
-  return { message: `Managed withdrawal #${id} ditanda ${decision}.` };
+  return { message: `Managed withdrawal #${id} marked as ${decision}.` };
 }
 
 export async function addManagedPnlAction(
@@ -387,16 +402,24 @@ export async function processWithdrawalRequestAction(
 
   const { data: row, error: rowErr } = await admin
     .from("withdrawal_requests")
-    .select("id, user_id, amount_credits, status")
+    .select("id, user_id, wallet_type, amount_credits, status")
     .eq("id", id)
     .maybeSingle();
   if (rowErr || !row) return { error: "Withdrawal record not found." };
   if (row.status !== "pending") return { error: `Request has status '${row.status}'.` };
 
   if (decision === "paid") {
+    // BVcredit is non-withdrawable from Main / Analysis / Plug-in wallets.
+    // Only the BVsmart Trading Wallet (Managed Pilot) allows withdrawals.
+    if (String(row.wallet_type ?? "main") !== "trading") {
+      return {
+        error:
+          "BVcredit is non-withdrawable from Main / Analysis / Plug-in wallets. Only BVsmart Trading Wallet withdrawals (Managed Pilot) are allowed — reject this request instead.",
+      };
+    }
     const { error: debitErr } = await admin.rpc("debit_wallet", {
       p_user_id: row.user_id,
-      p_wallet_type: "main",
+      p_wallet_type: "trading",
       p_amount: Number(row.amount_credits),
       p_entry_type: "withdrawal",
       p_idempotency_key: `withdrawal_request:${id}:paid`,
@@ -407,8 +430,8 @@ export async function processWithdrawalRequestAction(
       return {
         error:
           debitErr.message === "insufficient_credits"
-            ? "Main wallet balance is insufficient."
-            : `Failed to debit Main wallet: ${debitErr.message}`,
+            ? "Trading wallet balance is insufficient."
+            : `Failed to debit Trading wallet: ${debitErr.message}`,
       };
     }
   }
@@ -430,7 +453,7 @@ export async function processWithdrawalRequestAction(
     ref,
   });
   revalidateAdmin();
-  return { message: `Withdrawal request #${id} ditanda ${decision}.` };
+  return { message: `Withdrawal request #${id} marked as ${decision}.` };
 }
 
 
@@ -581,6 +604,7 @@ export async function adjustAffiliateCommissionAction(
     base_credits: baseCredits,
     commission_pct: pct,
     commission_credits: commissionCredits,
+    credited_credits: commissionCredits,
     status: "credited",
     idempotency_key: idemKey,
     credited_at: new Date().toISOString(),
@@ -609,14 +633,14 @@ export async function adjustAffiliateCommissionAction(
 /**
  * Credit Member Wallet Server Action.
  *
- * - Semakan requireAdmin() (role='admin' atau email dalam ADMIN_EMAILS).
- * - Mencari user_id berdasarkan email (case-insensitive) menggunakan
- *   supabase.auth.admin.listUsers() (atau lookup email ↔ id).
- * - Memanggil RPC credit_wallet(p_user_id, p_wallet_type, p_amount, ...)
- *   dengan entry_type='adjustment', idempotency_key='admin_credit:<uuid>'.
- * - merekodkan ke admin_audit_log (admin_id, action='credit_member_wallet',
+ * - requireAdmin() check (role='admin' or email in ADMIN_EMAILS).
+ * - Looks up user_id by email (case-insensitive) via
+ *   supabase.auth.admin.listUsers().
+ * - Calls the credit_wallet(p_user_id, p_wallet_type, p_amount, ...) RPC with
+ *   entry_type='adjustment', idempotency_key='admin_credit:<uuid>'.
+ * - Records to admin_audit_log (admin_id, action='credit_member_wallet',
  *   target_type='user', target_id=user_id, payload jsonb {email, wallet_type, amount, note}).
- * - revalidate /members/admin dan papan strike kejayaan.
+ * - Revalidates /members/admin and shows a success alert.
  */
 export async function creditMemberWalletAction(
   _prev: { error?: string; message?: string },
@@ -647,7 +671,7 @@ export async function creditMemberWalletAction(
   const walletType = walletMap[targetWallet];
   if (!walletType) return { error: `Invalid wallet type: "${targetWallet}". Allowed: main, analisis, plugin, trading.` };
 
-  // Cari user_id berdasarkan email (case-insensitive).
+  // Look up user_id by email (case-insensitive).
   let targetUser: { id: string; email?: string } | null = null;
   let page = 1;
   const perPage = 1000;
@@ -672,7 +696,7 @@ export async function creditMemberWalletAction(
 
   const idempotencyKey = `admin_credit:${crypto.randomUUID()}`;
 
-  // Panggil RPC credit_wallet (service_role hanya).
+  // Call the credit_wallet RPC (service_role only).
   const { error: creditErr } = await admin.rpc("credit_wallet", {
     p_user_id: targetUser.id,
     p_wallet_type: walletType,
@@ -684,7 +708,7 @@ export async function creditMemberWalletAction(
   });
   if (creditErr) return { error: `Failed to credit wallet: ${creditErr.message}` };
 
-  // Rekod audit log.
+  // Write the audit log entry.
   await admin.from("admin_audit_log").insert({
     admin_id: user.id,
     action: "credit_member_wallet",

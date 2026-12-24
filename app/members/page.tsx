@@ -11,7 +11,7 @@ const WALLET_DEFS = [
   {
     key: "main",
     name: "Main Wallet",
-    description: "Top-ups, referral rewards, transfers, and withdrawals.",
+    description: "Top-ups, referral rewards and transfers. BVcredit is non-withdrawable.",
     href: "/members/wallet",
     action: "Manage Main →",
     primary: true,
@@ -251,7 +251,8 @@ export default async function MembersDashboardPage() {
           {transactions.length === 0 ? (
             <div className="mt-5 flex w-full max-w-full flex-1 flex-col items-center justify-center whitespace-normal break-words rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-center sm:p-6">
               <p className="text-sm text-muted">
-                No transactions yet. Transfer BVcredit from your Main Wallet or request a top-up.
+                No transactions yet. Transfer BVcredit from your Main Wallet or request a top-up (minimum $10.00
+                USD = 1,000 BVcredit).
               </p>
               <Link href="/members/wallet" className="btn btn-primary mt-4 min-h-[44px] !py-2.5 text-xs">
                 Open Wallet &amp; Transfers

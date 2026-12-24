@@ -1,3 +1,18 @@
+## v0.2.0 - 2026-12-24 — Task B1: Unit economics, non-withdrawable BVcredit & affiliate rules
+
+### ✅ Completed Features
+- **Non-withdrawable BVcredit**: `request_withdrawal` RPC permanently blocked (`bvcredit_non_withdrawable`); `debit_wallet` rejects `withdrawal` entries outside the Trading wallet; admin cannot mark Main-wallet withdrawal requests as paid. Wallet page shows a clear notice; only the BVsmart Trading Wallet (Managed Pilot) offers withdrawal requests via `request_managed_withdrawal` + manual admin approval (`managed_withdrawals`).
+- **Minimum top-up $10.00 USD = 1,000 BVcredit**: new `platform_settings` table; `create_topup_order` rejects below-minimum amounts (`minimum_topup_not_met`); `/api/topup/create` implemented with server-side validation and a new `TopupForm` UI (manual/crypto methods, no auto-charge); admin approval also enforces the minimum.
+- **BVsmart Plug-in Wallet rules**: sessions can only start with ≥ 500 BVcredit (`start_plugin_session`); sessions auto-pause below 300 BVcredit (`enforce_plugin_session_floor`, hooked into `charge_plugin_fee` and `transfer_between_wallets`); 30% profit-share fee remains deducted from the Plug-in Wallet (rate now settings-driven); new `PluginSessionPanel` UI with start/pause controls and floor notices.
+- **Affiliate fractional accrual**: `affiliate_commissions.commission_credits` is now `numeric(12,2)` with a `credited_credits` column; commissions (e.g. 5 BV × 5% = 0.25 BV) accrue as `pending` and `settle_affiliate_commissions` pays whole-credit (floor) amounts to the referrer's Main Wallet once pending ≥ 1.00 BVcredit, recorded in `affiliate_settlements` with unique idempotency keys. Self-referral remains blocked; `get_affiliate_summary` returns numeric totals.
+- **Managed pilot**: Trading page now has a withdrawal request form + history, no-principal-guarantee notices, and default 30%/70% profit-share copy. Admin messages converted to English.
+- **Verification**: `npx tsc --noEmit` and `npm run build` pass; migrations applied to production Supabase; E2E tested against live RPCs (fractional accrual, settlement, idempotent replay, self-referral block, plugin min-balance/fee/auto-pause, top-up minimum).
+
+### 📦 Changes
+- Added `supabase/migrations/20261224090000_unit_economics_enforcement.sql` and `20261224091000_fix_create_topup_order_id_ambiguity.sql`
+- Modified `app/api/topup/create/route.ts`, `app/members/{wallet,trading,plugin,affiliate,admin}/page.tsx`, `app/members/page.tsx`, `lib/admin/actions.ts`, `lib/members/actions.ts`
+- Added `components/members/{TopupForm,ManagedWithdrawalForm,PluginSessionPanel}.tsx`
+
 ## v0.1.0 - 2026-12-22
 
 ### ✅ Completed Features

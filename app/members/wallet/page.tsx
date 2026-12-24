@@ -4,31 +4,36 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/session";
 import { SpotlightCard } from "@/components/ui/motion/SpotlightCard";
+import { TopupForm } from "@/components/members/TopupForm";
 
 export const metadata: Metadata = { title: "Wallet & Transfers" };
 
 const WALLET_DEFS = [
-  { key: "main", name: "Main Wallet", note: "Top-ups, referral commissions and transfers." },
+  { key: "main", name: "Main Wallet", note: "Top-ups, referral commissions and transfers. BVcredit is non-withdrawable." },
   { key: "analisis", name: "BVsmart Analysis Wallet", note: "Live PAYG BVcredit for AI Analyst, screener export and saved analysis." },
   { key: "plugin", name: "BVsmart Plug-in Wallet", note: "Early Access / Beta wallet for the 30% profit-share broker plug-in." },
-  { key: "trading", name: "BVsmart Trading Wallet", note: "Early Access / Managed Pilot principal and profit-share PnL." },
+  { key: "trading", name: "BVsmart Trading Wallet", note: "Early Access / Managed Pilot principal and profit-share PnL. The only wallet eligible for withdrawal requests." },
 ] as const;
 
 export default async function WalletPage() {
   const user = await requireUser();
   const supabase = await createClient();
 
-  const { data: wallets } = await supabase
-    .from("wallets")
-    .select("wallet_type, balance_credits, currency, updated_at")
-    .eq("user_id", user.id);
+  const [{ data: wallets }, { data: orders }, { data: platformSettings }] = await Promise.all([
+    supabase
+      .from("wallets")
+      .select("wallet_type, balance_credits, currency, updated_at")
+      .eq("user_id", user.id),
+    supabase
+      .from("topup_orders")
+      .select("id, usd_amount, amount_money, credits_amount, currency, credits, status, provider, method, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(10),
+    supabase.from("platform_settings").select("min_topup_usd").eq("id", 1).maybeSingle(),
+  ]);
 
-  const { data: orders } = await supabase
-    .from("topup_orders")
-    .select("id, usd_amount, amount_money, credits_amount, currency, credits, status, provider, method, created_at")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false })
-    .limit(10);
+  const minTopupUsd = Number(platformSettings?.min_topup_usd ?? 10);
 
   const balances = new Map<string, number>();
   for (const w of wallets ?? []) balances.set(String(w.wallet_type), Number(w.balance_credits ?? 0));
@@ -44,8 +49,18 @@ export default async function WalletPage() {
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Wallet &amp; Transfers</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Manage your BVcredit wallets. <strong className="text-fg">1 USD = 100 BVcredit.</strong> Transfer between your
-          four wallets and request top-ups. Payments are not enabled yet — no charges can be made.
+          four wallets and request top-ups (minimum $10.00 USD = 1,000 BVcredit). No charges are made — top-up
+          orders are verified manually by an admin.
         </p>
+        <div className="mt-4 max-w-2xl rounded-xl border border-amber-400/25 bg-amber-400/[0.05] px-4 py-3 text-xs leading-relaxed text-muted">
+          <span className="font-semibold text-fg">BVcredit is non-withdrawable.</span> BVcredit in your Main,
+          Analysis and Plug-in wallets is internal usage credit and cannot be converted to cash or crypto. Only the{" "}
+          <span className="text-fg">BVsmart Trading Wallet</span> (Managed Pilot) supports withdrawal requests,
+          subject to manual admin approval.{" "}
+          <Link href="/members/trading" className="font-medium text-mint hover:underline">
+            Trading withdrawal details →
+          </Link>
+        </div>
       </div>
 
       <div className="grid w-full max-w-full min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -89,16 +104,10 @@ export default async function WalletPage() {
           <div className="mt-6 rounded-xl border border-line bg-ink/40 p-4">
             <p className="text-sm font-medium text-fg">Top up BVcredit</p>
             <p className="mt-1 text-xs leading-relaxed text-faint">
-              Payments are coming soon. When enabled, you&apos;ll be able to buy BVcredit securely.
+              Minimum top-up: ${minTopupUsd.toFixed(2)} USD = {(minTopupUsd * 100).toLocaleString()} BVcredit.
+              Orders are verified manually by an admin — no charge is made automatically.
             </p>
-            <button
-              type="button"
-              disabled
-              className="btn btn-primary mt-4 w-full !py-2.5 opacity-60"
-              title="Payments not enabled yet"
-            >
-              Top up (coming soon)
-            </button>
+            <TopupForm minUsd={minTopupUsd} />
           </div>
         </SpotlightCard>
 
@@ -116,7 +125,7 @@ export default async function WalletPage() {
           {(orders ?? []).length === 0 ? (
             <div className="mt-6 w-full max-w-full whitespace-normal break-words rounded-xl border border-dashed border-line-strong bg-white/[0.02] p-4 text-center sm:p-8">
               <p className="text-sm font-medium text-fg">No top-ups yet</p>
-              <p className="mt-2 text-sm text-muted">Your top-up history will appear here once payments are enabled.</p>
+              <p className="mt-2 text-sm text-muted">Your top-up history will appear here once you request a top-up.</p>
             </div>
           ) : (
             <><p className="mt-5 text-[11px] text-faint sm:hidden">Swipe horizontally to view all columns →</p>
