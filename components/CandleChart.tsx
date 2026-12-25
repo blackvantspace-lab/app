@@ -199,7 +199,7 @@ export function CandleChart({ candles, ema20, ema50, decimals, prefix = "", heig
             y={padT + priceH / 2 - 140}
             width={280}
             height={280}
-            opacity="0.16"
+            opacity="0.10"
             style={{ pointerEvents: "none", userSelect: "none" }}
           />
           <text
@@ -209,7 +209,7 @@ export function CandleChart({ candles, ema20, ema50, decimals, prefix = "", heig
             fontSize={20}
             fontWeight={600}
             letterSpacing="0.28em"
-            fill="rgba(255,255,255,0.16)"
+            fill="rgba(255,255,255,0.10)"
             style={{ fontFamily: "var(--font-mono)", pointerEvents: "none", userSelect: "none" }}
           >
             BLACKVANT
