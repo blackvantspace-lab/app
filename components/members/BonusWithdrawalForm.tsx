@@ -2,15 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-
-type WithdrawalRecord = {
-  id: number;
-  amount_credits: number;
-  status: string;
-  payout_method: string;
-  payout_address: string;
-  created_at: string;
-};
+import type { WithdrawalRecord } from "./wallet.types";
 
 type WithdrawResponse = {
   ok?: boolean;
