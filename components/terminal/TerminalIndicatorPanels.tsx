@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cn, formatPrice, formatCompact } from "@/lib/format";
 import { atr, macd, rsi, sma, valueAt } from "@/lib/indicators";
 import type { Candle } from "@/lib/types";
+import { useTerminalState } from "@/hooks/useTerminalState";
 
 const W = 800;
 
@@ -37,6 +38,12 @@ interface TerminalIndicatorPanelsProps {
   prefix?: string;
   /** Whether to use compact mobile heights. */
   isMobile?: boolean;
+  /** When true, render panels blurred with a lock overlay CTA instead of live values. */
+  isLocked?: boolean;
+  /** BVcredit cost of unlocking indicators. */
+  unlockCost?: number;
+  /** Timestamp (ms) when the indicator unlock became active, for remaining-time display. */
+  unlockedAt?: number;
 }
 
 interface PanelGeo {
@@ -91,7 +98,32 @@ export function TerminalIndicatorPanels({
   decimals,
   prefix = "",
   isMobile = false,
+  isLocked = false,
+  unlockCost = 5,
+  unlockedAt,
 }: TerminalIndicatorPanelsProps) {
+  const [unlockedState, setUnlockedState] = useState<{
+    active: boolean;
+    remainingMs: number;
+  }>({
+    active: !isLocked,
+    remainingMs: 0,
+  });
+
+  // Track unlock remaining time (24h window)
+  useEffect(() => {
+    if (!isLocked && unlockedAt) {
+      const windowMs = 24 * 60 * 60 * 1000;
+      const remaining = unlockedAt + windowMs - Date.now();
+      setUnlockedState({
+        active: remaining > 0,
+        remainingMs: Math.max(0, remaining),
+      });
+    } else if (isLocked) {
+      setUnlockedState({ active: false, remainingMs: 0 });
+    }
+  }, [isLocked, unlockedAt]);
+
   const closes = candles.map((c) => c.close);
   const volumes = candles.map((c) => c.volume);
 
@@ -185,9 +217,28 @@ export function TerminalIndicatorPanels({
     });
   }
 
+  // RSI forced 0-100 scale (override dynamic panelGeo)
+  const rsiGeoFixed: PanelGeo = {
+    padT: rsiGeo.padT,
+    padB: rsiGeo.padB,
+    h: rsiGeo.h,
+    y: (v: number) => rsiGeo.padT + (1 - (v - 0) / 100) * rsiGeo.h,
+    min: 0,
+    max: 100,
+    range: 100,
+    grid: [20, 40, 60, 80],
+  };
+
+  const remainingMinutes = Math.floor(unlockedState.remainingMs / 60000);
+  const remainingHours = Math.floor(remainingMinutes / 60);
+  const remainingDisplay =
+    remainingHours > 0
+      ? `${remainingHours}h ${remainingMinutes % 60}m`
+      : `${remainingMinutes}m`;
+
   return (
     <div className="w-full flex flex-col gap-0">
-      {/* Toggle bar — compact pill buttons to show/hide panels */}
+      {/* Toggle bar — compact pill buttons to show/hide panels (always visible) */}
       <div className="flex items-center gap-1 px-1 py-1 bg-white/[0.02] border-b border-white/[0.03]">
         {PANEL_IDS.map((pid) => (
           <button
@@ -195,13 +246,14 @@ export function TerminalIndicatorPanels({
             type="button"
             onClick={() => setExpanded((prev) => ({ ...prev, [pid]: !prev[pid] }))}
             aria-pressed={expanded[pid]}
+            disabled={isLocked}
             className={cn(
-              "flex items-center gap-1 px-2 py-1.5 rounded text-[9px] font-semibold transition-colors",
+              "flex items-center gap-1 px-2 py-1.5 rounded text-[9px] font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none",
               expanded[pid]
                 ? "bg-white/[0.05] border border-white/[0.08] text-fg"
                 : "bg-white/[0.02] text-muted hover:text-fg",
             )}
-            title={`Toggle ${PANEL_LABELS[pid].label}`}
+            title={`Toggle ${PANEL_LABELS[pid].label}${isLocked ? " — unlock indicators first" : ""}`}
           >
             <span
               className={cn(
@@ -217,378 +269,436 @@ export function TerminalIndicatorPanels({
         ))}
       </div>
 
-      {/* ===================== PANEL 1: VOLUME (compact, max 60px) ===================== */}
-      {expanded.volume && (
-        <>
-          <div className="flex items-center justify-between gap-2 px-2 py-1 bg-white/[0.02] border-b border-white/[0.03]">
-            <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">VOLUME (20 MA)</span>
-            <div className="inline-flex items-center gap-1">
-              <span className="h-1 w-3 rounded" style={{ backgroundColor: C_AMBER }} aria-hidden="true" />
-              <span className="text-[8px] font-mono tabular-nums text-fg/90">{formatCompact(shownVol)}</span>
-            </div>
-          </div>
-          <svg
-            viewBox={`0 0 ${W} ${panelH.volume}`}
-            className="w-full touch-none select-none"
-            role="img"
-            aria-label="Volume histogram with 20-period moving average"
+      {/* Locked overlay — blurred preview with CTA */}
+      {isLocked && (
+        <div className="relative">
+          <div
+            className="absolute inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center pointer-events-none z-10"
           >
-            <defs>
-              <clipPath id="bv-vol-clip">
-                <rect x={padL} y={0} width={plotW} height={panelH.volume} />
-              </clipPath>
-            </defs>
-            {volGeo.grid.map((g) => (
-              <line
-                key={`vg-${g}`}
-                x1={padL}
-                x2={padL + plotW}
-                y1={volGeo.y(g)}
-                y2={volGeo.y(g)}
-                stroke={C_GRID}
-                strokeWidth={0.5}
-                strokeDasharray="2 4"
-              />
-            ))}
-            <g clipPath="url(#bv-vol-clip)">
-              {candles.map((c, i) => {
-                const isUp = c.close >= c.open;
-                const barH = Math.max(1, (c.volume / volScaleMax) * panelH.volume);
-                return (
-                  <rect
-                    key={`vol-${c.time}`}
-                    x={x(i) - Math.max(1, step * 0.62) / 2}
-                    y={panelH.volume - barH}
-                    width={Math.max(1, step * 0.62)}
-                    height={barH}
-                    fill={isUp ? C_BULL : C_BEAR}
-                    opacity={hover === i ? 0.85 : 0.3}
-                  />
-                );
-              })}
-              <polyline
-                points={pts(volMa, volGeo)}
-                fill="none"
-                stroke={C_AMBER}
-                strokeWidth={1.8}
-                strokeOpacity={0.95}
-                strokeLinejoin="round"
-              />
-            </g>
-            {volGeo.grid.map((g, k) => (
-              <text
-                key={`vl-${k}`}
-                x={padL - 6}
-                y={volGeo.y(g) + 3.5}
-                fontSize={8}
-                fill={C_TEXT_MUTED}
-                textAnchor="end"
-                style={{ fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}
+            <div className="text-center px-4">
+              <p className="text-xs font-semibold text-gold/90 mb-1">
+                Unlock full indicators
+              </p>
+              <p className="text-[10px] text-fg/70 mb-3">
+                {unlockCost} BVcredit / symbol (24h access)
+              </p>
+              <button
+                type="button"
+                className="flex items-center gap-1.5 rounded-xl border border-gold/50 bg-gold/10 px-3 py-2 text-[11px] font-semibold text-gold hover:bg-gold/20 transition-colors pointer-events-auto"
+                onClick={() => {
+                  const { setSymbol } = useTerminalState();
+                  // Navigate to wallet to fund analysis credits
+                  window.location.href = "/members/wallet";
+                }}
               >
-                {formatCompact(g)}
-              </text>
-            ))}
-            {/* Right-aligned current value pill */}
-            {valuePill(C_AMBER, "VOL", formatCompact(shownVol), 10)}
-            {hover !== null && hover < n && (
-              <line
-                x1={x(hover)}
-                x2={x(hover)}
-                y1={0}
-                y2={panelH.volume}
-                stroke="rgba(255,255,255,0.15)"
-                strokeDasharray="2 4"
-                strokeWidth={0.5}
-                pointerEvents="none"
-              />
-            )}
-          </svg>
-          <rect x={padL} y={panelH.volume} width={plotW} height={1} fill={C_DIVIDER} />
-        </>
-      )}
-
-      {/* ===================== PANEL 2: RSI (14) ===================== */}
-      {expanded.rsi && (
-        <>
-          <div className="flex items-center justify-between gap-2 px-2 py-1 bg-white/[0.02] border-b border-white/[0.03]">
-            <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">RSI (14)</span>
-            <div className="inline-flex items-center gap-1">
-              <span className="h-1 w-3 rounded" style={{ backgroundColor: C_EMERALD }} aria-hidden="true" />
-              <span className="text-[8px] font-mono tabular-nums text-fg/90">{shownRsi.toFixed(1)}</span>
+                <span>Unlock Indicators ({unlockCost} BVcredit)</span>
+              </button>
             </div>
           </div>
-          <svg
-            viewBox={`0 0 ${W} ${panelH.rsi}`}
-            className="w-full touch-none select-none"
-            role="img"
-            aria-label="RSI 14 indicator with overbought/oversold levels"
-          >
-            <defs>
-              <clipPath id="bv-rsi-clip">
-                <rect x={padL} y={0} width={plotW} height={panelH.rsi} />
-              </clipPath>
-            </defs>
-            {/* Shaded overbought/oversold bands (30-70) */}
-            <rect
-              x={padL}
-              y={rsiGeo.y(70)}
-              width={plotW}
-              height={rsiGeo.y(30) - rsiGeo.y(70)}
-              fill={C_BEAR}
-              opacity={0.06}
-            />
-            <rect
-              x={padL}
-              y={rsiGeo.y(30)}
-              width={plotW}
-              height={rsiGeo.y(70) - rsiGeo.y(30)}
-              fill={C_BULL}
-              opacity={0.06}
-            />
-            {/* Reference levels: 70, 50, 30 */}
-            {[
-              { v: 70, label: "70", color: C_BEAR },
-              { v: 50, label: "50", color: C_TEXT_MUTED },
-              { v: 30, label: "30", color: C_BULL },
-            ].map((lvl) => {
-              const yy = rsiGeo.y(lvl.v);
-              return (
-                <g key={lvl.v}>
-                  <line
-                    x1={padL}
-                    x2={padL + plotW}
-                    y1={yy}
-                    y2={yy}
-                    stroke={lvl.color}
-                    strokeWidth={1}
-                    strokeOpacity={0.5}
-                    strokeDasharray="4 4"
-                  />
-                  <text
-                    x={padL + plotW + 7}
-                    y={yy + 3.5}
-                    fontSize={8}
-                    fill={lvl.color}
-                    style={{ fontFamily: "var(--font-mono)" }}
-                  >
-                    {lvl.label}
-                  </text>
-                </g>
-              );
-            })}
-            <g clipPath="url(#bv-rsi-clip)">
-              <polyline
-                points={pts(rsiSeries, rsiGeo)}
-                fill="none"
-                stroke={C_EMERALD}
-                strokeWidth={2}
-                strokeOpacity={0.95}
-                strokeLinejoin="round"
-              />
-            </g>
-            {rsiGeo.grid.map((g, k) => (
-              <text
-                key={`rl-${k}`}
-                x={padL - 6}
-                y={rsiGeo.y(g) + 3.5}
-                fontSize={8}
-                fill={C_TEXT_MUTED}
-                textAnchor="end"
-                style={{ fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}
-              >
-                {g.toFixed(0)}
-              </text>
-            ))}
-            {/* Right-aligned current value pill */}
-            {valuePill(C_EMERALD, "RSI", shownRsi.toFixed(1), 10)}
-            {hover !== null && hover < n && (
-              <line
-                x1={x(hover)}
-                x2={x(hover)}
-                y1={0}
-                y2={panelH.rsi}
-                stroke="rgba(255,255,255,0.15)"
-                strokeDasharray="2 4"
-                strokeWidth={0.5}
-                pointerEvents="none"
-              />
-            )}
-          </svg>
-          <rect x={padL} y={panelH.rsi} width={plotW} height={1} fill={C_DIVIDER} />
-        </>
-      )}
-
-      {/* ===================== PANEL 3: MACD (12,26,9) ===================== */}
-      {expanded.macd && (
-        <>
-          <div className="flex items-center justify-between gap-2 px-2 py-1 bg-white/[0.02] border-b border-white/[0.03]">
-            <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">MACD (12,26,9)</span>
-            <div className="inline-flex items-center gap-1">
-              <span className="h-1 w-3 rounded" style={{ backgroundColor: C_VIOLET }} aria-hidden="true" />
-              <span className="text-[8px] font-mono tabular-nums text-fg/90">{shownMacd.toFixed(4)} / {shownSignal.toFixed(4)}</span>
-            </div>
+          {/* Panels rendered underneath, blurred */}
+          <div className="filter blur-[8px] opacity-50 pointer-events-none">
+            {renderPanels(false)}
           </div>
-          <svg
-            viewBox={`0 0 ${W} ${panelH.macd}`}
-            className="w-full touch-none select-none"
-            role="img"
-            aria-label="MACD 12,26,9 indicator with signal line and histogram"
-          >
-            <defs>
-              <clipPath id="bv-macd-clip">
-                <rect x={padL} y={0} width={plotW} height={panelH.macd} />
-              </clipPath>
-            </defs>
-            {/* Zero baseline — prominent */}
-            <line
-              x1={padL}
-              x2={padL + plotW}
-              y1={macdGeo.y(0)}
-              y2={macdGeo.y(0)}
-              stroke="rgba(255,255,255,0.2)"
-              strokeWidth={1}
-              strokeDasharray="4 4"
-            />
-            <g clipPath="url(#bv-macd-clip)">
-              {candles.map((_c, i) => {
-                const hVal = macdRes.hist[i];
-                if (hVal == null || !Number.isFinite(hVal)) return null;
-                const y0 = macdGeo.y(0);
-                const y1 = macdGeo.y(hVal);
-                const barH = Math.abs(y1 - y0);
-                return (
-                  <rect
-                    key={`macdh-${i}`}
-                    x={x(i) - Math.max(1, step * 0.62) / 2}
-                    y={hVal >= 0 ? y1 : y0}
-                    width={Math.max(1, step * 0.62)}
-                    height={barH}
-                    fill={hVal >= 0 ? C_BULL : C_BEAR}
-                    opacity={hover === i ? 0.85 : 0.5}
-                  />
-                );
-              })}
-              <polyline
-                points={pts(macdRes.macd, macdGeo)}
-                fill="none"
-                stroke={C_BULL}
-                strokeWidth={2}
-                strokeOpacity={0.95}
-                strokeLinejoin="round"
-              />
-              <polyline
-                points={pts(macdRes.signal, macdGeo)}
-                fill="none"
-                stroke={C_AMBER}
-                strokeWidth={2}
-                strokeOpacity={0.9}
-                strokeLinejoin="round"
-              />
-            </g>
-            {hover !== null && hover < n && (
-              <line
-                x1={x(hover)}
-                x2={x(hover)}
-                y1={0}
-                y2={panelH.macd}
-                stroke="rgba(255,255,255,0.15)"
-                strokeDasharray="2 4"
-                strokeWidth={0.5}
-                pointerEvents="none"
-              />
-            )}
-          </svg>
-          <rect x={padL} y={panelH.macd} width={plotW} height={1} fill={C_DIVIDER} />
-        </>
+        </div>
       )}
 
-      {/* ===================== PANEL 4: ATR (14) ===================== */}
-      {expanded.atr && (
-        <>
-          <div className="flex items-center justify-between gap-2 px-2 py-1 bg-white/[0.02] border-b border-white/[0.03]">
-            <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">ATR (14)</span>
-            <div className="inline-flex items-center gap-1">
-              <span className="h-1 w-3 rounded" style={{ backgroundColor: C_VIOLET }} aria-hidden="true" />
-              <span className="text-[8px] font-mono tabular-nums text-fg/90">{formatPrice(shownAtr, decimals, prefix)}</span>
-            </div>
+      {/* Unlocked state — full panels + status badge */}
+      {!isLocked && (
+        <div className="relative">
+          {/* Status badge */}
+          <div className="flex items-center justify-between px-2 py-1.5 bg-mint/10 border border-mint/20 rounded-lg mb-2">
+            <span className="flex items-center gap-1.5 text-[10px] font-semibold text-mint">
+              <span className="h-2 w-2 rounded-full bg-mint animate-pulse" />
+              Unlocked · 24h access
+            </span>
+            {unlockedState.active && (
+              <span className="text-[9px] text-fg/60 font-mono">
+                {remainingHours > 0 ? remainingDisplay : `${remainingMinutes}m`} remaining
+              </span>
+            )}
           </div>
-          <svg
-            viewBox={`0 0 ${W} ${panelH.atr}`}
-            className="w-full touch-none select-none"
-            role="img"
-            aria-label="ATR 14 volatility indicator"
-          >
-            <defs>
-              <clipPath id="bv-atr-clip">
-                <rect x={padL} y={0} width={plotW} height={panelH.atr} />
-              </clipPath>
-            </defs>
-            <g clipPath="url(#bv-atr-clip)">
-              <polyline
-                points={pts(atrSeries, atrGeo)}
-                fill="none"
-                stroke={C_VIOLET}
-                strokeWidth={2}
-                strokeOpacity={0.95}
-                strokeLinejoin="round"
-              />
-            </g>
-            {atrGeo.grid.map((g, k) => (
-              <text
-                key={`al-${k}`}
-                x={padL - 6}
-                y={atrGeo.y(g) + 3.5}
-                fontSize={8}
-                fill={C_TEXT_MUTED}
-                textAnchor="end"
-                style={{ fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}
-              >
-                {formatPrice(g, decimals, prefix)}
-              </text>
-            ))}
-            {/* Right-aligned current value pill */}
-            {valuePill(C_VIOLET, "ATR", formatPrice(shownAtr, decimals, prefix), 10)}
-            {hover !== null && hover < n && (
-              <line
-                x1={x(hover)}
-                x2={x(hover)}
-                y1={0}
-                y2={panelH.atr}
-                stroke="rgba(255,255,255,0.15)"
-                strokeDasharray="2 4"
-                strokeWidth={0.5}
-                pointerEvents="none"
-              />
-            )}
-          </svg>
-        </>
+          {renderPanels(true)}
+        </div>
       )}
-
-      {/* ===================== SHARED X-AXIS (date labels at very bottom) ===================== */}
-      <div className="flex items-center justify-between gap-2 px-2 py-1 bg-white/[0.02] border-t border-white/[0.03]">
-        <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">TIME</span>
-        <span className="text-[9px] text-muted font-mono">{isIntraday ? "Intraday" : "Daily"}</span>
-      </div>
-      <svg
-        viewBox={`0 0 ${W} 26`}
-        className="w-full touch-none select-none"
-        role="img"
-        aria-label="Shared time axis"
-      >
-        {timeLabels.map((t) => (
-          <text
-            key={`t-${t.idx}`}
-            x={x(t.idx)}
-            y={20}
-            textAnchor="middle"
-            fontSize={9}
-            fill="#7d8895"
-            style={{ fontFamily: "var(--font-mono)" }}
-          >
-            {t.label}
-          </text>
-        ))}
-      </svg>
     </div>
   );
+
+  function renderPanels(active: boolean) {
+    return (
+      <>
+        {/* ===================== PANEL 1: VOLUME (compact, max 60px) ===================== */}
+        {expanded.volume && (
+          <>
+            <div className="flex items-center justify-between gap-2 px-2 py-1 bg-white/[0.02] border-b border-white/[0.03]">
+              <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">VOLUME (20 MA)</span>
+              <div className="inline-flex items-center gap-1">
+                <span className="h-1 w-3 rounded" style={{ backgroundColor: C_AMBER }} aria-hidden="true" />
+                <span className="text-[8px] font-mono tabular-nums text-fg/90">{formatCompact(shownVol)}</span>
+              </div>
+            </div>
+            <svg
+              viewBox={`0 0 ${W} ${panelH.volume}`}
+              className="w-full touch-none select-none"
+              role="img"
+              aria-label="Volume histogram with 20-period moving average"
+            >
+              <defs>
+                <clipPath id="bv-vol-clip">
+                  <rect x={padL} y={0} width={plotW} height={panelH.volume} />
+                </clipPath>
+              </defs>
+              {volGeo.grid.map((g) => (
+                <line
+                  key={`vg-${g}`}
+                  x1={padL}
+                  x2={padL + plotW}
+                  y1={volGeo.y(g)}
+                  y2={volGeo.y(g)}
+                  stroke={C_GRID}
+                  strokeWidth={0.5}
+                  strokeDasharray="2 4"
+                />
+              ))}
+              <g clipPath="url(#bv-vol-clip)">
+                {candles.map((c, i) => {
+                  const isUp = c.close >= c.open;
+                  const barH = Math.max(1, (c.volume / volScaleMax) * panelH.volume);
+                  return (
+                    <rect
+                      key={`vol-${c.time}`}
+                      x={x(i) - Math.max(1, step * 0.62) / 2}
+                      y={panelH.volume - barH}
+                      width={Math.max(1, step * 0.62)}
+                      height={barH}
+                      fill={isUp ? C_BULL : C_BEAR}
+                      opacity={hover === i ? 0.85 : 0.3}
+                    />
+                  );
+                })}
+                <polyline
+                  points={pts(volMa, volGeo)}
+                  fill="none"
+                  stroke={C_AMBER}
+                  strokeWidth={1.8}
+                  strokeOpacity={0.95}
+                  strokeLinejoin="round"
+                />
+              </g>
+              {volGeo.grid.map((g, k) => (
+                <text
+                  key={`vl-${k}`}
+                  x={padL - 6}
+                  y={volGeo.y(g) + 3.5}
+                  fontSize={8}
+                  fill={C_TEXT_MUTED}
+                  textAnchor="end"
+                  style={{ fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}
+                >
+                  {formatCompact(g)}
+                </text>
+              ))}
+              {/* Right-aligned current value pill */}
+              {valuePill(C_AMBER, "VOL", formatCompact(shownVol), 10)}
+              {hover !== null && hover < n && (
+                <line
+                  x1={x(hover)}
+                  x2={x(hover)}
+                  y1={0}
+                  y2={panelH.volume}
+                  stroke="rgba(255,255,255,0.15)"
+                  strokeDasharray="2 4"
+                  strokeWidth={0.5}
+                  pointerEvents="none"
+                />
+              )}
+            </svg>
+            <rect x={padL} y={panelH.volume} width={plotW} height={1} fill={C_DIVIDER} />
+          </>
+        )}
+
+        {/* ===================== PANEL 2: RSI (14) ===================== */}
+        {expanded.rsi && (
+          <>
+            <div className="flex items-center justify-between gap-2 px-2 py-1 bg-white/[0.02] border-b border-white/[0.03]">
+              <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">RSI (14)</span>
+              <div className="inline-flex items-center gap-1">
+                <span className="h-1 w-3 rounded" style={{ backgroundColor: C_EMERALD }} aria-hidden="true" />
+                <span className="text-[8px] font-mono tabular-nums text-fg/90">{shownRsi.toFixed(1)}</span>
+              </div>
+            </div>
+            <svg
+              viewBox={`0 0 ${W} ${panelH.rsi}`}
+              className="w-full touch-none select-none"
+              role="img"
+              aria-label="RSI 14 indicator with overbought/oversold levels"
+            >
+              <defs>
+                <clipPath id="bv-rsi-clip">
+                  <rect x={padL} y={0} width={plotW} height={panelH.rsi} />
+                </clipPath>
+              </defs>
+              {/* Shaded overbought/oversold bands (30-70) */}
+              <rect
+                x={padL}
+                y={rsiGeoFixed.y(70)}
+                width={plotW}
+                height={rsiGeoFixed.y(30) - rsiGeoFixed.y(70)}
+                fill={C_BEAR}
+                opacity={0.06}
+              />
+              <rect
+                x={padL}
+                y={rsiGeoFixed.y(30)}
+                width={plotW}
+                height={rsiGeoFixed.y(70) - rsiGeoFixed.y(30)}
+                fill={C_BULL}
+                opacity={0.06}
+              />
+              {/* Reference levels: 70, 50, 30 */}
+              {[
+                { v: 70, label: "70", color: C_BEAR },
+                { v: 50, label: "50", color: C_TEXT_MUTED },
+                { v: 30, label: "30", color: C_BULL },
+              ].map((lvl) => {
+                const yy = rsiGeoFixed.y(lvl.v);
+                return (
+                  <g key={lvl.v}>
+                    <line
+                      x1={padL}
+                      x2={padL + plotW}
+                      y1={yy}
+                      y2={yy}
+                      stroke={lvl.color}
+                      strokeWidth={1}
+                      strokeOpacity={0.5}
+                      strokeDasharray="4 4"
+                    />
+                    <text
+                      x={padL + plotW + 7}
+                      y={yy + 3.5}
+                      fontSize={8}
+                      fill={lvl.color}
+                      style={{ fontFamily: "var(--font-mono)" }}
+                    >
+                      {lvl.label}
+                    </text>
+                  </g>
+                );
+              })}
+              <g clipPath="url(#bv-rsi-clip)">
+                <polyline
+                  points={pts(rsiSeries, rsiGeoFixed)}
+                  fill="none"
+                  stroke={C_EMERALD}
+                  strokeWidth={2}
+                  strokeOpacity={0.95}
+                  strokeLinejoin="round"
+                />
+              </g>
+              {rsiGeoFixed.grid.map((g, k) => (
+                <text
+                  key={`rl-${k}`}
+                  x={padL - 6}
+                  y={rsiGeoFixed.y(g) + 3.5}
+                  fontSize={8}
+                  fill={C_TEXT_MUTED}
+                  textAnchor="end"
+                  style={{ fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}
+                >
+                  {g.toFixed(0)}
+                </text>
+              ))}
+              {/* Right-aligned current value pill */}
+              {valuePill(C_EMERALD, "RSI", shownRsi.toFixed(1), 10)}
+              {hover !== null && hover < n && (
+                <line
+                  x1={x(hover)}
+                  x2={x(hover)}
+                  y1={0}
+                  y2={panelH.rsi}
+                  stroke="rgba(255,255,255,0.15)"
+                  strokeDasharray="2 4"
+                  strokeWidth={0.5}
+                  pointerEvents="none"
+                />
+              )}
+            </svg>
+            <rect x={padL} y={panelH.rsi} width={plotW} height={1} fill={C_DIVIDER} />
+          </>
+        )}
+
+        {/* ===================== PANEL 3: MACD (12,26,9) ===================== */}
+        {expanded.macd && (
+          <>
+            <div className="flex items-center justify-between gap-2 px-2 py-1 bg-white/[0.02] border-b border-white/[0.03]">
+              <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">MACD (12,26,9)</span>
+              <div className="inline-flex items-center gap-1">
+                <span className="h-1 w-3 rounded" style={{ backgroundColor: C_VIOLET }} aria-hidden="true" />
+                <span className="text-[8px] font-mono tabular-nums text-fg/90">{shownMacd.toFixed(4)} / {shownSignal.toFixed(4)}</span>
+              </div>
+            </div>
+            <svg
+              viewBox={`0 0 ${W} ${panelH.macd}`}
+              className="w-full touch-none select-none"
+              role="img"
+              aria-label="MACD 12,26,9 indicator with signal line and histogram"
+            >
+              <defs>
+                <clipPath id="bv-macd-clip">
+                  <rect x={padL} y={0} width={plotW} height={panelH.macd} />
+                </clipPath>
+              </defs>
+              {/* Zero baseline — prominent */}
+              <line
+                x1={padL}
+                x2={padL + plotW}
+                y1={macdGeo.y(0)}
+                y2={macdGeo.y(0)}
+                stroke="rgba(255,255,255,0.2)"
+                strokeWidth={1}
+                strokeDasharray="4 4"
+              />
+              <g clipPath="url(#bv-macd-clip)">
+                {candles.map((_c, i) => {
+                  const hVal = macdRes.hist[i];
+                  if (hVal == null || !Number.isFinite(hVal)) return null;
+                  const y0 = macdGeo.y(0);
+                  const y1 = macdGeo.y(hVal);
+                  const barH = Math.abs(y1 - y0);
+                  return (
+                    <rect
+                      key={`macdh-${i}`}
+                      x={x(i) - Math.max(1, step * 0.62) / 2}
+                      y={hVal >= 0 ? y1 : y0}
+                      width={Math.max(1, step * 0.62)}
+                      height={barH}
+                      fill={hVal >= 0 ? C_BULL : C_BEAR}
+                      opacity={hover === i ? 0.85 : 0.5}
+                    />
+                  );
+                })}
+                <polyline
+                  points={pts(macdRes.macd, macdGeo)}
+                  fill="none"
+                  stroke={C_BULL}
+                  strokeWidth={2}
+                  strokeOpacity={0.95}
+                  strokeLinejoin="round"
+                />
+                <polyline
+                  points={pts(macdRes.signal, macdGeo)}
+                  fill="none"
+                  stroke={C_AMBER}
+                  strokeWidth={2}
+                  strokeOpacity={0.9}
+                  strokeLinejoin="round"
+                />
+              </g>
+              {hover !== null && hover < n && (
+                <line
+                  x1={x(hover)}
+                  x2={x(hover)}
+                  y1={0}
+                  y2={panelH.macd}
+                  stroke="rgba(255,255,255,0.15)"
+                  strokeDasharray="2 4"
+                  strokeWidth={0.5}
+                  pointerEvents="none"
+                />
+              )}
+            </svg>
+            <rect x={padL} y={panelH.macd} width={plotW} height={1} fill={C_DIVIDER} />
+          </>
+        )}
+
+        {/* ===================== PANEL 4: ATR (14) ===================== */}
+        {expanded.atr && (
+          <>
+            <div className="flex items-center justify-between gap-2 px-2 py-1 bg-white/[0.02] border-b border-white/[0.03]">
+              <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">ATR (14)</span>
+              <div className="inline-flex items-center gap-1">
+                <span className="h-1 w-3 rounded" style={{ backgroundColor: C_VIOLET }} aria-hidden="true" />
+                <span className="text-[8px] font-mono tabular-nums text-fg/90">{formatPrice(shownAtr, decimals, prefix)}</span>
+              </div>
+            </div>
+            <svg
+              viewBox={`0 0 ${W} ${panelH.atr}`}
+              className="w-full touch-none select-none"
+              role="img"
+              aria-label="ATR 14 volatility indicator"
+            >
+              <defs>
+                <clipPath id="bv-atr-clip">
+                  <rect x={padL} y={0} width={plotW} height={panelH.atr} />
+                </clipPath>
+              </defs>
+              <g clipPath="url(#bv-atr-clip)">
+                <polyline
+                  points={pts(atrSeries, atrGeo)}
+                  fill="none"
+                  stroke={C_VIOLET}
+                  strokeWidth={2}
+                  strokeOpacity={0.95}
+                  strokeLinejoin="round"
+                />
+              </g>
+              {atrGeo.grid.map((g, k) => (
+                <text
+                  key={`al-${k}`}
+                  x={padL - 6}
+                  y={atrGeo.y(g) + 3.5}
+                  fontSize={8}
+                  fill={C_TEXT_MUTED}
+                  textAnchor="end"
+                  style={{ fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}
+                >
+                  {formatPrice(g, decimals, prefix)}
+                </text>
+              ))}
+              {/* Right-aligned current value pill */}
+              {valuePill(C_VIOLET, "ATR", formatPrice(shownAtr, decimals, prefix), 10)}
+              {hover !== null && hover < n && (
+                <line
+                  x1={x(hover)}
+                  x2={x(hover)}
+                  y1={0}
+                  y2={panelH.atr}
+                  stroke="rgba(255,255,255,0.15)"
+                  strokeDasharray="2 4"
+                  strokeWidth={0.5}
+                  pointerEvents="none"
+                />
+              )}
+            </svg>
+          </>
+        )}
+
+        {/* ===================== SHARED X-AXIS (date labels at very bottom) ===================== */}
+        <div className="flex items-center justify-between gap-2 px-2 py-1 bg-white/[0.02] border-t border-white/[0.03]">
+          <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">TIME</span>
+          <span className="text-[9px] text-muted font-mono">{isIntraday ? "Intraday" : "Daily"}</span>
+        </div>
+        <svg
+          viewBox={`0 0 ${W} 26`}
+          className="w-full touch-none select-none"
+          role="img"
+          aria-label="Shared time axis"
+        >
+          {timeLabels.map((t) => (
+            <text
+              key={`t-${t.idx}`}
+              x={x(t.idx)}
+              y={20}
+              textAnchor="middle"
+              fontSize={9}
+              fill="#7d8895"
+              style={{ fontFamily: "var(--font-mono)" }}
+            >
+              {t.label}
+            </text>
+          ))}
+        </svg>
+      </>
+    );
+  }
 }

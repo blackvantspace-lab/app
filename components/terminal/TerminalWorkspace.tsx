@@ -311,36 +311,24 @@ export function TerminalWorkspace({
   const liveQuote = liveQuotes.find((q) => q.symbol === symbol);
   const up = (liveQuote?.changePct ?? 0) >= 0;
 
-  /** Locked preview breakdown rows. Free rows (MA 20/MA 50) read live values
-      from the chart overlays (EMA 20/50) that ship with the preview; paid
-      rows (RSI, MACD, Volume vs Avg, ATR) stay ghosted until unlocked. */
-  const preview = analysis && isAnalysisPreview(analysis) ? analysis : null;
-  const unlockCost = preview?.unlockCost ?? 5;
-  const lastCandle = analysis?.candles[analysis?.candles.length - 1];
-  const lastEma20 = analysis?.overlays?.ema20[analysis?.overlays?.ema20.length - 1];
-  const lastEma50 = analysis?.overlays?.ema50[analysis?.overlays?.ema50.length - 1];
-  const decimals = analysis?.decimals ?? 0;
-  const prefix = analysis?.prefix ?? "";
-  const fmtPrice = (v: number | null | undefined) => (v == null ? "—" : formatPrice(v, decimals, prefix));
-  const INDICATOR_ROWS = [
-    { label: "RSI (14)", locked: true },
-    { label: "MACD (12,26,9)", locked: true },
-    { label: "MACD Signal", locked: true },
-    {
-      label: "MA 20",
-      locked: false,
-      value: fmtPrice(lastEma20),
-      tone: lastCandle && lastEma20 != null ? (lastCandle.close >= lastEma20 ? "text-bull" : "text-bear") : "text-muted",
-    },
-    {
-      label: "MA 50",
-      locked: false,
-      value: fmtPrice(lastEma50),
-      tone: lastCandle && lastEma50 != null ? (lastCandle.close >= lastEma50 ? "text-bull" : "text-bear") : "text-muted",
-    },
-    { label: "Volume vs Avg", locked: true },
-    { label: "ATR (14)", locked: true },
-  ];
+  /** Local analysis credit balance — synced after unlock without page reload. */
+  const [analysisCreditsLocal, setAnalysisCreditsLocal] = useState(analysisCredits);
+  const [unlockCostLocal, setUnlockCostLocal] = useState<number>(5);
+  const [unlockedAtLocal, setUnlockedAtLocal] = useState<number | undefined>(undefined);
+
+  // Sync analysis credits after an unlock. The reloadToken increment already
+  // re-fetches the analysis; here we deduct the unlock cost from the local
+  // balance so the top-bar badge reflects the spend immediately.
+  useEffect(() => {
+    if (analysis && isAnalysisPreview(analysis)) {
+      setUnlockCostLocal(analysis.unlockCost ?? 5);
+    }
+    if (analysis && !isAnalysisPreview(analysis)) {
+      // Full analysis received after unlock — deduct cost from local balance.
+      setAnalysisCreditsLocal((prev) => Math.max(0, prev - unlockCostLocal));
+      setUnlockedAtLocal(Date.now());
+    }
+  }, [analysis, reloadToken, unlockCostLocal]);
 
   // Global feed status derived from the same live quotes the ticker/heatmap
   // use (conservative: never reports a mode better than the worst feed in the
@@ -531,11 +519,11 @@ export function TerminalWorkspace({
                     </span>
                     <span
                       className="inline-flex items-center gap-1 rounded-full border border-mint/30 bg-mint/10 px-2.5 py-1.5 text-[10px] font-semibold text-mint hidden sm:inline-flex"
-                      aria-label={`BVsmart Analysis Wallet: ${analysisCredits.toFixed(2)} BVcredit`}
+                      aria-label={`BVsmart Analysis Wallet: ${analysisCreditsLocal.toFixed(2)} BVcredit`}
                       title="BVsmart Analysis Wallet balance (BVcredit) — pays for AI Analyst, screener export, saved analysis and terminal unlocks"
                     >
                       <span className="hidden md:inline">Analysis </span>
-                      <span>{analysisCredits.toFixed(0)} BVC</span>
+                      <span>{analysisCreditsLocal.toFixed(0)} BVC</span>
                     </span>
                     <Link
                       href="/members"
@@ -763,7 +751,7 @@ export function TerminalWorkspace({
               {/* Technical indicator panels — shown only when Full Indicators
                   entitlement is active (full analysis, not locked preview). All
                   panels share the same x-axis and crosshair with the main chart. */}
-              {!locked && (
+                              
                 <TerminalIndicatorPanels
                   candles={analysis.candles}
                   hover={chartHover}
@@ -775,51 +763,11 @@ export function TerminalWorkspace({
                   decimals={analysis.decimals}
                   prefix={analysis.prefix}
                   isMobile={isMobile}
+                  isLocked={locked}
+                  unlockCost={unlockCostLocal}
+                  unlockedAt={locked ? undefined : unlockedAtLocal}
                 />
-              )}
 
-              {/* Indicator Breakdown — PAYG-gated: free rows (MA 20/MA 50) show live
-                  values from the chart overlays; paid rows stay ghosted until unlocked. */}
-              {locked && (
-              <div className="mt-3 shrink-0 border-t border-line bg-panel/50">
-                <div className="divide-y divide-white/[0.03]">
-                  {INDICATOR_ROWS.map((row) => (
-                    <div key={row.label} className="flex items-center justify-between gap-3 px-4 py-2.5">
-                      <span className="text-xs text-muted">{row.label}</span>
-                      <div className="flex items-center gap-2">
-                        {row.locked ? (
-                          <>
-                            <span className="num text-xs font-semibold text-fg/40 select-none" aria-hidden="true">
-                              🔒  ***
-                            </span>
-                            <span
-                              className="text-[9px] font-semibold border border-white/10 bg-white/5 rounded px-1.5 py-0.5"
-                              title="Unlock this indicator with BVcredit"
-                            >
-                              Locked
-                            </span>
-                          </>
-                        ) : (
-                          <span className={cn("num text-xs font-semibold", row.tone)}>{row.value}</span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="px-4 pb-3 flex flex-wrap items-center gap-2 text-[10px]">
-                  <span className="rounded-full border border-gold/30 bg-gold/5 px-2 py-0.5 font-semibold text-gold">
-                    Unlock full indicators — 5 BVcredit / symbol (24h)
-                  </span>
-                  <Link
-                    href="/members/wallet"
-                    className="text-xs font-medium text-gold underline-offset-2 hover:underline"
-                    title="Transfer BVcredit to your Analysis Wallet"
-                  >
-                    Unlock Indicators (5 BVcredit)
-                  </Link>
-                </div>
-              </div>
-              )}
             </>
           )}
 
