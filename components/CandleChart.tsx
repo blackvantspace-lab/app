@@ -195,21 +195,21 @@ export function CandleChart({ candles, ema20, ema50, decimals, prefix = "", heig
         <g pointerEvents="none" style={{ userSelect: "none", pointerEvents: "none" }}>
           <image
             href="/brand/blackvant-emblem-circle.png"
-            x={padL + plotW / 2 - 70}
-            y={padT + priceH / 2 - 70}
-            width={140}
-            height={140}
-            opacity="0.08"
+            x={padL + plotW / 2 - 140}
+            y={padT + priceH / 2 - 140}
+            width={280}
+            height={280}
+            opacity="0.16"
             style={{ pointerEvents: "none", userSelect: "none" }}
           />
           <text
             x={padL + plotW / 2}
-            y={padT + priceH / 2 + 82}
+            y={padT + priceH / 2 + 160}
             textAnchor="middle"
-            fontSize={10}
+            fontSize={20}
             fontWeight={600}
-            letterSpacing="0.15em"
-            fill="rgba(255,255,255,0.06)"
+            letterSpacing="0.28em"
+            fill="rgba(255,255,255,0.16)"
             style={{ fontFamily: "var(--font-mono)", pointerEvents: "none", userSelect: "none" }}
           >
             BLACKVANT
