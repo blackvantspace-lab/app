@@ -33,7 +33,7 @@ export default async function WalletPage() {
     supabase.from("platform_settings").select("min_topup_usd").eq("id", 1).maybeSingle(),
   ]);
 
-  const minTopupUsd = Number(platformSettings?.min_topup_usd ?? 10);
+  const minTopupUsd = Number(platformSettings?.min_topup_usd ?? 1);
 
   const balances = new Map<string, number>();
   for (const w of wallets ?? []) balances.set(String(w.wallet_type), Number(w.balance_credits ?? 0));
@@ -49,7 +49,7 @@ export default async function WalletPage() {
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Wallet &amp; Transfers</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Manage your BVcredit wallets. <strong className="text-fg">1 USD = 100 BVcredit.</strong> Transfer between your
-          four wallets and request top-ups (minimum $10.00 USD = 1,000 BVcredit). No charges are made — top-up
+          four wallets and request top-ups (minimum $1.00 USD = 100 BVcredit). No charges are made — top-up
           orders are verified manually by an admin.
         </p>
         <div className="mt-4 max-w-2xl rounded-xl border border-amber-400/25 bg-amber-400/[0.05] px-4 py-3 text-xs leading-relaxed text-muted">

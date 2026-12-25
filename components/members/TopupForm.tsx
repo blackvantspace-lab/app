@@ -11,10 +11,12 @@ type TopupResponse = {
 };
 
 /**
- * Top-up request form. Minimum top-up: $10.00 USD = 1,000 BVcredit.
- * No charge is made — orders are verified manually by an admin.
+ * Top-up request form. Minimum top-up: $1.00 USD = 100 BVcredit.
+ * Crypto payments go through NOWPayments; network & payment processing fees are
+ * paid by the sender, so the platform receives exactly the requested net amount.
+ * Manual orders are verified by an admin — no charge is made yet.
  */
-export function TopupForm({ minUsd = 10 }: { minUsd?: number }) {
+export function TopupForm({ minUsd = 1 }: { minUsd?: number }) {
   const router = useRouter();
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<"crypto" | "manual">("manual");
@@ -23,6 +25,7 @@ export function TopupForm({ minUsd = 10 }: { minUsd?: number }) {
   const [message, setMessage] = useState<string | null>(null);
 
   const amountNum = Number(amount);
+  const minCredits = Math.round(minUsd * 100);
   const belowMinimum = amount.trim() !== "" && Number.isFinite(amountNum) && amountNum < minUsd;
 
   const submit = async (e: React.FormEvent) => {
@@ -35,7 +38,7 @@ export function TopupForm({ minUsd = 10 }: { minUsd?: number }) {
       return;
     }
     if (amountNum < minUsd) {
-      setError(`The minimum top-up is $${minUsd.toFixed(2)} USD (1,000 BVcredit).`);
+      setError(`The minimum top-up is $${minUsd.toFixed(2)} USD (${minCredits.toLocaleString()} BVcredit).`);
       return;
     }
 
@@ -95,9 +98,12 @@ export function TopupForm({ minUsd = 10 }: { minUsd?: number }) {
 
       {belowMinimum && (
         <p className="text-xs text-amber-200">
-          The minimum top-up is ${minUsd.toFixed(2)} USD (1,000 BVcredit).
+          The minimum top-up is ${minUsd.toFixed(2)} USD (${minCredits.toLocaleString()} BVcredit).
         </p>
       )}
+      <p className="text-[11px] leading-relaxed text-faint">
+        Minimum $1 USD (100 BVcredit). Network &amp; payment processing fees are paid by the sender.
+      </p>
       {error && (
         <p className="rounded-xl border border-bear/30 bg-bear/10 px-3 py-2 text-xs text-[#ff9aaa]">{error}</p>
       )}
@@ -113,8 +119,9 @@ export function TopupForm({ minUsd = 10 }: { minUsd?: number }) {
         {pending ? "Creating order…" : "Request top-up"}
       </button>
       <p className="text-[11px] leading-relaxed text-faint">
-        1 USD = 100 BVcredit. No charge is made yet — an admin verifies top-up orders manually. BVcredit is
-        internal usage credit and is non-withdrawable from this wallet.
+        1 USD = 100 BVcredit. Crypto payments are made via NOWPayments (fees paid by the sender); manual
+        orders are verified by an admin and no charge is made yet. BVcredit is internal usage credit and is
+        non-withdrawable from this wallet.
       </p>
     </form>
   );
