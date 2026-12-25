@@ -36,8 +36,8 @@ const WITHDRAWABLE_WALLETS: WalletType[] = ["bonus", "trading"];
  * Calls POST /api/wallet/transfer (atomic server-side RPC).
  *
  * Directional rules (enforced server-side):
- * - Allowed: bonus -> main / analisis / plugin
- * - Allowed: trading -> main / analisis / plugin
+ * - Allowed: bonus -> main / analisis / plugin / trading
+ * - Allowed: trading -> main / analisis / plugin / bonus
  * - Blocked: main / analisis / plugin -> bonus (top-up/withdrawal abuse prevention)
  */
 export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
@@ -51,16 +51,18 @@ export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
   const [message, setMessage] = useState<string | null>(null);
   const [initialized, setInitialized] = useState(false);
 
-  // Initialize from URL search param (e.g. ?from=bonus) set by shortcut buttons.
+  // Initialize from URL search params (e.g. ?from=bonus&to=main) set by shortcut buttons.
   useEffect(() => {
     if (initialized) return;
-    const fromParam = searchParams.get("from");
+    const fromParam = searchParams.get("from") as WalletType | null;
+    const toParam = searchParams.get("to");
     if (fromParam === "bonus" || fromParam === "trading") {
       setFromWallet(fromParam);
-      setToWallet("main");
+      const toWalletType = (toParam === "bonus" || toParam === "main" || toParam === "analisis" || toParam === "plugin" ? toParam : "main") as WalletType;
+      setToWallet(toWalletType);
     } else if (fromParam === "main") {
       setFromWallet("main");
-      setToWallet("analisis");
+      setToWallet((toParam || "analisis") as WalletType);
     }
     setInitialized(true);
   }, [searchParams, initialized]);
@@ -76,18 +78,23 @@ export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
   const exceedsBalance = Number.isFinite(amountNum) && amountNum > fromBalance;
   const isWithdrawableSource = WITHDRAWABLE_WALLETS.includes(fromWallet);
 
-  // TO WALLET excludes the FROM wallet and always excludes bonus (no inbound transfers).
+  // TO WALLET: excludes the FROM wallet.
+  // Bonus Wallet can only be a destination when FROM is Trading Wallet
+  // (all other inbound transfers to bonus are blocked server-side).
   const availableToWallets = wallets.filter(
-    (w) => w.key !== fromWallet && w.key !== "bonus",
+    (w) => w.key !== fromWallet && (w.key !== "bonus" || fromWallet === "trading"),
   );
 
   // When switching FROM to a withdrawable wallet, default TO to Main.
+  // Also reset TO if it's no longer valid for the new FROM wallet.
   useEffect(() => {
     if (!initialized) return;
     if (isWithdrawableSource && toWallet !== "main") {
       setToWallet("main");
+    } else if (!isWithdrawableSource && !availableToWallets.some((w) => w.key === toWallet)) {
+      setToWallet(availableToWallets[0]?.key as WalletType ?? "analisis");
     }
-  }, [fromWallet, isWithdrawableSource, initialized, toWallet]);
+  }, [fromWallet, isWithdrawableSource, initialized, toWallet, availableToWallets]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -163,10 +170,14 @@ export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
                   onChange={(e) => {
                     const v = e.target.value as WalletType;
                     setFromWallet(v);
-                    if (isWithdrawableSource && v !== "bonus" && v !== "trading") {
-                      setToWallet("analisis");
-                    } else if (isWithdrawableSource) {
+                    if (v === "trading") {
                       setToWallet("main");
+                    } else if (v === "bonus") {
+                      setToWallet("main");
+                    } else if (v === "main") {
+                      setToWallet("analisis");
+                    } else if (!availableToWallets.some((w) => w.key === toWallet)) {
+                      setToWallet(availableToWallets[0]?.key as WalletType ?? "main");
                     }
                   }}
                   className="box-border block w-full min-w-0 max-w-full rounded-xl border border-line-strong bg-white/[0.03] px-3 py-2 text-base text-fg outline-none transition focus:border-mint/50 focus:ring-2 focus:ring-mint/15 sm:text-xs"
@@ -205,11 +216,11 @@ export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
             </div>
           </div>
 
-          {/* Helper note for withdrawable sources */}
-          {isWithdrawableSource && (
+          {/* Helper note for withdrawable sources moving to Main Wallet */}
+          {isWithdrawableSource && toWallet === "main" && (
             <p className="text-[10px] text-faint bg-white/[0.02] rounded-lg p-3 mt-1">
-              Withdrawable funds moved to Main Wallet become internal usage credit and cannot be
-              withdrawn back.
+              Funds moved from a withdrawable wallet to Main Wallet become internal usage credit and
+              cannot be withdrawn back.
             </p>
           )}
 

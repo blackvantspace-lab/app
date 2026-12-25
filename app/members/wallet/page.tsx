@@ -91,11 +91,14 @@ export default async function WalletPage() {
               )}
               {wallet.key === "trading" && (
                 <>
-                  <Link href="/members/trading" className="mt-3 inline-flex text-xs font-semibold text-mint hover:text-white">
-                    Trading details →
-                  </Link>
-                  <Link href="#transfer-bvcredit?from=trading" className="mt-1.5 inline-flex text-[10px] font-semibold text-amber-200 hover:text-white underline underline-offset-2">
+                  <Link href="#transfer-bvcredit?from=trading" className="mt-1 inline-flex text-[10px] font-semibold text-amber-200 hover:text-white underline underline-offset-2">
                     Transfer to Main →
+                  </Link>
+                  <Link href="#transfer-bvcredit?from=trading&to=bonus" className="mt-1.5 inline-flex text-[10px] font-semibold text-amber-200 hover:text-white underline underline-offset-2">
+                    Transfer to Bonus →
+                  </Link>
+                  <Link href="/members/trading" className="mt-1.5 inline-flex text-xs font-semibold text-mint hover:text-white">
+                    Trading details →
                   </Link>
                 </>
               )}
