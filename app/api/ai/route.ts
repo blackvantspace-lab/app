@@ -34,7 +34,7 @@ interface AiUsageParams {
   dataMode: string;
   /** Model that answered (success) or null when every tier failed. */
   model: string | null;
-  /** 'gemini' | 'groq' | 'deepseek' — server-side only, never sent to the client. */
+  /** 'groq' — server-side only, never sent to the client. */
   provider: string | null;
   failoverFrom: string | null;
   latencyMs: number | null;
@@ -82,12 +82,16 @@ export async function GET() {
 /**
  * POST /api/ai  { "message": "Analyse BTCUSD", "requestId": "<uuid, optional>" }
  *
- * Pay-as-you-go flow (members):
- *   1. Debit 5 BVcredit from the "analisis" wallet BEFORE the AI call
- *      (`debit_feature`, idempotent per request via `ai:<requestId>`).
- *   2. AI failure (any HTTP error, timeout, empty reply) → idempotent refund
+ * Pay-as-you-go flow (members) — Groq (openai/gpt-oss-120b) only:
+ *   1. Check BVsmart Analysis Wallet >= 5 BVcredit; if less → 402 + CTA
+ *      "Transfer from Main Wallet".
+ *   2. Debit 5 BVcredit BEFORE the AI call (`debit_feature`, idempotent per
+ *      request via `ai:<requestId>`).
+ *   3. AI failure (any HTTP error, timeout, empty reply) → idempotent refund
  *      via `credit_wallet` with key `refund:<requestId>`.
- *   3. Unconfigured deployments and anonymous visitors fall back to the
+ *   4. Log ai_usage: provider='groq', model, latency_ms, request_id,
+ *      ledger_id, status.
+ *   5. Unconfigured deployments and anonymous visitors fall back to the
  *      rules engine with a clear status — no AI call, no charge.
  */
 export async function POST(request: Request) {
@@ -222,8 +226,7 @@ export async function POST(request: Request) {
     .maybeSingle();
   const postDebitBalance = toInt(walletAfterDebit?.balance_credits, NaN);
 
-  // 3) The AI call itself — routed with server-side failover
-  //    (Gemini only for now; Groq temporarily disabled; lib/ai/router.ts).
+  // 3) The AI call itself — routed to Groq (lib/ai/router.ts).
   try {
     const result = await llmReply(message, bundle.context);
 

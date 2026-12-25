@@ -1,16 +1,18 @@
 /**
- * BlackVant AI model router — server-side routing across configured tiers
- * (Gemini only for now; Groq temporarily disabled, see lib/ai/provider.ts).
+ * BlackVant AI model router — server-side routing for the Groq tier
+ * (openai/gpt-oss-120b; see lib/ai/provider.ts).
  *
  * Failover rules:
- * - Tiers are tried in order. A tier that is in cooldown, or that fails with
- *   429 / 5xx / timeout / auth error, moves the request to the next tier.
- * - Failing providers are put into a short server-side cooldown (module-level
- *   cache, per function instance) so a rate-limited or broken provider is not
- *   spammed: 60s for 429 and other 4xx, 30s for 5xx/timeouts/network errors,
- *   5min for auth errors (401/403 — a bad key will not fix itself in 60s).
+ * - Groq is the single configured tier. If it fails with 429 / 5xx /
+ *   timeout / auth error, the request fails and the caller refunds the
+ *   BVcredit charge.
+ * - Failing providers are put into a short server-side cooldown
+ *   (module-level cache, per function instance) so a rate-limited or
+ *   broken provider is not spammed: 60s for 429 and other 4xx, 30s for
+ *   5xx/timeouts/network errors, 5min for auth errors (401/403 — a bad
+ *   key will not fix itself in 60s).
  * - A successful call clears that provider's cooldown.
- * - When every tier fails (or none is configured), an `AiRouterError` is
+ * - When the tier fails (or none is configured), an `AiRouterError` is
  *   thrown. Callers (app/api/ai/route.ts) use this to refund the BVcredit
  *   charge via the idempotent `refund:<requestId>` credit and record the
  *   attempt in ai_usage with status 'refunded'.
@@ -47,7 +49,7 @@ export class AiRouterError extends AiProviderError {
 /** Result of a successful routed chat completion, for ai_usage logging. */
 export interface AiRouterResult {
   text: string;
-  /** Provider that actually answered ('gemini' | 'groq' | 'deepseek'). */
+  /** Provider that actually answered ('groq'). */
   provider: AiProviderName;
   model: string;
   /** Tier tried immediately before the successful one, if any. */

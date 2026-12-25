@@ -69,7 +69,7 @@ function AnswerText({ text }: { text: string }) {
               if (line.startsWith("•") || /^[-*]\s/.test(line)) {
                 const body = line.replace(/^[•\-*]\s*/, "");
                 return (
-                  <p key={li} className="flex gap-2.5 text-sm leading-relaxed text-fg/85">
+                  <p key={li} className="flex gap-2.5 text-sm leading-relaxed text-fg">
                     <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-mint" />
                     <span>{renderInline(body, `${bi}-${li}`)}</span>
                   </p>
@@ -92,7 +92,7 @@ function AnswerText({ text }: { text: string }) {
               }
 
               return (
-                <p key={li} className="text-sm leading-relaxed text-fg/85">
+                <p key={li} className="text-sm leading-relaxed text-fg">
                   {renderInline(withoutHash, `${bi}-${li}`)}
                 </p>
               );
@@ -253,7 +253,7 @@ export function AiChat({
       </div>
 
       {configNotice && (
-        <div className="flex items-center justify-center gap-2 border-b border-line bg-white/[0.03] px-4 py-2 text-[11px] text-muted">
+        <div className="flex items-center justify-center gap-2 border-b border-line bg-white/[0.03] px-4 py-2 text-[11px] text-fg/90">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber" aria-hidden="true" />
           {configNotice}
         </div>
@@ -263,30 +263,30 @@ export function AiChat({
       <div ref={listRef} className="no-scrollbar max-h-[560px] min-h-[340px] space-y-4 overflow-y-auto p-4 sm:p-5" aria-live="polite">
         {messages.map((m) =>
           m.role === "user" ? (
-            <div key={m.id} className="animate-fade-in ml-auto w-fit max-w-[88%] break-words rounded-2xl rounded-br-md bg-mint px-4 py-2.5 text-sm font-medium text-ink [overflow-wrap:anywhere]">
+            <div key={m.id} className="animate-fade-in ml-auto w-fit max-w-[88%] break-words rounded-2xl rounded-bl-md bg-ink-2 border border-line px-4 py-2.5 text-sm font-medium text-white [overflow-wrap:anywhere]">
               {m.content}
             </div>
           ) : (
             <div
               key={m.id}
               className={cn(
-                "animate-fade-in max-w-[95%] break-words rounded-2xl rounded-bl-md border px-4 py-3.5 [overflow-wrap:anywhere] sm:max-w-[90%]",
-                m.error ? "border-bear/30 bg-bear/[0.07]" : "border-line bg-white/[0.025]",
+                "animate-fade-in max-w-[95%] break-words rounded-2xl rounded-br-md border px-4 py-3.5 [overflow-wrap:anywhere] sm:max-w-[90%]",
+                m.error ? "border-bear/30 bg-bear/[0.07]" : "border-line bg-panel",
               )}
             >
               <div className="mb-2 flex items-center gap-2">
                 <IconSparkles className="h-3.5 w-3.5 text-mint" />
-                <span className="text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">BVsmart AI</span>
+                <span className="text-[11px] font-semibold tracking-[0.14em] text-fg/90 uppercase">BVsmart AI</span>
                 {m.engine && (
-                  <span className="rounded-full border border-line px-2 py-0.5 text-[10px] text-faint">
+                  <span className="rounded-full border border-line px-2 py-0.5 text-[10px] text-muted">
                     {m.engine === "llm" ? "AI + engine data" : "Rules engine"}
                   </span>
                 )}
               </div>
               {m.insufficient ? (
                 <div className="space-y-3">
-                  <p className="text-sm leading-relaxed text-fg/85">{m.content}</p>
-                  <p className="text-xs text-faint">
+                  <p className="text-sm leading-relaxed text-fg">{m.content}</p>
+                  <p className="text-xs text-muted">
                     Message cost <span className="font-semibold text-fg">{m.insufficient.cost} BVcredit</span> · Wallet
                     balance <span className="font-semibold text-fg">{m.insufficient.balance} BVcredit</span>
                   </p>
@@ -302,7 +302,7 @@ export function AiChat({
                 <AnswerText text={m.content} />
               )}
               {m.notice && !m.insufficient && (
-                <p className="mt-2 border-t border-line pt-2 text-[11px] leading-relaxed text-faint">{m.notice}</p>
+                <p className="mt-2 border-t border-line pt-2 text-[11px] leading-relaxed text-muted">{m.notice}</p>
               )}
             </div>
           ),
@@ -310,7 +310,7 @@ export function AiChat({
 
         {loading && (
           <div className="animate-fade-in max-w-[80%] rounded-2xl rounded-bl-md border border-line bg-white/[0.025] px-4 py-3.5">
-            <div className="flex items-center gap-2 text-xs text-muted">
+            <div className="flex items-center gap-2 text-xs text-fg/90">
               <span className="flex gap-1" aria-hidden="true">
                 <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-mint [animation-delay:0ms]" />
                 <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-mint [animation-delay:150ms]" />
@@ -330,7 +330,7 @@ export function AiChat({
             type="button"
             disabled={loading}
             onClick={() => send(s)}
-            className="shrink-0 rounded-full border border-line bg-white/[0.02] px-3 py-1.5 text-xs text-muted transition-colors hover:border-mint/30 hover:text-mint disabled:cursor-not-allowed disabled:opacity-50"
+            className="shrink-0 rounded-full border border-line bg-white/[0.02] px-3 py-1.5 text-xs text-fg/90 transition-colors hover:border-mint/30 hover:text-mint disabled:cursor-not-allowed disabled:opacity-50"
           >
             {s}
           </button>
@@ -354,7 +354,7 @@ export function AiChat({
           disabled={loading}
           placeholder="Ask about any market — e.g. “Compare BTCUSD and ETHUSD”"
           aria-label="Message the AI analyst"
-          className="min-w-0 flex-1 rounded-xl border border-line bg-ink/80 px-4 py-3 text-sm text-fg placeholder:text-faint focus:border-mint/40 focus:outline-none disabled:opacity-60"
+          className="min-w-0 flex-1 rounded-xl border border-line bg-ink/80 px-4 py-3 text-sm text-fg placeholder:text-muted/90 focus:border-mint/40 focus:outline-none disabled:opacity-60"
         />
         <button
           type="submit"
