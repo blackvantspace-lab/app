@@ -7,6 +7,7 @@ import { SpotlightCard } from "@/components/ui/motion/SpotlightCard";
 import { TopupForm } from "@/components/members/TopupForm";
 import { TransferBetweenWallets } from "@/components/members/TransferBetweenWallets";
 import { BonusWithdrawalForm } from "@/components/members/BonusWithdrawalForm";
+import { P2PTransferForm } from "@/components/members/P2PTransferForm";
 
 export const metadata: Metadata = { title: "Wallet & Transfers" };
 
@@ -134,6 +135,8 @@ export default async function WalletPage() {
         bonusBalance={balances.get("bonus") ?? 0}
         withdrawals={withdrawals ?? []}
       />
+
+      <P2PTransferForm mainBalance={balance} />
 
       <div className="grid w-full max-w-full min-w-0 gap-6 lg:grid-cols-3">
         <SpotlightCard className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl border-mint/15 bg-gradient-to-b from-mint/[0.07] to-transparent p-4 sm:p-6 lg:col-span-1">

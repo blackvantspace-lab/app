@@ -7,14 +7,14 @@ import { DISCLAIMER_TEXT } from "@/lib/seo";
 
 export const metadata: Metadata = { title: "BVsmart Analysis" };
 
-export default async function MemberAnalisisPage() {
+export default async function MemberAnalysisPage() {
   const user = await requireUser();
   const supabase = await createClient();
   const { data: wallet } = await supabase
     .from("wallets")
     .select("balance_credits")
     .eq("user_id", user.id)
-    .eq("wallet_type", "analisis")
+    .eq("wallet_type", "analysis")
     .maybeSingle();
   const balance = Number(wallet?.balance_credits ?? 0);
 
