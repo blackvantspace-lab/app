@@ -116,6 +116,8 @@ export function TerminalWorkspace({
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
+  // View mode for indicator panels: "ai-pulse" (default HUD) or "classic"
+  const [viewMode, setViewMode] = useState<"ai-pulse" | "classic">("ai-pulse");
   // Shared crosshair hover index, synced between the main chart and all
   // indicator panels below it.
   const [chartHover, setChartHover] = useState<number | null>(null);
@@ -719,6 +721,25 @@ export function TerminalWorkspace({
                     </span>
                   )}
                   <DataModeBadge mode={analysis.dataMode} compact />
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode("ai-pulse")}
+                      aria-pressed={viewMode === "ai-pulse"}
+                      className={cn("flex items-center gap-1 px-2 py-1.5 rounded text-[9px] font-semibold transition-colors", viewMode === "ai-pulse" ? "bg-emerald/10 border border-emerald/20 text-emerald" : "bg-white/[0.02] text-muted hover:text-fg")}
+                    >
+                      <span className="h-1 w-1.5 rounded bg-current" />
+                      AI Pulse
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode("classic")}
+                      aria-pressed={viewMode === "classic"}
+                      className={cn("flex items-center gap-1 px-2 py-1.5 rounded text-[9px] font-semibold transition-colors", viewMode === "classic" ? "bg-white/[0.05] border border-white/[0.08] text-fg" : "bg-white/[0.02] text-muted hover:text-fg")}
+                    >
+                      Classic Charts
+                    </button>
+                  </div>
                   {analysisError && (
                     <button
                       type="button"
@@ -766,6 +787,7 @@ export function TerminalWorkspace({
                   isLocked={locked}
                   unlockCost={unlockCostLocal}
                   unlockedAt={locked ? undefined : unlockedAtLocal}
+                  viewMode={viewMode}
                 />
 
             </>
