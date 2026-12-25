@@ -25,6 +25,8 @@ import {
 import { useLiveQuotes } from "@/hooks/useLiveQuotes";
 import { useTerminalState } from "@/hooks/useTerminalState";
 import { summarizeDataModes } from "@/lib/market/public";
+import { getUnlockedSymbols } from "@/lib/monetization";
+import { createClient } from "@supabase/supabase-js";
 
 /** White-label feed cue words for the global data-status pill. */
 const FEED_CUE: Record<DataMode, string> = {
@@ -315,6 +317,27 @@ export function TerminalWorkspace({
 
   /** Local analysis credit balance — synced after unlock without page reload. */
   const [analysisCreditsLocal, setAnalysisCreditsLocal] = useState(analysisCredits);
+  const [unlockedSymbols, setUnlockedSymbols] = useState<Set<string>>(new Set());
+
+  // Fetch unlocked symbols for the current user so the wallet list can
+  // show per-symbol lock state without additional client-server round trips.
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setUnlockedSymbols(new Set());
+      return;
+    }
+    const supabase = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    );
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (!user) {
+        setUnlockedSymbols(new Set());
+        return;
+      }
+      getUnlockedSymbols(supabase, user.id).then(setUnlockedSymbols);
+    });
+  }, [isAuthenticated]);
   const [unlockCostLocal, setUnlockCostLocal] = useState<number>(5);
   const [unlockedAtLocal, setUnlockedAtLocal] = useState<number | undefined>(undefined);
 
@@ -832,7 +855,8 @@ export function TerminalWorkspace({
             analysisLoading={loadingAnalysis}
             analysisError={analysisError}
             isAuthenticated={isAuthenticated}
-            analysisCredits={analysisCredits}
+            analysisCredits={analysisCreditsLocal}
+            unlockedSymbols={unlockedSymbols}
             onUnlocked={handleUnlocked}
           />
         )}
@@ -859,7 +883,7 @@ export function TerminalWorkspace({
               quotes={liveQuotes}
               isAuthenticated={isAuthenticated}
               mainCredits={credits}
-              analysisCredits={analysisCredits}
+              analysisCredits={analysisCreditsLocal}
             />
           </aside>
         </div>

@@ -12,6 +12,8 @@ import { FormAlert } from "@/components/auth/AuthShell";
 import { TerminalRadar } from "./TerminalRadar";
 import { IconChart, IconBolt, IconChat, IconSparkles } from "@/components/Icons";
 import { unlockTerminalAnalysisAction, type UnlockState } from "@/lib/members/actions";
+import { getUnlockedSymbols } from "@/lib/monetization";
+import { createClient } from "@supabase/supabase-js";
 import dynamic from "next/dynamic";
 
 const TerminalExplainability = dynamic(
@@ -56,6 +58,8 @@ interface TerminalRightPanelProps {
   isAuthenticated: boolean;
   /** BVsmart Analysis Wallet balance (BVcredit) — gates the PAYG AI Chat tab. */
   analysisCredits?: number;
+  /** Set of unlocked symbol scope_keys for this user. */
+  unlockedSymbols?: Set<string>;
   /** Called after a successful unlock so the workspace refetches full data. */
   onUnlocked?: () => void;
 }
@@ -102,6 +106,7 @@ export function TerminalRightPanel({
   analysisError = null,
   isAuthenticated,
   analysisCredits = 0,
+  unlockedSymbols,
   onUnlocked,
 }: TerminalRightPanelProps) {
   const [activeTab, setActiveTab] = useState<RightPanelTab>("ai-analysis");
@@ -560,7 +565,7 @@ export function TerminalRightPanel({
                       <span className={cn("num text-[11px] font-medium", up ? "text-mint" : "text-bear")}>
                         {formatPct(item.changePct)}
                       </span>
-                      {!isAuthenticated || locked ? (
+                      {!isAuthenticated || !unlockedSymbols?.has(item.symbol) ? (
                         <span className="rounded-full border border-white/[0.08] bg-white/[0.02] px-1 py-0.5 text-[9px] text-faint">
                           Locked
                         </span>

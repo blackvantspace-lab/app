@@ -88,3 +88,17 @@ export async function hasAnyTerminalUnlock(
     .gt("expires_at", new Date().toISOString());
   return (count ?? 0) > 0;
 }
+
+/** Set of symbol scope_keys the user has an active terminal_unlock for. */
+export async function getUnlockedSymbols(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<Set<string>> {
+  const { data } = await supabase
+    .from("feature_unlocks")
+    .select("scope_key")
+    .eq("user_id", userId)
+    .eq("feature_key", "terminal_unlock")
+    .gt("expires_at", new Date().toISOString());
+  return new Set((data ?? []).map((row) => row.scope_key));
+}

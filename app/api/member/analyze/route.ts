@@ -6,6 +6,7 @@ import { normalizeTimeframeParam } from "@/lib/market/symbols";
 import {
   getAnalysisBalance,
   getFeatureCost,
+  getUnlockedSymbols,
   hasAnyTerminalUnlock,
   hasTerminalUnlock,
 } from "@/lib/monetization";
@@ -85,7 +86,8 @@ export async function GET(request: Request) {
   // ---------------- Radar feed (no symbol) ----------------
   if (!symbolParam) {
     const anyUnlock = userId ? await hasAnyTerminalUnlock(supabase, userId) : false;
-    const unlocked = canSeeBriefs || anyUnlock;
+    const unlockedSymbols = userId ? await getUnlockedSymbols(supabase, userId) : new Set<string>();
+    const unlocked = canSeeBriefs || unlockedSymbols.size > 0;
 
     if (!unlocked) {
       // Preview: price action only — no engine readings.
@@ -118,7 +120,7 @@ export async function GET(request: Request) {
       {
         timeframe: tf,
         updatedAt: Date.now(),
-        locked: false,
+        locked: unlockedSymbols.size === 0,
         analyses: analyses.map((a) => ({
           symbol: a.symbol,
           name: a.name,
@@ -127,7 +129,7 @@ export async function GET(request: Request) {
           changePct: a.changePct,
           decimals: a.decimals,
           prefix: a.prefix,
-          brief: a.brief,
+          ...(unlockedSymbols.has(a.symbol) ? { brief: a.brief } : {}),
         })),
       },
       { headers: NO_STORE },
