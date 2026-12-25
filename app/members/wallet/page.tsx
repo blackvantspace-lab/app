@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth/session";
 import { SpotlightCard } from "@/components/ui/motion/SpotlightCard";
 import { TopupForm } from "@/components/members/TopupForm";
 import { TransferBetweenWallets } from "@/components/members/TransferBetweenWallets";
+import { BonusWithdrawalForm } from "@/components/members/BonusWithdrawalForm";
 
 export const metadata: Metadata = { title: "Wallet & Transfers" };
 
@@ -13,26 +14,34 @@ const WALLET_DEFS = [
   { key: "main", name: "Main Wallet", note: "Top-ups, referral commissions and transfers. BVcredit is non-withdrawable." },
   { key: "analisis", name: "BVsmart Analysis Wallet", note: "Live PAYG BVcredit for AI Analyst, screener export and saved analysis." },
   { key: "plugin", name: "BVsmart Plug-in Wallet", note: "Early Access / Beta wallet for plug-in session activation, per-trade fees and profit-share bonuses." },
-  { key: "trading", name: "BVsmart Trading Wallet", note: "Early Access / Managed Pilot principal and profit-share PnL. The only wallet eligible for withdrawal requests." },
+  { key: "trading", name: "BVsmart Trading Wallet", note: "Early Access / Managed Pilot principal and profit-share PnL. Eligible for withdrawal requests, subject to manual admin approval." },
+  { key: "bonus", name: "Bonus Wallet", note: "Withdrawable referral commissions, profit-share bonuses and rewards. Eligible for withdrawal requests." },
 ] as const;
 
 export default async function WalletPage() {
   const user = await requireUser();
   const supabase = await createClient();
 
-  const [{ data: wallets }, { data: orders }, { data: platformSettings }] = await Promise.all([
-    supabase
-      .from("wallets")
-      .select("wallet_type, balance_credits, currency, updated_at")
-      .eq("user_id", user.id),
-    supabase
-      .from("topup_orders")
-      .select("id, usd_amount, amount_money, credits_amount, currency, credits, status, provider, method, created_at")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(10),
-    supabase.from("platform_settings").select("min_topup_usd").eq("id", 1).maybeSingle(),
-  ]);
+  const [{ data: wallets }, { data: orders }, { data: platformSettings }, { data: withdrawals }] =
+    await Promise.all([
+      supabase
+        .from("wallets")
+        .select("wallet_type, balance_credits, currency, updated_at")
+        .eq("user_id", user.id),
+      supabase
+        .from("topup_orders")
+        .select("id, usd_amount, amount_money, credits_amount, currency, credits, status, provider, method, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(10),
+      supabase.from("platform_settings").select("min_topup_usd").eq("id", 1).maybeSingle(),
+      supabase
+        .from("bonus_withdrawals")
+        .select("id, amount_credits, status, payout_method, payout_address, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(20),
+    ]);
 
   const minTopupUsd = Number(platformSettings?.min_topup_usd ?? 1);
 
@@ -50,21 +59,21 @@ export default async function WalletPage() {
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Wallet &amp; Transfers</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Manage your BVcredit wallets. <strong className="text-fg">1 USD = 100 BVcredit.</strong> Transfer between your
-          four wallets and request top-ups (minimum $1.00 USD = 100 BVcredit). Crypto top-ups are processed
+          five wallets and request top-ups (minimum $1.00 USD = 100 BVcredit). Crypto top-ups are processed
           automatically via NOWPayments (network &amp; processing fees paid by the sender).
         </p>
         <div className="mt-4 max-w-2xl rounded-xl border border-amber-400/25 bg-amber-400/[0.05] px-4 py-3 text-xs leading-relaxed text-muted">
           <span className="font-semibold text-fg">BVcredit is non-withdrawable.</span> BVcredit in your Main,
           Analysis and Plug-in wallets is internal usage credit and cannot be converted to cash or crypto. Only the{" "}
-          <span className="text-fg">BVsmart Trading Wallet</span> (Managed Pilot) supports withdrawal requests,
-          subject to manual admin approval.{" "}
+          <span className="text-fg">BVsmart Trading Wallet</span> and{" "}
+          <span className="text-fg">Bonus Wallet</span> are eligible for withdrawal requests, subject to manual admin approval.{" "}
           <Link href="/members/trading" className="font-medium text-mint hover:underline">
             Trading withdrawal details →
           </Link>
         </div>
       </div>
 
-      <div className="grid w-full max-w-full min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid w-full max-w-full min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {WALLET_DEFS.map((wallet) => {
           const bal = balances.get(wallet.key) ?? 0;
           return (
@@ -90,6 +99,11 @@ export default async function WalletPage() {
                   BVsmart Analysis →
                 </Link>
               )}
+              {wallet.key === "bonus" && (
+                <Link href="#bonus-withdrawal" className="mt-3 inline-flex text-xs font-semibold text-mint hover:text-white">
+                  Request withdrawal →
+                </Link>
+              )}
             </SpotlightCard>
           );
         })}
@@ -101,6 +115,11 @@ export default async function WalletPage() {
           name: w.name,
           balance: balances.get(w.key) ?? 0,
         }))}
+      />
+
+      <BonusWithdrawalForm
+        bonusBalance={balances.get("bonus") ?? 0}
+        withdrawals={withdrawals ?? []}
       />
 
       <div className="grid w-full max-w-full min-w-0 gap-6 lg:grid-cols-3">

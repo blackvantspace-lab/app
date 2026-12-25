@@ -9,7 +9,7 @@ type WalletDef = {
   balance: number;
 };
 
-type WalletType = "main" | "analisis" | "plugin" | "trading";
+type WalletType = "main" | "analisis" | "plugin" | "trading" | "bonus";
 
 type TransferResponse = {
   ok?: boolean;
@@ -51,7 +51,9 @@ export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
   const belowMinimum = amount.trim() !== "" && (!Number.isFinite(amountNum) || amountNum < 1);
   const exceedsBalance = Number.isFinite(amountNum) && amountNum > fromBalance;
 
-  const availableToWallets = wallets.filter((w) => w.key !== fromWallet);
+  const availableToWallets = wallets.filter(
+    (w) => w.key !== fromWallet && w.key !== "bonus",
+  );
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

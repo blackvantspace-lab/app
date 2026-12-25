@@ -4,15 +4,20 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import crypto from "crypto";
 
 /**
- * POST /api/wallet/transfer  { "from_wallet": "main"|"analisis"|"plugin"|"trading", "to_wallet": "...", "amount_credits": number }
+ * POST /api/wallet/transfer  { "from_wallet": "main"|"analisis"|"plugin"|"trading"|"bonus", "to_wallet": "...", "amount_credits": number }
  *
  * Transfers BVcredit between a member's own wallets atomically via the
  * server-side `public.transfer_between_wallets` RPC (debit + credit +
  * wallet_ledger entries in one transaction, guarded by idempotency_key).
  * Runs with the service_role client so the atomic wallet updates succeed
  * even though clients have no direct wallet write policy.
+ *
+ * Directional rules enforced by the RPC:
+ * - Transfers INTO bonus are rejected (top-up abuse prevention).
+ * - Transfers FROM bonus TO main/analisis/plugin/trading are allowed.
+ * - All other wallet-to-wallet transfers are allowed.
  */
-const VALID_WALLETS: readonly string[] = ["main", "analisis", "plugin", "trading"];
+const VALID_WALLETS: readonly string[] = ["main", "analisis", "plugin", "trading", "bonus"];
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -71,6 +76,15 @@ export async function POST(request: Request) {
 
   if (rpcError) {
     const detail = rpcError.message ?? "";
+    if (detail.includes("bonus_wallet_no_inbound_transfer")) {
+      return NextResponse.json(
+        {
+          error: "bonus_wallet_no_inbound_transfer",
+          message: "Cannot transfer into Bonus Wallet. Bonuses are credited only by verified server-side events.",
+        },
+        { status: 400 },
+      );
+    }
     if (detail.includes("insufficient_credits")) {
       return NextResponse.json(
         { error: "insufficient_credits", message: "Source wallet balance is insufficient." },
