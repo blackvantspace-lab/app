@@ -41,20 +41,20 @@ export async function POST(request: Request) {
   const amount = typeof amountRaw === "number" ? amountRaw : NaN;
 
   if (!VALID_WALLETS.includes(fromWallet)) {
-    return NextResponse.json({ error: "invalid_from_wallet", message: "Pilih wallet asal yang sah." }, { status: 400 });
+    return NextResponse.json({ error: "invalid_from_wallet", message: "Select a valid source wallet." }, { status: 400 });
   }
   if (!VALID_WALLETS.includes(toWallet)) {
-    return NextResponse.json({ error: "invalid_to_wallet", message: "Pilih wallet tujuan yang sah." }, { status: 400 });
+    return NextResponse.json({ error: "invalid_to_wallet", message: "Select a valid destination wallet." }, { status: 400 });
   }
   if (fromWallet === toWallet) {
     return NextResponse.json(
-      { error: "same_wallet", message: "Wallet asal dan tujuan mesti berbeza." },
+      { error: "same_wallet", message: "Source and destination wallets must be different." },
       { status: 400 },
     );
   }
   if (!Number.isFinite(amount) || amount < 1 || !Number.isInteger(amount)) {
     return NextResponse.json(
-      { error: "invalid_amount", message: "Masukkan jumlah BVcredit yang sah (bilangan bulat >= 1)." },
+      { error: "invalid_amount", message: "Enter a valid BVcredit amount (whole number >= 1)." },
       { status: 400 },
     );
   }
@@ -73,19 +73,19 @@ export async function POST(request: Request) {
     const detail = rpcError.message ?? "";
     if (detail.includes("insufficient_credits")) {
       return NextResponse.json(
-        { error: "insufficient_credits", message: "Baki wallet asal tidak mencukupi." },
+        { error: "insufficient_credits", message: "Source wallet balance is insufficient." },
         { status: 400 },
       );
     }
     if (detail.includes("same_wallet_not_allowed")) {
       return NextResponse.json(
-        { error: "same_wallet", message: "Wallet asal dan tujuan mesti berbeza." },
+        { error: "same_wallet", message: "Source and destination wallets must be different." },
         { status: 400 },
       );
     }
     console.error("[wallet] transfer_between_wallets failed:", detail);
     return NextResponse.json(
-      { error: "transfer_failed", message: "Pindahan tidak boleh selesai. Sila cuba lagi." },
+      { error: "transfer_failed", message: "Transfer could not be completed. Please try again." },
       { status: 500 },
     );
   }
@@ -97,6 +97,6 @@ export async function POST(request: Request) {
     from_balance: row?.from_balance ?? null,
     to_balance: row?.to_balance ?? null,
     idempotent_replay: row?.idempotent_replay ?? false,
-    message: "Pindahan BVcredit berjaya.",
+    message: "BVcredit transfer successful.",
   });
 }

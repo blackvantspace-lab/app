@@ -25,6 +25,18 @@ where id = 1;
 -- B) wallet_ledger: extend entry_type check for new fee types
 -- =====================================================================
 alter table public.wallet_ledger drop constraint if exists wallet_ledger_entry_type_check;
+
+-- Normalize any legacy entry_type values (including NULL) to a valid type
+-- so the new check constraint can be added without violating existing rows.
+update public.wallet_ledger
+set entry_type = 'adjustment'
+where entry_type is null
+   or entry_type not in (
+     'topup','transfer_in','transfer_out','ai_usage','plugin_fee','per_trade',
+     'activation','profit_share','trading_pnl','refund','adjustment','withdrawal',
+     'affiliate_commission'
+   );
+
 alter table public.wallet_ledger
   add constraint wallet_ledger_entry_type_check
   check (entry_type in (

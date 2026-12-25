@@ -184,7 +184,7 @@ export async function POST(request: Request) {
     message:
       `Top-up order created: $${normalizedUsd.toFixed(2)} USD → ${credits.toLocaleString()} BVcredit. ` +
       (invoiceUrl
-        ? "Bayar melalui invoice NOWPayments (caj transaksi ditanggung pengirim)."
-        : "Invoice NOWPayments tidak dapat diciptakan; order masih pending."),
+        ? "Pay via NOWPayments invoice (transaction fee paid by the sender)."
+        : "NOWPayments invoice could not be created; order remains pending."),
   });
 }
