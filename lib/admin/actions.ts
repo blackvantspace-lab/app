@@ -75,17 +75,17 @@ export async function approveTopupAction(
   );
   if (!Number.isFinite(credits) || credits <= 0) return { error: "Invalid BVcredit amount." };
 
-  // Approved unit economics: minimum top-up $10.00 USD = 1,000 BVcredit.
+  // Minimum top-up enforced from platform_settings (1 USD = 100 BVcredit).
   const { data: platformSettings } = await admin
     .from("platform_settings")
     .select("min_topup_credits")
     .eq("id", 1)
     .maybeSingle();
-  const minTopupCredits = Number(platformSettings?.min_topup_credits ?? 1000);
-  const effectiveMin = Number.isFinite(minTopupCredits) && minTopupCredits > 0 ? minTopupCredits : 1000;
+  const minTopupCredits = Number(platformSettings?.min_topup_credits ?? 100);
+  const effectiveMin = Number.isFinite(minTopupCredits) && minTopupCredits > 0 ? minTopupCredits : 100;
   if (credits < effectiveMin) {
     return {
-      error: `Top-up is below the approved minimum (${effectiveMin.toLocaleString()} BVcredit = $10.00 USD) and cannot be approved.`,
+      error: `Top-up is below the approved minimum (${effectiveMin.toLocaleString()} BVcredit = $${(effectiveMin / 100).toFixed(2)} USD) and cannot be approved.`,
     };
   }
 

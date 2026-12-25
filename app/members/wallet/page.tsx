@@ -104,8 +104,9 @@ export default async function WalletPage() {
           <div className="mt-6 rounded-xl border border-line bg-ink/40 p-4">
             <p className="text-sm font-medium text-fg">Top up BVcredit</p>
             <p className="mt-1 text-xs leading-relaxed text-faint">
-              Minimum top-up: ${minTopupUsd.toFixed(2)} USD = {(minTopupUsd * 100).toLocaleString()} BVcredit.
-              Orders are verified manually by an admin — no charge is made automatically.
+              Minimum top-up: $${minTopupUsd.toFixed(2)} USD = ${(minTopupUsd * 100).toLocaleString()} BVcredit.
+              Crypto payments are processed automatically via NOWPayments (network &amp; processing fees paid by
+              the sender).
             </p>
             <TopupForm minUsd={minTopupUsd} />
           </div>

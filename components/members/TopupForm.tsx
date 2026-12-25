@@ -68,7 +68,7 @@ export function TopupForm({ minUsd = 1 }: { minUsd?: number }) {
     <form onSubmit={submit} className="mt-4 space-y-3">
       <label className="block w-full min-w-0">
         <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">
-          Amount (USD) — minimum ${minUsd.toFixed(2)}
+          AMOUNT (USD) — MINIMUM $${minUsd.toFixed(2)}
         </span>
         <input
           type="number"
@@ -101,9 +101,11 @@ export function TopupForm({ minUsd = 1 }: { minUsd?: number }) {
           The minimum top-up is ${minUsd.toFixed(2)} USD (${minCredits.toLocaleString()} BVcredit).
         </p>
       )}
-      <p className="text-[11px] leading-relaxed text-faint">
-        Minimum $1 USD (100 BVcredit). Network &amp; payment processing fees are paid by the sender.
-      </p>
+      {method === "manual" && (
+        <p className="text-[11px] leading-relaxed text-faint">
+          Order ini perlu disahkan secara manual oleh admin — tiada caj dibuat sehingga bukti pemindahan disemak.
+        </p>
+      )}
       {error && (
         <p className="rounded-xl border border-bear/30 bg-bear/10 px-3 py-2 text-xs text-[#ff9aaa]">{error}</p>
       )}
@@ -119,9 +121,8 @@ export function TopupForm({ minUsd = 1 }: { minUsd?: number }) {
         {pending ? "Creating order…" : "Request top-up"}
       </button>
       <p className="text-[11px] leading-relaxed text-faint">
-        1 USD = 100 BVcredit. Crypto payments are made via NOWPayments (fees paid by the sender); manual
-        orders are verified by an admin and no charge is made yet. BVcredit is internal usage credit and is
-        non-withdrawable from this wallet.
+        1 USD = 100 BVcredit. Crypto payments are credited automatically after confirmation. Manual orders
+        require admin verification. BVcredit is internal usage credit and is non-withdrawable from this wallet.
       </p>
     </form>
   );
