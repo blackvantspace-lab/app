@@ -3,17 +3,17 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * POST /api/topup/create  { "amountUsd": number, "method": "crypto" | "manual", "provider"?: string }
+ * POST /api/topup/create  { "amountUsd": number, "method": "crypto" }
  *
- * Creates a pending top-up order (1 USD = 100 BVcredit).
+ * Creates a pending top-up order (1 USD = 100 BVcredit) payable via NOWPayments crypto only.
  *
  * Rules enforced here and in the create_topup_order RPC:
  * - Minimum top-up: $1.00 USD = 100 BVcredit (platform_settings.min_topup_usd).
  * - Amounts are validated server-side; client values are never trusted for credits.
+ * - Manual top-ups are not exposed to public users (admin-only via /members/admin).
  * - Crypto orders create a NOWPayments invoice. The platform receives exactly
  *   `price_amount` net; NOWPayments fees are added on top and paid by the sender
  *   (`is_fee_paid_by_user`).
- * - Manual orders stay pending until an admin verifies them. No charge is made yet.
  */
 
 const FALLBACK_MIN_USD = 1.0;
@@ -41,9 +41,9 @@ export async function POST(request: Request) {
   }
 
   const method = typeof body.method === "string" ? body.method.toLowerCase() : "";
-  if (method !== "crypto" && method !== "manual") {
+  if (method !== "crypto") {
     return NextResponse.json(
-      { error: "invalid_method", message: "Choose a payment method: crypto or manual." },
+      { error: "invalid_method", message: "Only crypto payments via NOWPayments are supported." },
       { status: 400 },
     );
   }
@@ -123,57 +123,54 @@ export async function POST(request: Request) {
     );
   }
 
-  let invoiceUrl: string | null = null;
-
-  // Crypto: create a NOWPayments invoice so the client can pay directly.
+  // Create a NOWPayments invoice so the client can pay directly.
   // price_amount = net USD the platform wants to receive (min $1).
   // is_fee_paid_by_user = true → fee added on top of the client's payment.
-  if (method === "crypto") {
-    const apiKey = process.env.NOWPAYMENTS_API_KEY;
-    if (!apiKey) {
-      console.error("[topup] NOWPAYMENTS_API_KEY not configured");
-    } else {
-      try {
-        const payload = {
-          price_amount: normalizedUsd,
-          price_currency: "usd",
-          is_fee_paid_by_user: true,
-          order_id: String(orderId),
-          ipn_callback_url: `${siteUrl()}/api/payment/webhook`,
-          success_url: `${siteUrl()}/members/wallet?topup=success`,
-          cancel_url: `${siteUrl()}/members/wallet?topup=cancel`,
-        };
-        const res = await fetch(NOWPAYMENTS_API_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-api-key": apiKey,
-          },
-          body: JSON.stringify(payload),
-        });
-        const result = (await res.json()) as {
-          id?: number | string;
-          invoice_url?: string;
-          error?: string;
-        };
-        if (!res.ok || !result?.id) {
-          console.error("[topup] nowpayments invoice failed:", res.status, result.error ?? result);
-        } else {
-          invoiceUrl = String(result.invoice_url ?? "");
-          // Record provider + provider_ref on the order (service role: no client write policy).
-          const admin = createAdminClient();
-          if (admin) {
-            await admin
-              .from("topup_orders")
-              .update({ provider: "nowpayments", provider_ref: String(result.id) })
-              .eq("id", orderId)
-              .eq("user_id", userId)
-              .eq("status", "pending");
-          }
+  let invoiceUrl: string | null = null;
+  const apiKey = process.env.NOWPAYMENTS_API_KEY;
+  if (!apiKey) {
+    console.error("[topup] NOWPAYMENTS_API_KEY not configured");
+  } else {
+    try {
+      const payload = {
+        price_amount: normalizedUsd,
+        price_currency: "usd",
+        is_fee_paid_by_user: true,
+        order_id: String(orderId),
+        ipn_callback_url: `${siteUrl()}/api/payment/webhook`,
+        success_url: `${siteUrl()}/members/wallet?topup=success`,
+        cancel_url: `${siteUrl()}/members/wallet?topup=cancel`,
+      };
+      const res = await fetch(NOWPAYMENTS_API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": apiKey,
+        },
+        body: JSON.stringify(payload),
+      });
+      const result = (await res.json()) as {
+        id?: number | string;
+        invoice_url?: string;
+        error?: string;
+      };
+      if (!res.ok || !result?.id) {
+        console.error("[topup] nowpayments invoice failed:", res.status, result.error ?? result);
+      } else {
+        invoiceUrl = String(result.invoice_url ?? "");
+        // Record provider + provider_ref on the order (service role: no client write policy).
+        const admin = createAdminClient();
+        if (admin) {
+          await admin
+            .from("topup_orders")
+            .update({ provider: "nowpayments", provider_ref: String(result.id) })
+            .eq("id", orderId)
+            .eq("user_id", userId)
+            .eq("status", "pending");
         }
-      } catch (err) {
-        console.error("[topup] nowpayments invoice error:", err);
       }
+    } catch (err) {
+      console.error("[topup] nowpayments invoice error:", err);
     }
   }
 
@@ -186,10 +183,8 @@ export async function POST(request: Request) {
     invoiceUrl,
     message:
       `Top-up order created: $${normalizedUsd.toFixed(2)} USD → ${credits.toLocaleString()} BVcredit. ` +
-      (method === "crypto"
-        ? invoiceUrl
-          ? "Bayar melalui invoice NOWPayments (caj transaksi ditanggung pengirim)."
-          : "Invoice NOWPayments tidak dapat diciptakan; order masih pending."
-        : "Payment verified manually by an admin — no charge has been made yet."),
+      (invoiceUrl
+        ? "Bayar melalui invoice NOWPayments (caj transaksi ditanggung pengirim)."
+        : "Invoice NOWPayments tidak dapat diciptakan; order masih pending."),
   });
 }
