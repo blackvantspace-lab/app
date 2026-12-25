@@ -664,12 +664,12 @@ export async function creditMemberWalletAction(
   // Wallet type mapping (must match public.wallet_type enum values).
   const walletMap: Record<string, string> = {
     main: "main",
-    analisis: "analisis",
+    analysis: "analysis",
     plugin: "plugin",
     trading: "trading",
   };
   const walletType = walletMap[targetWallet];
-  if (!walletType) return { error: `Invalid wallet type: "${targetWallet}". Allowed: main, analisis, plugin, trading.` };
+  if (!walletType) return { error: `Invalid wallet type: "${targetWallet}". Allowed: main, analysis, plugin, trading.` };
 
   // Look up user_id by email (case-insensitive).
   let targetUser: { id: string; email?: string } | null = null;

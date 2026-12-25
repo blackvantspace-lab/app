@@ -5,7 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  *
  * Costs mirror the `feature_pricing` catalog (DB is the source of truth; the
  * fallbacks below only apply if the catalog row is missing). Every charge is
- * debited from the 'analisis' (BVsmart Analysis) wallet through the
+ * debited from the 'analysis' (BVsmart Analysis) wallet through the
  * `debit_feature` RPC, which writes an immutable wallet_ledger entry.
  */
 export const FALLBACK_COSTS = {
@@ -53,7 +53,7 @@ export async function getAnalysisBalance(
     .from("wallets")
     .select("balance_credits")
     .eq("user_id", userId)
-    .eq("wallet_type", "analisis")
+    .eq("wallet_type", "analysis")
     .maybeSingle();
   const balance = Number(data?.balance_credits ?? 0);
   return Number.isFinite(balance) ? balance : 0;

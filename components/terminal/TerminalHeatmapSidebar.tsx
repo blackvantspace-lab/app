@@ -84,7 +84,7 @@ export function TerminalHeatmapSidebar({
             <span className="absolute right-1 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-gold" />
           </span>
           <Link
-            href="/members/analisis"
+            href="/members/analysis"
             title="BVsmart Analysis — PAYG AI Analyst (5 BVcredit per message)"
             className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-white/[0.04] hover:text-fg"
           >

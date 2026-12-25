@@ -9,7 +9,7 @@ type WalletDef = {
   balance: number;
 };
 
-type WalletType = "main" | "analisis" | "plugin" | "trading" | "bonus";
+type WalletType = "main" | "analysis" | "plugin" | "trading" | "bonus";
 
 type TransferResponse = {
   ok?: boolean;
@@ -23,10 +23,19 @@ type TransferResponse = {
 
 const WALLET_LABELS: Record<string, string> = {
   main: "Main Wallet",
-  analisis: "BVsmart Analysis Wallet",
+  analysis: "BVsmart Analysis Wallet",
   plugin: "BVsmart Plug-in Wallet",
   trading: "BVsmart Trading Wallet",
   bonus: "Bonus Wallet",
+};
+
+// Strict allowlist: FROM wallet -> allowed TO wallets.
+const ALLOWED_TRANSFERS: Record<WalletType, WalletType[]> = {
+  main: ["analysis", "plugin", "trading"],
+  trading: ["main", "bonus"],
+  bonus: ["main"],
+  analysis: [],
+  plugin: [],
 };
 
 const WITHDRAWABLE_WALLETS: WalletType[] = ["bonus", "trading"];
@@ -36,33 +45,34 @@ const WITHDRAWABLE_WALLETS: WalletType[] = ["bonus", "trading"];
  * Calls POST /api/wallet/transfer (atomic server-side RPC).
  *
  * Directional rules (enforced server-side):
- * - Allowed: bonus -> main / analisis / plugin / trading
- * - Allowed: trading -> main / analisis / plugin / bonus
- * - Blocked: main / analisis / plugin -> bonus (top-up/withdrawal abuse prevention)
+ * - main    -> analysis, plugin, trading      (block bonus)
+ * - trading -> main, bonus                    (block analysis, plugin)
+ * - bonus   -> main                           (block analysis, plugin, trading)
+ * - analysis / plugin -> none (blocked from transferring out)
  */
 export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [fromWallet, setFromWallet] = useState<WalletType>("main");
-  const [toWallet, setToWallet] = useState<WalletType>("main");
+  const [toWallet, setToWallet] = useState<WalletType>("analysis");
   const [amount, setAmount] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [initialized, setInitialized] = useState(false);
 
-  // Initialize from URL search params (e.g. ?from=bonus&to=main) set by shortcut buttons.
+  // Initialize from URL search params (e.g. ?from=trading&to=bonus) set by shortcut buttons.
   useEffect(() => {
     if (initialized) return;
     const fromParam = searchParams.get("from") as WalletType | null;
-    const toParam = searchParams.get("to");
-    if (fromParam === "bonus" || fromParam === "trading") {
+    const toParam = searchParams.get("to") as WalletType | null;
+    if (fromParam && ALLOWED_TRANSFERS[fromParam]) {
       setFromWallet(fromParam);
-      const toWalletType = (toParam === "bonus" || toParam === "main" || toParam === "analisis" || toParam === "plugin" ? toParam : "main") as WalletType;
-      setToWallet(toWalletType);
-    } else if (fromParam === "main") {
+      const defaultTo = ALLOWED_TRANSFERS[fromParam][0];
+      setToWallet(toParam && ALLOWED_TRANSFERS[fromParam].includes(toParam) ? toParam : defaultTo);
+    } else {
       setFromWallet("main");
-      setToWallet((toParam || "analisis") as WalletType);
+      setToWallet("analysis");
     }
     setInitialized(true);
   }, [searchParams, initialized]);
@@ -76,25 +86,20 @@ export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
   const amountNum = Number(amount);
   const belowMinimum = amount.trim() !== "" && (!Number.isFinite(amountNum) || amountNum < 1);
   const exceedsBalance = Number.isFinite(amountNum) && amountNum > fromBalance;
+
+  // TO WALLET: only allowed destinations for the selected FROM wallet.
+  const allowedToWallets = ALLOWED_TRANSFERS[fromWallet];
+  const availableToWallets = wallets.filter((w) => allowedToWallets.includes(w.key as WalletType));
+
   const isWithdrawableSource = WITHDRAWABLE_WALLETS.includes(fromWallet);
 
-  // TO WALLET: excludes the FROM wallet.
-  // Bonus Wallet can only be a destination when FROM is Trading Wallet
-  // (all other inbound transfers to bonus are blocked server-side).
-  const availableToWallets = wallets.filter(
-    (w) => w.key !== fromWallet && (w.key !== "bonus" || fromWallet === "trading"),
-  );
-
-  // When switching FROM to a withdrawable wallet, default TO to Main.
-  // Also reset TO if it's no longer valid for the new FROM wallet.
+  // Reset TO WALLET when FROM changes and current TO is no longer valid.
   useEffect(() => {
     if (!initialized) return;
-    if (isWithdrawableSource && toWallet !== "main") {
-      setToWallet("main");
-    } else if (!isWithdrawableSource && !availableToWallets.some((w) => w.key === toWallet)) {
-      setToWallet(availableToWallets[0]?.key as WalletType ?? "analisis");
+    if (!allowedToWallets.includes(toWallet as WalletType)) {
+      setToWallet(allowedToWallets[0]);
     }
-  }, [fromWallet, isWithdrawableSource, initialized, toWallet, availableToWallets]);
+  }, [fromWallet, initialized, toWallet, allowedToWallets]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -107,6 +112,10 @@ export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
     }
     if (fromWallet === toWallet) {
       setError("Source and destination wallets must be different.");
+      return;
+    }
+    if (!allowedToWallets.includes(toWallet as WalletType)) {
+      setError("This transfer direction is not allowed.");
       return;
     }
     if (amountNum > fromBalance) {
@@ -170,15 +179,8 @@ export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
                   onChange={(e) => {
                     const v = e.target.value as WalletType;
                     setFromWallet(v);
-                    if (v === "trading") {
-                      setToWallet("main");
-                    } else if (v === "bonus") {
-                      setToWallet("main");
-                    } else if (v === "main") {
-                      setToWallet("analisis");
-                    } else if (!availableToWallets.some((w) => w.key === toWallet)) {
-                      setToWallet(availableToWallets[0]?.key as WalletType ?? "main");
-                    }
+                    const defaultTo = ALLOWED_TRANSFERS[v][0];
+                    setToWallet(defaultTo);
                   }}
                   className="box-border block w-full min-w-0 max-w-full rounded-xl border border-line-strong bg-white/[0.03] px-3 py-2 text-base text-fg outline-none transition focus:border-mint/50 focus:ring-2 focus:ring-mint/15 sm:text-xs"
                 >
@@ -202,17 +204,31 @@ export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
                   value={toWallet}
                   onChange={(e) => setToWallet(e.target.value as WalletType)}
                   className="box-border block w-full min-w-0 max-w-full rounded-xl border border-line-strong bg-white/[0.03] px-3 py-2 text-base text-fg outline-none transition focus:border-mint/50 focus:ring-2 focus:ring-mint/15 sm:text-xs"
+                  disabled={availableToWallets.length === 0}
                 >
-                  {availableToWallets.map((w) => (
-                    <option key={w.key} value={w.key}>
-                      {WALLET_LABELS[w.key] ?? w.key}
+                  {availableToWallets.length > 0 ? (
+                    availableToWallets.map((w) => (
+                      <option key={w.key} value={w.key}>
+                        {WALLET_LABELS[w.key] ?? w.key}
+                      </option>
+                    ))
+                  ) : (
+                    <option disabled value="">
+                      No allowed destinations
                     </option>
-                  ))}
+                  )}
                 </select>
               </label>
-              <p className="text-[10px] text-faint">
-                Balance: {toBalance.toLocaleString()} BVcredit (≈ ${(toBalance / 100).toFixed(2)} USD)
-              </p>
+              {availableToWallets.length === 0 && (
+                <p className="text-[10px] text-faint">
+                  This wallet cannot transfer to any other wallet.
+                </p>
+              )}
+              {availableToWallets.length > 0 && (
+                <p className="text-[10px] text-faint">
+                  Balance: {toBalance.toLocaleString()} BVcredit (≈ ${(toBalance / 100).toFixed(2)} USD)
+                </p>
+              )}
             </div>
           </div>
 
@@ -240,13 +256,13 @@ export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder="0"
-                    aria-invalid={belowMinimum || exceedsBalance}
+                    aria-invalid={belowMinimum || exceedsBalance || availableToWallets.length === 0}
                     className="box-border block w-full pr-10 min-w-0 max-w-full rounded-xl border border-line-strong bg-white/[0.03] px-3 py-2 text-base text-fg placeholder:text-faint outline-none transition focus:border-mint/50 focus:ring-2 focus:ring-mint/15 sm:text-xs"
                   />
                   <button
                     type="button"
                     onClick={setMax}
-                    disabled={pending || fromBalance < 1}
+                    disabled={pending || fromBalance < 1 || availableToWallets.length === 0}
                     className="absolute right-2 top-2 h-7 rounded-md border border-line bg-white/[0.05] px-2 text-[10px] text-faint outline-none transition hover:bg-white/[0.1] disabled:opacity-50"
                   >
                     Max
@@ -265,6 +281,11 @@ export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
                     Exceeds source wallet balance ({fromBalance.toLocaleString()} BVcredit).
                   </p>
                 )}
+                {availableToWallets.length === 0 && (
+                  <p className="mt-1 text-xs text-amber-200">
+                    No allowed destination wallet for this source.
+                  </p>
+                )}
               </label>
             </div>
           </div>
@@ -278,7 +299,15 @@ export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
 
           <button
             type="submit"
-            disabled={pending || belowMinimum || exceedsBalance || amountNum < 1 || fromWallet === toWallet}
+            disabled={
+              pending ||
+              belowMinimum ||
+              exceedsBalance ||
+              amountNum < 1 ||
+              fromWallet === toWallet ||
+              availableToWallets.length === 0 ||
+              !allowedToWallets.includes(toWallet as WalletType)
+            }
             className="btn btn-primary w-full !py-2.5 text-xs disabled:opacity-60"
           >
             {pending ? "Transferring…" : "Transfer BVcredit"}

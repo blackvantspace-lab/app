@@ -28,9 +28,9 @@ export default async function MembersLayout({ children }: { children: React.Reac
     .eq("user_id", user.id);
 
   const mainWallet = (wallets ?? []).find((w) => w.wallet_type === "main");
-  const analisisWallet = (wallets ?? []).find((w) => w.wallet_type === "analisis");
+  const analysisWallet = (wallets ?? []).find((w) => w.wallet_type === "analysis");
   const credits = Number(mainWallet?.balance_credits ?? 0);
-  const analysisCredits = Number(analisisWallet?.balance_credits ?? 0);
+  const analysisCredits = Number(analysisWallet?.balance_credits ?? 0);
 
   const adminEmails = (process.env.ADMIN_EMAILS ?? "")
     .split(",")

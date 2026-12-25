@@ -12,7 +12,7 @@ const labelCls = "mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.1
 
 const WALLETS = [
   { value: "main", label: "Main Wallet" },
-  { value: "analisis", label: "BVsmart Analysis Wallet" },
+  { value: "analysis", label: "BVsmart Analysis Wallet" },
   { value: "plugin", label: "BVsmart Plug-in Wallet" },
   { value: "trading", label: "BVsmart Trading Wallet" },
 ];
@@ -158,7 +158,7 @@ export function AdminCreditMemberForm({ adminEmail }: { adminEmail: string | nul
       {adminEmail && (
         <form action={formAction} className="mt-3 w-full min-w-0 border-t border-white/10 pt-3">
           <input type="hidden" name="targetEmail" value={adminEmail} />
-          <input type="hidden" name="targetWallet" value="analisis" />
+          <input type="hidden" name="targetWallet" value="analysis" />
           <input type="hidden" name="amount" value="100" />
           <input type="hidden" name="note" value="Quick self-credit (testing)" />
           <button

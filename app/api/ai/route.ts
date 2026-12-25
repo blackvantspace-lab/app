@@ -166,7 +166,7 @@ export async function POST(request: Request) {
     .from("wallets")
     .select("balance_credits")
     .eq("user_id", userId)
-    .eq("wallet_type", "analisis")
+    .eq("wallet_type", "analysis")
     .maybeSingle();
   const balance = toInt(wallet?.balance_credits, 0);
 
@@ -231,7 +231,7 @@ export async function POST(request: Request) {
     .from("wallets")
     .select("balance_credits")
     .eq("user_id", userId)
-    .eq("wallet_type", "analisis")
+    .eq("wallet_type", "analysis")
     .maybeSingle();
   const postDebitBalance = toInt(walletAfterDebit?.balance_credits, NaN);
 
@@ -275,7 +275,7 @@ export async function POST(request: Request) {
     for (let attempt = 1; attempt <= 2 && !refunded; attempt++) {
       const r = (await admin.rpc("credit_wallet", {
           p_user_id: userId,
-          p_wallet_type: "analisis",
+          p_wallet_type: "analysis",
           p_amount: charged,
           p_entry_type: "refund",
           p_idempotency_key: `refund:${requestId}`,
@@ -317,7 +317,7 @@ export async function POST(request: Request) {
       .from("wallets")
       .select("balance_credits")
       .eq("user_id", userId)
-      .eq("wallet_type", "analisis")
+      .eq("wallet_type", "analysis")
       .maybeSingle();
     const actual = toInt(walletAfterRefund?.balance_credits, NaN);
     if (Number.isFinite(actual)) postRefundBalance = actual;

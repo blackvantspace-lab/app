@@ -22,11 +22,11 @@ export default async function TerminalLayout({ children }: { children: React.Rea
       .from("wallets")
       .select("wallet_type, balance_credits")
       .eq("user_id", user.id)
-      .in("wallet_type", ["main", "analisis"]);
+      .in("wallet_type", ["main", "analysis"]);
     for (const wallet of wallets ?? []) {
       const balance = Number(wallet.balance_credits ?? 0);
       if (wallet.wallet_type === "main") credits = balance;
-      else if (wallet.wallet_type === "analisis") analysisCredits = balance;
+      else if (wallet.wallet_type === "analysis") analysisCredits = balance;
     }
   }
 

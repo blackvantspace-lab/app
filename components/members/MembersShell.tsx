@@ -10,7 +10,7 @@ import { signOut } from "@/lib/auth/actions";
 
 const PAGE_TITLES: Array<{ prefix: string; label: string }> = [
   { prefix: "/members/ai-analyst", label: "BVsmart Analysis" },
-  { prefix: "/members/analisis", label: "BVsmart Analysis" },
+  { prefix: "/members/analysis", label: "BVsmart Analysis" },
   { prefix: "/members/plugin", label: "BVsmart Plug-in" },
   { prefix: "/members/trading", label: "BVsmart Trading" },
   { prefix: "/members/screener", label: "Market Screener" },

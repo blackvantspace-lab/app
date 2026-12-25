@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Wallet & Transfers" };
 
 const WALLET_DEFS = [
   { key: "main", name: "Main Wallet", note: "Top-ups, referral commissions and transfers. BVcredit is non-withdrawable." },
-  { key: "analisis", name: "BVsmart Analysis Wallet", note: "Live PAYG BVcredit for AI Analyst, screener export and saved analysis." },
+  { key: "analysis", name: "BVsmart Analysis Wallet", note: "Live PAYG BVcredit for AI Analyst, screener export and saved analysis." },
   { key: "plugin", name: "BVsmart Plug-in Wallet", note: "Early Access / Beta wallet for plug-in session activation, per-trade fees and profit-share bonuses." },
   { key: "trading", name: "BVsmart Trading Wallet", note: "Early Access / Managed Pilot principal and profit-share PnL. Eligible for withdrawal requests, subject to manual admin approval." },
   { key: "bonus", name: "Bonus Wallet", note: "Withdrawable referral commissions, profit-share bonuses and rewards. Eligible for withdrawal requests." },
@@ -102,7 +102,7 @@ export default async function WalletPage() {
                   </Link>
                 </>
               )}
-              {wallet.key === "analisis" && (
+              {wallet.key === "analysis" && (
                 <Link href="/members/ai-analyst" className="mt-3 inline-flex text-xs font-semibold text-mint hover:text-white">
                   BVsmart Analysis →
                 </Link>

@@ -205,7 +205,7 @@ export async function saveAnalysis(_prev: ActionState, formData: FormData): Prom
     .from("wallets")
     .select("balance_credits")
     .eq("user_id", ctx.userId)
-    .eq("wallet_type", "analisis")
+    .eq("wallet_type", "analysis")
     .maybeSingle();
   const balance = Number(wallet?.balance_credits ?? 0);
   if (balance < cost) {
@@ -297,7 +297,7 @@ export async function exportScreenerCsvAction(_prev: ExportState, formData: Form
     .from("wallets")
     .select("balance_credits")
     .eq("user_id", ctx.userId)
-    .eq("wallet_type", "analisis")
+    .eq("wallet_type", "analysis")
     .maybeSingle();
   const balance = Number(wallet?.balance_credits ?? 0);
   if (balance < cost) {

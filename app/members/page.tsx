@@ -17,10 +17,10 @@ const WALLET_DEFS = [
     primary: true,
   },
   {
-    key: "analisis",
+    key: "analysis",
     name: "BVsmart Analysis Wallet",
     description: "Live PAYG budget for AI Analyst, screener exports, and saved analysis.",
-    href: "/members/analisis",
+    href: "/members/analysis",
     action: "Open Analysis →",
     primary: false,
   },
@@ -44,7 +44,7 @@ const WALLET_DEFS = [
 
 const WALLET_LABELS: Record<string, string> = {
   main: "Main Wallet",
-  analisis: "BVsmart Analysis",
+  analysis: "BVsmart Analysis",
   plugin: "BVsmart Plug-in",
   trading: "BVsmart Trading",
 };
@@ -97,7 +97,7 @@ export default async function MembersDashboardPage() {
   });
   const emailVerified = !!user.email_confirmed_at;
   const profileComplete = Boolean(profile?.full_name?.trim());
-  const hasAnalysisCredit = (balances.get("analisis") ?? 0) > 0;
+  const hasAnalysisCredit = (balances.get("analysis") ?? 0) > 0;
   const triedAiAnalyst = (aiUsageCount ?? 0) > 0;
   const transactions = recentTransactions ?? [];
 
@@ -164,7 +164,7 @@ export default async function MembersDashboardPage() {
               Open Terminal →
             </Link>
             <Link
-              href="/members/analisis"
+              href="/members/analysis"
               className="btn btn-ghost min-h-[44px] w-full justify-center !border-mint/25 !text-mint !py-2.5 hover:!bg-mint/[0.08] sm:w-auto"
             >
               Open BVsmart Analysis
@@ -306,7 +306,7 @@ export default async function MembersDashboardPage() {
               Open Terminal
             </Link>
             <Link
-              href="/members/analisis"
+              href="/members/analysis"
               className="flex min-h-[44px] items-center justify-center rounded-xl border border-line bg-white/[0.02] px-3 py-2.5 text-center text-xs font-semibold text-fg transition hover:border-mint/30 hover:bg-mint/[0.06] hover:text-mint"
             >
               Try BVsmart Analysis

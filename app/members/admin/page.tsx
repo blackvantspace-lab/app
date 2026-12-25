@@ -304,7 +304,7 @@ export default async function AdminPage() {
               <code className="text-fg">credit_member_wallet</code>.
             </p>
             <p>
-              Wallet types: <code className="text-fg">main</code>, <code className="text-fg">analisis</code>,{" "}
+              Wallet types: <code className="text-fg">main</code>, <code className="text-fg">analysis</code>,{" "}
               <code className="text-fg">plugin</code>, <code className="text-fg">trading</code>. Wallet
               balances refresh on this page after each credit.
             </p>

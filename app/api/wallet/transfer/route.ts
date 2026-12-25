@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import crypto from "crypto";
 
 /**
- * POST /api/wallet/transfer  { "from_wallet": "main"|"analisis"|"plugin"|"trading"|"bonus", "to_wallet": "...", "amount_credits": number }
+ * POST /api/wallet/transfer  { "from_wallet": "main"|"analysis"|"plugin"|"trading"|"bonus", "to_wallet": "...", "amount_credits": number }
  *
  * Transfers BVcredit between a member's own wallets atomically via the
  * server-side `public.transfer_between_wallets` RPC (debit + credit +
@@ -12,12 +12,21 @@ import crypto from "crypto";
  * Runs with the service_role client so the atomic wallet updates succeed
  * even though clients have no direct wallet write policy.
  *
- * Directional rules enforced by the RPC:
- * - Transfers INTO bonus are rejected (top-up abuse prevention).
- * - Transfers FROM bonus TO main/analisis/plugin/trading are allowed.
- * - All other wallet-to-wallet transfers are allowed.
+ * Strict allowlist (mirrored from the RPC):
+ * - main    -> analysis, plugin, trading      (block bonus)
+ * - trading -> main, bonus                    (block analysis, plugin)
+ * - bonus   -> main                           (block analysis, plugin, trading)
+ * - analysis / plugin -> none (blocked from transferring out)
  */
-const VALID_WALLETS: readonly string[] = ["main", "analisis", "plugin", "trading", "bonus"];
+const VALID_WALLETS: readonly string[] = ["main", "analysis", "plugin", "trading", "bonus"];
+
+const ALLOWED_TRANSFERS: Record<string, string[]> = {
+  main: ["analysis", "plugin", "trading"],
+  trading: ["main", "bonus"],
+  bonus: ["main"],
+  analysis: [],
+  plugin: [],
+};
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -57,6 +66,15 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+  if (!ALLOWED_TRANSFERS[fromWallet]?.includes(toWallet)) {
+    return NextResponse.json(
+      {
+        error: "transfer_direction_not_allowed",
+        message: "This transfer direction is not allowed.",
+      },
+      { status: 400 },
+    );
+  }
   if (!Number.isFinite(amount) || amount < 1 || !Number.isInteger(amount)) {
     return NextResponse.json(
       { error: "invalid_amount", message: "Enter a valid BVcredit amount (whole number >= 1)." },
@@ -76,11 +94,11 @@ export async function POST(request: Request) {
 
   if (rpcError) {
     const detail = rpcError.message ?? "";
-    if (detail.includes("bonus_wallet_no_inbound_transfer")) {
+    if (detail.includes("transfer_direction_not_allowed")) {
       return NextResponse.json(
         {
-          error: "bonus_wallet_no_inbound_transfer",
-          message: "Cannot transfer into Bonus Wallet. Bonuses are credited only by verified server-side events.",
+          error: "transfer_direction_not_allowed",
+          message: "This transfer direction is not allowed.",
         },
         { status: 400 },
       );
