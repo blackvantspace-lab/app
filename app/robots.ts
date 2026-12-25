@@ -28,6 +28,7 @@ export default function robots(): MetadataRoute.Robots {
         userAgent,
         allow: [
           "/",
+          "/articles",
           "/markets",
           "/screener",
           "/ai",

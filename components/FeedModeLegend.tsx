@@ -10,22 +10,22 @@ function marketLabel(markets: Market[]): string {
     .join("/");
 }
 
-const SHORT_LABEL: Record<DataMode, string> = { live: "LIVE", delayed: "DELAYED", demo: "INDICATIVE" };
-const LONG_LABEL: Record<DataMode, string> = { live: "LIVE DATA", delayed: "DELAYED DATA", demo: "INDICATIVE DATA" };
+const SHORT_LABEL: Record<DataMode, string> = { live: "LIVE", delayed: "BV MARKET INTELLIGENCE", demo: "BV MARKET INTELLIGENCE" };
+const LONG_LABEL: Record<DataMode, string> = { live: "LIVE DATA", delayed: "BV MARKET INTELLIGENCE", demo: "BV MARKET INTELLIGENCE" };
 const PILL_STYLE: Record<DataMode, string> = {
   live: "border-mint/30 bg-mint/10 text-mint",
-  delayed: "border-bronze/35 bg-bronze/10 text-bronze-2",
-  demo: "border-line bg-white/[0.04] text-muted",
+  delayed: "border-amber-400/30 bg-amber-400/10 text-amber-300",
+  demo: "border-amber-400/30 bg-amber-400/10 text-amber-300",
 };
 const DOT_STYLE: Record<DataMode, string> = {
   live: "bg-mint animate-pulse-dot",
-  delayed: "bg-amber",
-  demo: "bg-muted",
+  delayed: "bg-amber-400",
+  demo: "bg-amber-400",
 };
 
 /**
  * Compact, honest segmented feed legend: each mode is tied to the asset classes
- * where it applies (e.g. "LIVE CRYPTO" + "INDICATIVE FX/STOCKS").
+ * where it applies (e.g. "LIVE CRYPTO" + "BV MARKET INTELLIGENCE FX/STOCKS").
  */
 export function FeedModeLegend({
   items,

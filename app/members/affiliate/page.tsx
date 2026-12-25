@@ -6,6 +6,8 @@ import { affiliateLink } from "@/lib/affiliate/utils";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SpotlightCard } from "@/components/ui/motion/SpotlightCard";
 import { AffiliateShare } from "@/components/members/AffiliateShare";
+import { BVCreditChart } from "@/components/BVCreditChart";
+import { MotionReveal } from "@/components/MotionReveal";
 
 export const metadata: Metadata = { title: "Affiliate" };
 
@@ -89,6 +91,34 @@ export default async function AffiliatePage() {
   const pendingCredits = Number(summary?.pending_credits ?? 0);
   const referrals = summary?.recent_referrals ?? [];
   const commissions = summary?.recent_commissions ?? [];
+
+  // Commission trend over the last 7 days (credited commissions only).
+  // commission (cyan) = daily commission; bvcredit (gold) = running total.
+  const now = new Date();
+  const last7Days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(now);
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - (6 - i));
+    return d.toISOString().slice(0, 10);
+  });
+  const daily = new Map<string, number>();
+  for (const c of commissions) {
+    if (c.status !== "credited") continue;
+    const day = c.created_at?.slice(0, 10);
+    if (day && last7Days.includes(day)) {
+      daily.set(day, (daily.get(day) ?? 0) + Number(c.commission_credits));
+    }
+  }
+  let running = 0;
+  const chartData = last7Days.map((day) => {
+    const dayCommission = daily.get(day) ?? 0;
+    running += dayCommission;
+    return {
+      name: new Date(day).toLocaleDateString("en-US", { weekday: "short" }),
+      bvcredit: running,
+      commission: dayCommission,
+    };
+  });
 
   const rates = [
     { label: "Top-up", value: Number(settings?.topup_commission_pct ?? 10) },
@@ -186,6 +216,27 @@ export default async function AffiliatePage() {
           </p>
         </SpotlightCard>
       </div>
+
+      <MotionReveal className="mb-6" delay={0.1}>
+        <section className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="label">Commission Trend</p>
+              <h2 className="mt-2 font-display text-xl font-semibold text-white">BVcredit &amp; Affiliate Commission</h2>
+            </div>
+            <span className="shrink-0 rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-xs text-faint">
+              Last 7 days
+            </span>
+          </div>
+          <p className="mt-2 text-sm text-muted">
+            BVcredit (gold) shows your running commission total; Affiliate Commission (cyan) shows daily credited
+            commissions. Falls back to sample data when no credited commissions exist yet.
+          </p>
+          <div className="mt-4 w-full min-w-0">
+            <BVCreditChart data={chartData} />
+          </div>
+        </section>
+      </MotionReveal>
 
       <div className="grid w-full max-w-full min-w-0 gap-6 xl:grid-cols-2">
         <section className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">

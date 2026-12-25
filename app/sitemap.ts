@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { INSTRUMENTS } from "@/lib/instruments";
+import { articleSlugs } from "@/lib/articles";
 import { SITE_URL } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -8,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${base}/`, lastModified: now, changeFrequency: "daily", priority: 1.0 },
+    { url: `${base}/articles`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/markets`, lastModified: now, changeFrequency: "hourly", priority: 0.9 },
     { url: `${base}/screener`, lastModified: now, changeFrequency: "hourly", priority: 0.9 },
     { url: `${base}/ai`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
@@ -28,5 +30,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...instrumentRoutes];
+  const articleRoutes: MetadataRoute.Sitemap = articleSlugs().map((slug) => ({
+    url: `${base}/articles/${slug}`,
+    lastModified: now,
+    changeFrequency: "weekly" as const,
+    priority: 0.7,
+  }));
+
+  return [...staticRoutes, ...instrumentRoutes, ...articleRoutes];
 }

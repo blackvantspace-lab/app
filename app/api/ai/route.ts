@@ -186,7 +186,16 @@ export async function POST(request: Request) {
   if (balance < cost) return insufficient();
 
   // 2) Debit BEFORE the AI call (idempotent per request).
-  const debit = (await supabase.rpc("debit_feature", {
+  //    debit_feature is service_role-only (wallet mutation must not be
+  //    executable by the anon/authenticated client), so use the admin client.
+  const admin = createAdminClient();
+  if (!admin) {
+    return NextResponse.json(
+      { error: "Payment system is not configured on the server. No credits were taken — please try again later." },
+      { status: 500 },
+    );
+  }
+  const debit = (await admin.rpc("debit_feature", {
     p_user_id: userId,
     p_feature_key: FEATURE_KEY,
     p_idempotency_key: `ai:${requestId}`,
@@ -231,8 +240,7 @@ export async function POST(request: Request) {
     const result = await llmReply(message, bundle.context);
 
     // Record usage (service role, best-effort — the answer already shipped).
-    const admin = createAdminClient();
-    if (admin && ledgerId != null) {
+    if (ledgerId != null) {
       const { error: usageError } = await recordAiUsage(admin, {
         userId,
         requestId,
@@ -262,15 +270,10 @@ export async function POST(request: Request) {
     console.error(`[ai] LLM call failed after router failover (requestId=${requestId}):`, detail);
 
     // 4) Refund — idempotent, so retried requests cannot refund twice.
-    const admin = createAdminClient();
+    //    `admin` is guaranteed non-null above (service_role required to debit).
     let refunded = false;
-    if (!admin) {
-      console.error(
-        `[ai] CRITICAL: SUPABASE_SERVICE_ROLE_KEY missing — could not auto-refund ${charged} BVcredit. requestId=${requestId}`,
-      );
-    } else {
-      for (let attempt = 1; attempt <= 2 && !refunded; attempt++) {
-        const r = (await admin.rpc("credit_wallet", {
+    for (let attempt = 1; attempt <= 2 && !refunded; attempt++) {
+      const r = (await admin.rpc("credit_wallet", {
           p_user_id: userId,
           p_wallet_type: "analisis",
           p_amount: charged,
@@ -306,7 +309,6 @@ export async function POST(request: Request) {
         });
         if (usageError) console.error(`[ai] record_ai_usage (failure) failed (requestId=${requestId}):`, usageError.message);
       }
-    }
 
     // Post-refund Analysis Wallet balance for the client topbar.
     let postRefundBalance = balance - charged;

@@ -180,10 +180,10 @@ export function HeroDashboard({ quotes, featured, spark }: { quotes: Quote[]; fe
                     <span
                       className={cn(
                         "h-1.5 w-1.5 rounded-full",
-                        q.dataMode === "live" ? "bg-mint" : q.dataMode === "delayed" ? "bg-amber" : "bg-muted",
+                        q.dataMode === "live" ? "bg-mint" : "bg-amber-400",
                       )}
                       aria-hidden="true"
-                      title={q.dataMode === "live" ? "LIVE DATA" : q.dataMode === "delayed" ? "DELAYED DATA" : "INDICATIVE DATA"}
+                      title={q.dataMode === "live" ? "LIVE DATA" : "BV MARKET INTELLIGENCE"}
                     />
                   </p>
                   <span className="mt-1 inline-flex sm:mt-1.5">

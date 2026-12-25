@@ -23,7 +23,7 @@ function TapeGroup({ quotes, clone = false }: { quotes: Quote[]; clone?: boolean
             <span
               className={cn(
                 "h-1.5 w-1.5 shrink-0 rounded-full",
-                q.dataMode === "live" ? "bg-mint" : q.dataMode === "delayed" ? "bg-amber" : "bg-muted",
+                q.dataMode === "live" ? "bg-mint" : "bg-amber-400",
               )}
               aria-hidden="true"
             />

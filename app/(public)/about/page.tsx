@@ -150,7 +150,7 @@ export default function AboutPage() {
                 </li>
                 <li className="flex items-start gap-3">
                   <DataModeBadge mode="delayed" className="mt-0.5" />
-                  <span>Delayed market feed when a real-time feed is unavailable for that instrument.</span>
+                  <span>Indicative/reference pricing when a real-time feed is unavailable for that instrument.</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <DataModeBadge mode="demo" className="mt-0.5" />

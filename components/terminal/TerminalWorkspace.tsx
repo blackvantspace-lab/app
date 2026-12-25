@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { cn, formatCompact, formatPct, formatPrice, formatUpdatedTime } from "@/lib/format";
@@ -9,6 +9,7 @@ import type { Instrument, Market, SignalType, Timeframe, DataMode, AnalysisRespo
 import { isAnalysisPreview } from "@/lib/types";
 import { TerminalHeatmapSidebar } from "./TerminalHeatmapSidebar";
 import { TerminalRightPanel } from "./TerminalRightPanel";
+import { TerminalIndicatorPanels } from "./TerminalIndicatorPanels";
 import { InstrumentCombobox } from "@/components/members/InstrumentCombobox";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 import { DataModeBadge } from "@/components/DataModeBadge";
@@ -28,8 +29,8 @@ import { summarizeDataModes } from "@/lib/market/public";
 /** White-label feed cue words for the global data-status pill. */
 const FEED_CUE: Record<DataMode, string> = {
   live: "LIVE",
-  delayed: "INDICATIVE",
-  demo: "ENGINE PREVIEW",
+  delayed: "BV MARKET INTELLIGENCE",
+  demo: "BV MARKET INTELLIGENCE",
 };
 
 // Reuse the same chart component mounted on /markets/[symbol] — no separate
@@ -115,15 +116,33 @@ export function TerminalWorkspace({
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
-  const [chartHeight, setChartHeight] = useState(560);
+  // Shared crosshair hover index, synced between the main chart and all
+  // indicator panels below it.
+  const [chartHover, setChartHover] = useState<number | null>(null);
+  // Chart geometry shared with TerminalIndicatorPanels so every panel uses the
+  // identical x-axis (same padL / padR / step) and candles align vertically.
+  const chartGeo = useMemo(() => {
+    const padL = 4;
+    const padR = 82;
+    const W = 800;
+    const plotW = W - padL - padR;
+    const step = plotW / Math.max(1, analysis?.candles.length ?? 1);
+    const x = (i: number) => padL + step * (i + 0.5);
+    return { padL, padR, step, x, n: analysis?.candles.length ?? 0 };
+  }, [analysis?.candles.length]);
+  // Stable ref so TerminalRightPanel's unlock-success effect only fires once
+  // after a successful unlock (not on every parent re-render). Prevents an
+  // update loop that blocked the authoritative entitlement refresh.
+  const handleUnlocked = useCallback(() => setReloadToken((t) => t + 1), []);
   const [liveTime, setLiveTime] = useState(() => new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" }));
 
   const headerRef = useRef<HTMLElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
-  const chartAreaRef = useRef<HTMLDivElement>(null);
   const symbolSearchRef = useRef<HTMLDivElement>(null);
   const reqId = useRef(0);
   const isMobile = useIsMobile(1024);
+  // Responsive main chart height (desktop 360px, mobile 240px).
+  const mainChartHeight = isMobile ? 240 : 360;
   const locked = analysis ? isAnalysisPreview(analysis) : false;
   // Live clock update
   useEffect(() => {
@@ -227,33 +246,6 @@ export function TerminalWorkspace({
       document.removeEventListener("keydown", onKey);
     };
   }, [symbolSearchOpen]);
-
-  // ResizeObserver: the chart wrapper has a CSS-defined height (46vh clamped);
-  // derive the SVG viewBox height from the measured content box so candles
-  // fill the wrapper exactly — no stretch void between chart and breakdown.
-  const hasAnalysis = analysis !== null;
-  useEffect(() => {
-    const el = chartAreaRef.current;
-    if (!el) return;
-    const update = () => {
-      const style = window.getComputedStyle(el);
-      const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
-      const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-      const width = el.clientWidth - padX;
-      const height = el.clientHeight - padY;
-      if (width <= 0 || height <= 0) return;
-      // CandleChart reserves ~56px (desktop) / ~72px (mobile) for the OHLC
-      // readout above and the EMA legend below the candlestick pane.
-      const chrome = isMobile ? 72 : 56;
-      const plotHeight = Math.max(200, height - chrome);
-      const next = Math.round(Math.min(900, Math.max(300, (800 * plotHeight) / width)));
-      setChartHeight((prev) => (prev === next ? prev : next));
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasAnalysis, isMobile]);
 
   // Fetch quote for data mode badge
   useEffect(() => {
@@ -751,36 +743,40 @@ export function TerminalWorkspace({
                 </div>
               </div>
 
-              {/* Chart Area — same component as /markets/[symbol], dynamically
-                  imported with ssr:false. Fixed viewport-relative height so the
-                  indicator breakdown sits directly beneath it (no void). */}
-              <div
-                ref={chartAreaRef}
-                className={cn(
-                  "relative shrink-0 overflow-hidden",
-                  isMobile ? "h-[46vh] min-h-[300px] p-2" : "h-[46vh] min-h-[320px] max-h-[520px] p-3 lg:p-4",
-                )}
-              >
-                {/* BV watermark — subtle circular emblem centred behind the candles */}
-                <img
-                  src="/brand/blackvant-emblem-circle.png"
-                  alt=""
-                  aria-hidden="true"
-                  draggable={false}
-                  className="pointer-events-none absolute left-1/2 top-1/2 w-[min(46%,300px)] -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.1]"
-                />
-                <CandleChart
+              {/* Main Price Chart — candlesticks + MA20/MA50 overlays only.
+                  Volume lives in its own dedicated panel below when unlocked. */}
+              <CandleChart
+                candles={analysis.candles}
+                ema20={analysis.overlays.ema20}
+                ema50={analysis.overlays.ema50}
+                decimals={analysis.decimals}
+                prefix={analysis.prefix}
+                symbol={analysis.symbol}
+                name={analysis.name}
+                timeframe={analysis.timeframe}
+                livePrice={liveQuote?.price}
+                hover={chartHover}
+                onHover={setChartHover}
+                height={mainChartHeight}
+              />
+
+              {/* Technical indicator panels — shown only when Full Indicators
+                  entitlement is active (full analysis, not locked preview). All
+                  panels share the same x-axis and crosshair with the main chart. */}
+              {!locked && (
+                <TerminalIndicatorPanels
                   candles={analysis.candles}
-                  ema20={analysis.overlays.ema20}
-                  ema50={analysis.overlays.ema50}
+                  hover={chartHover}
+                  n={chartGeo.n}
+                  padL={chartGeo.padL}
+                  padR={chartGeo.padR}
+                  step={chartGeo.step}
+                  x={chartGeo.x}
                   decimals={analysis.decimals}
                   prefix={analysis.prefix}
-                  symbol={analysis.symbol}
-                  name={analysis.name}
-                  timeframe={analysis.timeframe}
-                  height={chartHeight}
+                  isMobile={isMobile}
                 />
-              </div>
+              )}
 
               {/* Indicator Breakdown — PAYG-gated: free rows (MA 20/MA 50) show live
                   values from the chart overlays; paid rows stay ghosted until unlocked. */}
@@ -867,7 +863,7 @@ export function TerminalWorkspace({
             analysisError={analysisError}
             isAuthenticated={isAuthenticated}
             analysisCredits={analysisCredits}
-            onUnlocked={() => setReloadToken((t) => t + 1)}
+            onUnlocked={handleUnlocked}
           />
         )}
       </main>
@@ -922,7 +918,7 @@ export function TerminalWorkspace({
               analysisError={analysisError}
               isAuthenticated={isAuthenticated}
               analysisCredits={analysisCredits}
-              onUnlocked={() => setReloadToken((t) => t + 1)}
+              onUnlocked={handleUnlocked}
             />
           </aside>
         </div>

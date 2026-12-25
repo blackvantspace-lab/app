@@ -3,6 +3,7 @@ import Link from "next/link";
 import { GeoContent } from "@/components/GeoContent";
 import { BlackVantLogo } from "@/components/brand/BlackVantLogo";
 import { HeroDashboard } from "@/components/HeroDashboard";
+import { MotionReveal } from "@/components/MotionReveal";
 import {
   IconArrow,
   IconBolt,
@@ -177,7 +178,8 @@ export default async function HomePage() {
         />
         <div className="mx-auto grid w-full max-w-7xl min-w-0 items-center gap-14 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:pb-24 lg:pt-20">
           <div className="min-w-0 animate-fade-up lg:col-span-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-mint/25 bg-mint/[0.07] px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.16em] text-mint uppercase">
+            <MotionReveal>
+              <span className="inline-flex items-center gap-2 rounded-full border border-mint/25 bg-mint/[0.07] px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.16em] text-mint uppercase">
               <span className="h-1.5 w-1.5 rounded-full bg-mint animate-pulse-dot" />
               AI fintech terminal · Forex · Crypto · Stocks
             </span>
@@ -214,6 +216,7 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
+            </MotionReveal>
           </div>
 
           <ScrollReveal className="min-w-0 animate-fade-up lg:col-span-6" delay={120}>

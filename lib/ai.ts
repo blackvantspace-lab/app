@@ -7,10 +7,10 @@ import { aiChatRouted, type AiRouterResult } from "./ai/router";
 /**
  * BlackVant AI Analyst — marketed white-label as "BVsmart AI".
  *
- * - If Groq is configured (see lib/ai/provider.ts + lib/ai/router.ts),
- *   the question is answered by the Groq LLM (openai/gpt-oss-120b) using
- *   fresh engine output as ground-truth context. Auth header (Bearer) lives
- *   in provider.ts.
+ * - If Gemini and/or Groq is configured (see lib/ai/provider.ts +
+ *   lib/ai/router.ts), the question is answered by the routed LLM using
+ *   fresh engine output as ground-truth context. Tier order: Gemini
+ *   (gemini-2.5-flash, x-goog-api-key) → Groq (OpenAI-compatible Bearer).
  * - Otherwise a built-in rules-based analyst composes the answer directly
  *   from the BlackVant engine, so the feature works with zero API keys.
  */

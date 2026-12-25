@@ -1,11 +1,12 @@
 /**
- * BlackVant AI model router — server-side routing for the Groq tier
- * (openai/gpt-oss-120b; see lib/ai/provider.ts).
+ * BlackVant AI model router — server-side routing for the Gemini tier
+ * (gemini-2.5-flash, x-goog-api-key) with Groq failover
+ * (see lib/ai/provider.ts).
  *
  * Failover rules:
- * - Groq is the single configured tier. If it fails with 429 / 5xx /
- *   timeout / auth error, the request fails and the caller refunds the
- *   BVcredit charge.
+ * - Configured tiers (Gemini primary, Groq secondary) are tried in order.
+ *   If a tier fails with 429 / 5xx / timeout / auth error, the request
+ *   moves to the next tier and the caller refunds the BVcredit charge.
  * - Failing providers are put into a short server-side cooldown
  *   (module-level cache, per function instance) so a rate-limited or
  *   broken provider is not spammed: 60s for 429 and other 4xx, 30s for

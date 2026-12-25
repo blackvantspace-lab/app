@@ -4,21 +4,21 @@ import type { DataMode } from "@/lib/types";
 const MODE_STYLES: Record<DataMode, { label: string; tooltip: string; badge: string; dot: string }> = {
   live: {
     label: "LIVE DATA",
-    tooltip: "BVS Live Feed",
+    tooltip: "BVS Live Feed — real-time execution-grade pricing.",
     badge: "border-mint/30 bg-mint/10 text-mint",
     dot: "bg-mint animate-pulse-dot",
   },
   delayed: {
-    label: "DELAYED DATA",
-    tooltip: "Indicative/delayed reference feed — not execution pricing.",
-    badge: "border-bronze/35 bg-bronze/10 text-bronze-2",
-    dot: "bg-amber",
+    label: "BV MARKET INTELLIGENCE",
+    tooltip: "BV Market Intelligence — indicative/reference pricing for analysis only. Not execution pricing and not live market data. May be cached or delayed depending on feed availability.",
+    badge: "border-amber-400/30 bg-amber-400/10 text-amber-300",
+    dot: "bg-amber-400",
   },
   demo: {
-    label: "INDICATIVE DATA",
-    tooltip: "Indicative/delayed reference feed — not execution pricing.",
-    badge: "border-line bg-white/[0.04] text-muted",
-    dot: "bg-muted",
+    label: "BV MARKET INTELLIGENCE",
+    tooltip: "BV Market Intelligence — simulated engine data for analysis only. Not execution pricing or live market data.",
+    badge: "border-amber-400/30 bg-amber-400/10 text-amber-300",
+    dot: "bg-amber-400",
   },
 };
 
@@ -51,5 +51,5 @@ export function DataModeBadge({
 }
 
 export function modeLabel(mode: DataMode): string {
-  return MODE_STYLES[mode]?.label ?? "INDICATIVE DATA";
+  return MODE_STYLES[mode]?.label ?? "BV MARKET INTELLIGENCE";
 }
