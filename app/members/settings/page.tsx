@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { requireUser } from "@/lib/auth/session";
 import { ChangePasswordForm } from "@/components/members/ChangePasswordForm";
+import { SavedPayoutWalletForm } from "@/components/members/SavedPayoutWalletForm";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -57,9 +58,31 @@ export default async function SettingsPage() {
           <p className="label">Billing</p>
           <h2 className="mt-2 font-display text-xl font-semibold text-white">Wallet & payments</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            BlackVant uses a PAYG BVcredit wallet. Payments are not enabled yet. When enabled, billing controls will appear here.
+            Crypto top-ups are live via NOWPayments ($1.00 USD = 100 BVcredit; network & processing fees paid by the sender).
+            Manage your wallets, top-up, transfers, and withdrawals in the Wallet section.
           </p>
-          <Link href="/members/wallet" className="btn btn-ghost mt-5 !py-2.5">Open wallet & billing</Link>
+          <Link
+            href="/members/wallet"
+            className="btn btn-ghost mt-3 !py-2.5 text-xs"
+          >
+            Manage wallets & top-ups →
+          </Link>
+          <Link
+            href="/members/wallet#bonus-withdrawal"
+            className="btn btn-ghost mt-2 !py-2.5 text-xs"
+          >
+            Request withdrawal →
+          </Link>
+        </div>
+
+        <div className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6 lg:col-span-2">
+          <p className="label">Payout Wallet</p>
+          <h2 className="mt-2 font-display text-xl font-semibold text-white">Saved Payout Wallet</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            Save your default crypto payout wallet address. It will be pre-filled when you request a
+            withdrawal from your Bonus Wallet, so you don't have to re-enter it each time.
+          </p>
+          <SavedPayoutWalletForm userId={user.id} />
         </div>
 
         <div className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">

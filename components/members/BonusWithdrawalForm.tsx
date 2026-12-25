@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { WithdrawalRecord } from "./wallet.types";
 
 type WithdrawResponse = {
@@ -24,22 +24,48 @@ type WithdrawResponse = {
 export function BonusWithdrawalForm({
   bonusBalance,
   withdrawals,
+  defaultPayoutNetwork,
+  defaultPayoutAddress,
 }: {
   bonusBalance: number;
   withdrawals: WithdrawalRecord[];
+  defaultPayoutNetwork?: string | null;
+  defaultPayoutAddress?: string | null;
 }) {
   const router = useRouter();
   const [amount, setAmount] = useState("");
-  const [payoutMethod, setPayoutMethod] = useState("crypto");
-  const [payoutAddress, setPayoutAddress] = useState("");
+  const [payoutMethod, setPayoutMethod] = useState(defaultPayoutNetwork ?? "crypto");
+  const [payoutAddress, setPayoutAddress] = useState(defaultPayoutAddress ?? "");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [initialized, setInitialized] = useState(false);
 
   const amountNum = Number(amount);
   const usdEquivalent = Number.isFinite(amountNum) ? (amountNum / 100).toFixed(2) : "0.00";
   const belowMinimum = amount.trim() !== "" && (!Number.isFinite(amountNum) || amountNum < 1);
   const exceedsBalance = Number.isFinite(amountNum) && amountNum > bonusBalance;
+
+  // Fetch saved payout wallet on mount if no defaults were passed.
+  useEffect(() => {
+    if (initialized) return;
+    if (!defaultPayoutNetwork && !defaultPayoutAddress) {
+      fetch("/api/wallet/payout-wallet")
+        .then((res) => res.json())
+        .then((data: any) => {
+          if (data?.ok && data?.payout_network && data?.payout_address) {
+            setPayoutMethod(data.payout_network);
+            setPayoutAddress(data.payout_address);
+          }
+        })
+        .catch(() => {
+          // Ignore fetch errors; user can still enter manually.
+        })
+        .finally(() => setInitialized(true));
+    } else {
+      setInitialized(true);
+    }
+  }, [defaultPayoutNetwork, defaultPayoutAddress, initialized]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
