@@ -191,6 +191,31 @@ export function CandleChart({ candles, ema20, ema50, decimals, prefix = "", heig
           </g>
         ))}
 
+        {/* ===== WATERMARK: Centered BlackVant emblem (subtle, behind chart) ===== */}
+        <g pointerEvents="none" style={{ userSelect: "none", pointerEvents: "none" }}>
+          <image
+            href="/brand/blackvant-emblem-circle.png"
+            x={padL + plotW / 2 - 70}
+            y={padT + priceH / 2 - 70}
+            width={140}
+            height={140}
+            opacity="0.08"
+            style={{ pointerEvents: "none", userSelect: "none" }}
+          />
+          <text
+            x={padL + plotW / 2}
+            y={padT + priceH / 2 + 82}
+            textAnchor="middle"
+            fontSize={10}
+            fontWeight={600}
+            letterSpacing="0.15em"
+            fill="rgba(255,255,255,0.06)"
+            style={{ fontFamily: "var(--font-mono)", pointerEvents: "none", userSelect: "none" }}
+          >
+            BLACKVANT
+          </text>
+        </g>
+
         {/* EMA overlays (clipped to the price plot area) */}
         <defs>
           <clipPath id="bv-price-clip">
