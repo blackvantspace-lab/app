@@ -68,7 +68,12 @@ export function TopupForm({ minUsd = 1 }: { minUsd?: number }) {
     <form onSubmit={submit} className="mt-4 space-y-3">
       <label className="block w-full min-w-0">
         <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">
-          AMOUNT (USD) — MINIMUM $${minUsd.toFixed(2)}
+          {`AMOUNT (USD) — MINIMUM ${new Intl.NumberFormat("en-US", {
+            style: "currency",
+            currency: "USD",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          }).format(minUsd)}`}
         </span>
         <input
           type="number"
@@ -98,7 +103,12 @@ export function TopupForm({ minUsd = 1 }: { minUsd?: number }) {
 
       {belowMinimum && (
         <p className="text-xs text-amber-200">
-          The minimum top-up is ${minUsd.toFixed(2)} USD (${minCredits.toLocaleString()} BVcredit).
+          The minimum top-up is {new Intl.NumberFormat("en-US", {
+            style: "currency",
+            currency: "USD",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          }).format(minUsd)} USD ({minCredits.toLocaleString()} BVcredit).
         </p>
       )}
       {method === "manual" && (
