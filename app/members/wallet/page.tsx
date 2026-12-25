@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/session";
 import { SpotlightCard } from "@/components/ui/motion/SpotlightCard";
 import { TopupForm } from "@/components/members/TopupForm";
+import { TransferBetweenWallets } from "@/components/members/TransferBetweenWallets";
 
 export const metadata: Metadata = { title: "Wallet & Transfers" };
 
@@ -49,8 +50,8 @@ export default async function WalletPage() {
         <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Wallet &amp; Transfers</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Manage your BVcredit wallets. <strong className="text-fg">1 USD = 100 BVcredit.</strong> Transfer between your
-          four wallets and request top-ups (minimum $1.00 USD = 100 BVcredit). No charges are made — top-up
-          orders are verified manually by an admin.
+          four wallets and request top-ups (minimum $1.00 USD = 100 BVcredit). Crypto top-ups are processed
+          automatically via NOWPayments (network &amp; processing fees paid by the sender).
         </p>
         <div className="mt-4 max-w-2xl rounded-xl border border-amber-400/25 bg-amber-400/[0.05] px-4 py-3 text-xs leading-relaxed text-muted">
           <span className="font-semibold text-fg">BVcredit is non-withdrawable.</span> BVcredit in your Main,
@@ -93,6 +94,14 @@ export default async function WalletPage() {
           );
         })}
       </div>
+
+      <TransferBetweenWallets
+        wallets={WALLET_DEFS.map((w) => ({
+          key: w.key,
+          name: w.name,
+          balance: balances.get(w.key) ?? 0,
+        }))}
+      />
 
       <div className="grid w-full max-w-full min-w-0 gap-6 lg:grid-cols-3">
         <SpotlightCard className="card w-full max-w-full min-w-0 overflow-hidden rounded-2xl border-mint/15 bg-gradient-to-b from-mint/[0.07] to-transparent p-4 sm:p-6 lg:col-span-1">
