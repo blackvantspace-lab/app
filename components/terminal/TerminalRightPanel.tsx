@@ -153,6 +153,7 @@ export function TerminalRightPanel({
   const scoreColor = (full?.score ?? 0) >= 0 ? "text-mint" : (full?.score ?? 0) < 0 ? "text-bear" : "text-muted";
   const sentimentLabel = dir === "bullish" ? "Bullish" : dir === "bearish" ? "Bearish" : "Neutral";
   const unlockCost = preview?.unlockCost ?? 5;
+  const locked = a && isAnalysisPreview(a);
 
   // Prediction history reflects the engine signal actually generated for the
   // active symbol — no synthetic rows.
@@ -559,7 +560,13 @@ export function TerminalRightPanel({
                       <span className={cn("num text-[11px] font-medium", up ? "text-mint" : "text-bear")}>
                         {formatPct(item.changePct)}
                       </span>
-                      <SignalBadge signal={item.signal} size="sm" />
+                      {!isAuthenticated || locked ? (
+                        <span className="rounded-full border border-white/[0.08] bg-white/[0.02] px-1 py-0.5 text-[9px] text-faint">
+                          Locked
+                        </span>
+                      ) : (
+                        <SignalBadge signal={item.signal} size="sm" />
+                      )}
                     </div>
                   </button>
                 );

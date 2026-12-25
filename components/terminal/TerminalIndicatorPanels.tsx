@@ -233,33 +233,43 @@ export function TerminalIndicatorPanels({
 
   return (
     <div className="w-full flex flex-col gap-0">
-      <div className="flex items-center justify-between gap-2 px-1 py-1 bg-white/[0.02] border-b border-white/[0.03]">
-        <div className="flex items-center gap-1">
-          <button key="ai-pulse" type="button" onClick={() => setView("ai-pulse")} aria-pressed={view === "ai-pulse"} className={cn("flex items-center gap-1 px-2 py-1.5 rounded text-[9px] font-semibold transition-colors", view === "ai-pulse" ? "bg-emerald/10 border border-emerald/20 text-emerald" : "bg-white/[0.02] text-muted hover:text-fg")}>
-            <span className="h-1 w-1.5 rounded bg-current" />
-            AI Pulse
-          </button>
-          <button key="classic" type="button" onClick={() => setView("classic")} aria-pressed={view === "classic"} className={cn("flex items-center gap-1 px-2 py-1.5 rounded text-[9px] font-semibold transition-colors", view === "classic" ? "bg-white/[0.05] border border-white/[0.08] text-fg" : "bg-white/[0.02] text-muted hover:text-fg")}>
-            Classic Charts
-          </button>
+      {/* Header */}
+      {isLocked ? (
+        <div className="flex items-center gap-2 px-1 py-1 bg-white/[0.02] border-b border-white/[0.03]">
+          <span className="flex items-center gap-1.5 text-[10px] font-semibold text-gold/90">
+            <span className="h-2 w-2 rounded-full bg-gold/40 border border-gold/30 animate-pulse" />
+            Locked · {unlockCost} BVcredit / 24h
+          </span>
         </div>
+      ) : (
+        <div className="flex items-center gap-2 px-1 py-1 bg-white/[0.02] border-b border-white/[0.03]">
+          <div className="flex items-center gap-1">
+            <button key="ai-pulse" type="button" onClick={() => setView("ai-pulse")} aria-pressed={view === "ai-pulse"} className={cn("flex items-center gap-1 px-2 py-1.5 rounded text-[9px] font-semibold transition-colors", view === "ai-pulse" ? "bg-emerald/10 border border-emerald/20 text-emerald" : "bg-white/[0.02] text-muted hover:text-fg")}>
+              <span className="h-1 w-1.5 rounded bg-current" />
+              AI Pulse
+            </button>
+            <button key="classic" type="button" onClick={() => setView("classic")} aria-pressed={view === "classic"} className={cn("flex items-center gap-1 px-2 py-1.5 rounded text-[9px] font-semibold transition-colors", view === "classic" ? "bg-white/[0.05] border border-white/[0.08] text-fg" : "bg-white/[0.02] text-muted hover:text-fg")}>
+              Classic Charts
+            </button>
+          </div>
 
-        <div className="flex items-center gap-2">
-          <span className="flex items-center gap-1.5 text-[10px] font-semibold text-mint">
-            <span className="h-2 w-2 rounded-full bg-mint animate-pulse" />
-            Unlocked · 24h access
-          </span>
-          {unlockedState.active && (
-            <span className="text-[9px] text-fg/60 font-mono">
-              {remainingHours > 0 ? remainingDisplay : `${remainingMinutes}m`} remaining
+          <div className="flex items-center gap-2">
+            <span className="flex items-center gap-1.5 text-[10px] font-semibold text-mint">
+              <span className="h-2 w-2 rounded-full bg-mint animate-pulse" />
+              Unlocked · 24h access
             </span>
-          )}
-          <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald">
-            <span className="h-2 w-2 rounded-full bg-emerald/40 border border-emerald/30 animate-pulse" />
-            AI ENGINE · ACTIVE
-          </span>
+            {unlockedState.active && (
+              <span className="text-[9px] text-fg/60 font-mono">
+                {remainingHours > 0 ? remainingDisplay : `${remainingMinutes}m`} remaining
+              </span>
+            )}
+            <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald">
+              <span className="h-2 w-2 rounded-full bg-emerald/40 border border-emerald/30 animate-pulse" />
+              AI ENGINE · ACTIVE
+            </span>
+          </div>
         </div>
-      </div>
+      )}
 
       {isLocked && (
         <div className="relative">
@@ -459,7 +469,11 @@ export function TerminalIndicatorPanels({
               </defs>
               <rect x={padL} y={rsiGeoFixed.y(70)} width={plotW} height={rsiGeoFixed.y(30) - rsiGeoFixed.y(70)} fill={C_BEAR} opacity={0.06} />
               <rect x={padL} y={rsiGeoFixed.y(30)} width={plotW} height={rsiGeoFixed.y(70) - rsiGeoFixed.y(30)} fill={C_BULL} opacity={0.06} />
-              {[{ v: 70, label: "70", color: C_BEAR }, { v: 50, label: "50", color: C_TEXT_MUTED }, { v: 30, label: "30", color: C_BULL }].map((lvl) => {
+              {[
+                { v: 70, label: "70", color: C_BEAR },
+                { v: 50, label: "50", color: C_TEXT_MUTED },
+                { v: 30, label: "30", color: C_BULL },
+              ].map((lvl) => {
                 const yy = rsiGeoFixed.y(lvl.v);
                 return (
                   <g key={lvl.v}>
@@ -525,7 +539,7 @@ export function TerminalIndicatorPanels({
               <span className="text-[9px] font-semibold uppercase tracking-wider text-muted">ATR (14)</span>
               <div className="inline-flex items-center gap-1">
                 <span className="h-1 w-3 rounded" style={{ backgroundColor: C_VIOLET }} aria-hidden="true" />
-                <span className="text-[8px] font-mono tabular-nums text-fg/90">{formatPrice(shownAtr, decimals, prefix)}</span>
+                <span className="text-[8px] font-mono tabular-nums text-fg/90">{formatPrice(shownAtr ?? 0, decimals, prefix)}</span>
               </div>
             </div>
             <svg viewBox={`0 0 ${W} ${panelH.atr}`} className="w-full touch-none select-none" role="img" aria-label="ATR 14 volatility indicator">
