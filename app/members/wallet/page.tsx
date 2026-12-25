@@ -90,9 +90,14 @@ export default async function WalletPage() {
                 </Link>
               )}
               {wallet.key === "trading" && (
-                <Link href="/members/trading" className="mt-3 inline-flex text-xs font-semibold text-mint hover:text-white">
-                  Trading details →
-                </Link>
+                <>
+                  <Link href="/members/trading" className="mt-3 inline-flex text-xs font-semibold text-mint hover:text-white">
+                    Trading details →
+                  </Link>
+                  <Link href="#transfer-bvcredit?from=trading" className="mt-1.5 inline-flex text-[10px] font-semibold text-amber-200 hover:text-white underline underline-offset-2">
+                    Transfer to Main →
+                  </Link>
+                </>
               )}
               {wallet.key === "analisis" && (
                 <Link href="/members/ai-analyst" className="mt-3 inline-flex text-xs font-semibold text-mint hover:text-white">
@@ -100,9 +105,14 @@ export default async function WalletPage() {
                 </Link>
               )}
               {wallet.key === "bonus" && (
-                <Link href="#bonus-withdrawal" className="mt-3 inline-flex text-xs font-semibold text-mint hover:text-white">
-                  Request withdrawal →
-                </Link>
+                <>
+                  <Link href="#transfer-bvcredit?from=bonus" className="mt-1 inline-flex text-[10px] font-semibold text-amber-200 hover:text-white underline underline-offset-2">
+                    Transfer to Main →
+                  </Link>
+                  <Link href="#bonus-withdrawal" className="mt-1.5 inline-flex text-xs font-semibold text-mint hover:text-white">
+                    Request withdrawal →
+                  </Link>
+                </>
               )}
             </SpotlightCard>
           );

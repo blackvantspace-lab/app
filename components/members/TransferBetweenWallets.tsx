@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 type WalletDef = {
   key: string;
@@ -26,20 +26,44 @@ const WALLET_LABELS: Record<string, string> = {
   analisis: "BVsmart Analysis Wallet",
   plugin: "BVsmart Plug-in Wallet",
   trading: "BVsmart Trading Wallet",
+  bonus: "Bonus Wallet",
 };
 
+const WITHDRAWABLE_WALLETS: WalletType[] = ["bonus", "trading"];
+
 /**
- * Transfer BVcredit between the member's own four wallets.
+ * Transfer BVcredit between the member's own wallets.
  * Calls POST /api/wallet/transfer (atomic server-side RPC).
+ *
+ * Directional rules (enforced server-side):
+ * - Allowed: bonus -> main / analisis / plugin
+ * - Allowed: trading -> main / analisis / plugin
+ * - Blocked: main / analisis / plugin -> bonus (top-up/withdrawal abuse prevention)
  */
 export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [fromWallet, setFromWallet] = useState<WalletType>("main");
-  const [toWallet, setToWallet] = useState<WalletType>("analisis");
+  const [toWallet, setToWallet] = useState<WalletType>("main");
   const [amount, setAmount] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [initialized, setInitialized] = useState(false);
+
+  // Initialize from URL search param (e.g. ?from=bonus) set by shortcut buttons.
+  useEffect(() => {
+    if (initialized) return;
+    const fromParam = searchParams.get("from");
+    if (fromParam === "bonus" || fromParam === "trading") {
+      setFromWallet(fromParam);
+      setToWallet("main");
+    } else if (fromParam === "main") {
+      setFromWallet("main");
+      setToWallet("analisis");
+    }
+    setInitialized(true);
+  }, [searchParams, initialized]);
 
   const fromDef = wallets.find((w) => w.key === fromWallet);
   const toDef = wallets.find((w) => w.key === toWallet);
@@ -50,10 +74,20 @@ export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
   const amountNum = Number(amount);
   const belowMinimum = amount.trim() !== "" && (!Number.isFinite(amountNum) || amountNum < 1);
   const exceedsBalance = Number.isFinite(amountNum) && amountNum > fromBalance;
+  const isWithdrawableSource = WITHDRAWABLE_WALLETS.includes(fromWallet);
 
+  // TO WALLET excludes the FROM wallet and always excludes bonus (no inbound transfers).
   const availableToWallets = wallets.filter(
     (w) => w.key !== fromWallet && w.key !== "bonus",
   );
+
+  // When switching FROM to a withdrawable wallet, default TO to Main.
+  useEffect(() => {
+    if (!initialized) return;
+    if (isWithdrawableSource && toWallet !== "main") {
+      setToWallet("main");
+    }
+  }, [fromWallet, isWithdrawableSource, initialized, toWallet]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,7 +138,7 @@ export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
   };
 
   return (
-    <section className="mt-6">
+    <section id="transfer-bvcredit" className="mt-6">
       <div className="rounded-xl border border-line bg-ink/40 p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="min-w-0">
@@ -129,8 +163,10 @@ export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
                   onChange={(e) => {
                     const v = e.target.value as WalletType;
                     setFromWallet(v);
-                    if (toWallet === v) {
-                      setToWallet(availableToWallets[0]?.key as WalletType ?? "main");
+                    if (isWithdrawableSource && v !== "bonus" && v !== "trading") {
+                      setToWallet("analisis");
+                    } else if (isWithdrawableSource) {
+                      setToWallet("main");
                     }
                   }}
                   className="box-border block w-full min-w-0 max-w-full rounded-xl border border-line-strong bg-white/[0.03] px-3 py-2 text-base text-fg outline-none transition focus:border-mint/50 focus:ring-2 focus:ring-mint/15 sm:text-xs"
@@ -168,6 +204,14 @@ export function TransferBetweenWallets({ wallets }: { wallets: WalletDef[] }) {
               </p>
             </div>
           </div>
+
+          {/* Helper note for withdrawable sources */}
+          {isWithdrawableSource && (
+            <p className="text-[10px] text-faint bg-white/[0.02] rounded-lg p-3 mt-1">
+              Withdrawable funds moved to Main Wallet become internal usage credit and cannot be
+              withdrawn back.
+            </p>
+          )}
 
           {/* Row 2: AMOUNT + Max button inside input, USD preview */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
